@@ -235,3 +235,25 @@ record(ao,"${P}MCU-Cfg-UI-AXGRP-Rows") {
   field(DESC, "UI: Panel rows")
   field(VAL,  "1")
 }
+
+# On-demand parameter metadata. Existing RTLog port, no periodic processing.
+record(longout,"$(P)MCU-ParamDiagCmd") {
+  field(DESC,"Parameter diagnostic request")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(RTLOG_PORT=ecmcRTLog),0,1)RTLOG_PARAM_DIAG_CMD")
+  field(DRVL,"1")
+  field(DRVH,"2147483647")
+}
+record(longin,"$(P)MCU-ParamDiagStat") {
+  field(DESC,"Parameter diagnostic token")
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn($(RTLOG_PORT=ecmcRTLog),0,1)RTLOG_PARAM_DIAG_STAT")
+}
+record(waveform,"$(P)MCU-ParamDiagData") {
+  field(DESC,"Parameter metadata payload")
+  field(DTYP,"asynInt8ArrayIn")
+  field(INP,"@asyn($(RTLOG_PORT=ecmcRTLog),0,1)RTLOG_PARAM_DIAG_DATA")
+  field(FTVL,"CHAR")
+  field(NELM,"65536")
+  field(SCAN,"Passive")
+}

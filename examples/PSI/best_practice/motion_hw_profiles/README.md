@@ -59,3 +59,9 @@ The enabled velocity monitoring thresholds are illustrative (including 1080
 deg/s for the 720 deg/s EL7062 examples). Adjust to the physical machine.
 The autosave example uses degrees and the startup gate; existing saved values
 must be checked for unit compatibility before restoring them.
+
+### EtherCAT master selection
+
+Omit `drive.master` and `encoder.master` to use the current `ECMC_EC_MASTER_ID` (fallback 0). Explicit EtherCAT links in YAML can use `ec$(ECMC_EC_MASTER_ID=0).s...`. Specify a master explicitly only when selecting a different master.
+
+For an EL7062 internal open-loop counter, select the same slave and channel for drive and encoder, and set `encoder.feedback: openloop`. Use `input.limit.swap: true` to exchange inherited forward/backward limit inputs. Always validate the actual limit polarity and scaling before motion; ONE links are placeholders, not physical end-stop protection.

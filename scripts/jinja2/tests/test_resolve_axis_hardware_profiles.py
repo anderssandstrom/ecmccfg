@@ -20,6 +20,21 @@ def render(axis, env):
 
 
 class HardwareProfileTests(unittest.TestCase):
+    def test_selected_master_and_explicit_override(self):
+        axis = {"axis": {"mode": "CSV"},
+                "drive": {"slave": 7, "channel": 2, "numerator": 10.0},
+                "encoder": {"slave": 7, "channel": 2, "numerator": 1.0}}
+        env = {"ECMC_EC_MASTER_ID": "1", "ECMC_HW_M1_S7": "EL7062",
+               "ECMC_HW_SCRIPT_M1_S7": "EL7062", "ECMC_HW_M0_S7": "EL7062",
+               "ECMC_HW_SCRIPT_M0_S7": "EL7062"}
+        got = render(axis, env)
+        self.assertEqual(got["drive"]["setpoint"], "ec1.s7.velocitySetpoint02")
+        self.assertEqual(got["encoder"]["position"], "ec1.s7.positionActual02")
+        axis["encoder"]["master"] = 0
+        got = render(axis, env)
+        self.assertEqual(got["encoder"]["position"], "ec0.s7.positionActual02")
+        self.assertEqual(got["drive"]["setpoint"], "ec1.s7.velocitySetpoint02")
+
     def test_legacy_unchanged(self):
         axis = {"drive": {"setpoint": "ec0.s2.velocitySetpoint01"},
                 "input": {"limit": {"forward": "plcOverride", "backward": "plcOverride"}}}

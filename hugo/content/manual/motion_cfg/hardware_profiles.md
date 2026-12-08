@@ -145,6 +145,6 @@ Choose the appropriate homing velocities and other required parameters for the a
 
 Existing explicit YAML without hardware selectors is not changed by profile resolution. The shared Jinja latchCount default and optional torque-reduction enable flag also apply to explicit YAML. Mixed explicit and profile-selected sections are supported.
 
-See the repository directories `examples/PSI/hardware_profiles/` for compact EL7041 and EL7062 fragments and `examples/PSI/best_practice/motion_hw_profiles/` for more complete examples alongside the explicit `motion/` examples. Example ONE.0 limit inputs are placeholders, not physical end-stop protection. Validate all limit inputs, direction, scaling, current settings and homing on the real hardware before operation.
+See the repository directories `examples/PSI/best_practice/motion_hw_profiles/` for complete examples alongside the explicit `motion/` examples. Example ONE.0 limit inputs are placeholders, not physical end-stop protection. Validate all limit inputs, direction, scaling, current settings and homing on the real hardware before operation.
 
 See also [Axis YAML configuration]({{< relref "/manual/motion_cfg/axisYaml.md" >}}), [Scaling]({{< relref "/manual/motion_cfg/scaling.md" >}}) and [Homing]({{< relref "/manual/motion_cfg/homing.md" >}}).

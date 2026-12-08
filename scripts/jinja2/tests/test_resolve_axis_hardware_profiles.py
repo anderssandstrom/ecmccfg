@@ -41,6 +41,22 @@ class HardwareProfileTests(unittest.TestCase):
         self.assertEqual(got["encoder"]["position"], "ec0.s7.positionActual02")
         self.assertEqual(got["drive"]["setpoint"], "ec1.s7.velocitySetpoint02")
 
+    def test_el70xx_limit_defaults_and_overrides(self):
+        for model in ("EL7031", "EL7037", "EL7041", "EL7047"):
+            with self.subTest(model=model):
+                env = {"ECMC_EC_MASTER_ID": "1", "ECMC_HW_M1_S7": model}
+                axis = {"drive": {"slave": 7, "numerator": 1}}
+                got = render(axis, env)
+                self.assertEqual(got["input"]["limit"]["forward"], "ec1.s7.driveStatus01.12")
+                self.assertEqual(got["input"]["limit"]["backward"], "ec1.s7.driveStatus01.11")
+                axis["input"] = {"limit": {"swap": True}}
+                got = render(axis, env)
+                self.assertEqual(got["input"]["limit"]["forward"], "ec1.s7.driveStatus01.11")
+                self.assertEqual(got["input"]["limit"]["backward"], "ec1.s7.driveStatus01.12")
+                axis["input"]["limit"]["forward"] = "ec1.s8.binaryInput01"
+                self.assertEqual(render(axis, env)["input"]["limit"]["forward"],
+                                 "ec1.s8.binaryInput01")
+
     def test_legacy_unchanged(self):
         axis = {"drive": {"setpoint": "ec0.s2.velocitySetpoint01"},
                 "input": {"limit": {"forward": "plcOverride", "backward": "plcOverride"}}}

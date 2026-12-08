@@ -8,7 +8,7 @@
 
 axis:
   id: ${AX_ID=1}
-  #feedSwitchesOutput: ec0.s$(BO_ID).binaryOutput01.0 # EtherCAT entry for feed switches  
+  #feedSwitchesOutput: ec$(ECMC_EC_MASTER_ID=0).s$(BO_ID).binaryOutput01.0 # EtherCAT entry for feed switches  
   tweakDist: 0.5
   autoEnable:
     enableTimeout: 10.0
@@ -29,14 +29,12 @@ epics:
 # * 8 pole: Max scale is 6000revs/s
 drive:
   slave: $(HP_DRV_ID)
-  master: 0
   numerator: 8000  # mm/s, Max speed is 8000 rev/sec for drive with 6 pole motor
   reset: 7
 
 # The encoder on most motors is 20-bit single-turn and 12-bit multi-turn (4096 turns)
 encoder:
   slave: $(HP_DRV_ID)
-  master: 0
   numerator: 1
   absOffset: $(OFFSET=0)
 
@@ -56,10 +54,10 @@ trajectory:
 # Constant ONE links are placeholders, not physical travel/interlock protection.
 input:
   limit:
-    forward: ec0.s$(DRV_ID).ONE.1
-    backward: ec0.s$(DRV_ID).ONE.0
-  home: ec0.s$(DRV_ID).ONE.0
-  interlock: ec0.s$(DRV_ID).ONE.0
+    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.1
+    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.0
+  home: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.0
+  interlock: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.0
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

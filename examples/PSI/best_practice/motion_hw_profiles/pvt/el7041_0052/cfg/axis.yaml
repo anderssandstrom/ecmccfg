@@ -16,7 +16,6 @@ epics:
 
 drive:
   slave: $(HP_DRV_SLAVE)
-  master: 0
   numerator: 10
   reset: 1
   reduceTorque: 2
@@ -29,11 +28,10 @@ drive:
 
 encoder:
   slave: $(HP_DRV_SLAVE)
-  master: 0
   desc: Open loop step counter
   numerator: 1
-  control: ec0.s$(DRV_SLAVE).encoderControl01
-  status: ec0.s$(DRV_SLAVE).encoderStatus01
+  control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderControl01
+  status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderStatus01
 
 trajectory:
   axis:
@@ -45,10 +43,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SLAVE).driveStatus01.12
-    backward: ec0.s$(DRV_SLAVE).driveStatus01.11
-  home: 'ec0.s$(DRV_SLAVE).ONE.0'
-  interlock: 'ec0.s$(DRV_SLAVE).ONE.0'
+    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.12
+    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.11
+  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'
+  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

@@ -1,6 +1,6 @@
 axis:
   id: ${AXIS_ID=1}                                    # Axis id
-  feedSwitchesOutput: ec0.s${BO_SID}.binaryOutput${BO_CH=01} # EtherCAT entry for feed switches
+  feedSwitchesOutput: ec$(ECMC_EC_MASTER_ID=0).s${BO_SID}.binaryOutput${BO_CH=01} # EtherCAT entry for feed switches
   mode: CSP
   autoEnable:
     enableTimeout: 1.0 
@@ -16,13 +16,11 @@ epics:
 
 drive:
   slave: $(HP_DRV_SID)
-  master: 0
   channel: $(HP_DRV_CH=1)
   numerator: 1                                        # CSP position scaling: engineering units per motor revolution
 
 encoder:
   slave: $(HP_ENC_SID)
-  master: 0
   channel: $(HP_ENC_CH=1)
   desc: BISS-C
   numerator: 1                                        # Scaling numerator example 1 mm/rev
@@ -30,7 +28,7 @@ encoder:
   bits: 32                                            # Total bit count of encoder raw data
   absBits: 26                                         # Absolute bit count (for absolute encoders) always least significant part of 'bits'
   absOffset: -15626.058
-  status: ec0.s$(ENC_SID).encoderStatus${ENC_CH=01}     # mandatory only if 'warning' or 'error' are used
+  status: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).encoderStatus${ENC_CH=01}     # mandatory only if 'warning' or 'error' are used
   ready: 2                                            # Bit in encoder status word for encoder ready
   warning: 0                                          # Warning (optional)
   error:                                              # max 3 (optional)
@@ -54,10 +52,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for forward limit switch input
-    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for backward limit switch input
-  home: 'ec0.s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
-  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
+    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for forward limit switch input
+    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for backward limit switch input
+  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
+  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

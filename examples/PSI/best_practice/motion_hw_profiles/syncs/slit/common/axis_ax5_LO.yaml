@@ -42,9 +42,6 @@ trajectory:
     deceleration: 1.0
 
 input:
-  limit:
-    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.12   # 1119994 cnts // 55.9997 mm
-    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.11  #   98010 cnts //  4.9005 mm
   home: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0                   # unused
   interlock: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0              # unused
 

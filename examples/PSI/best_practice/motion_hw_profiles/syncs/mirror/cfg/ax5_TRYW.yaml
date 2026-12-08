@@ -61,8 +61,7 @@ trajectory:
 
 input:
   limit:
-    forward: ec$(MASTER_ID).s$(DRV_SLAVE).driveStatus01.11
-    backward: ec$(MASTER_ID).s$(DRV_SLAVE).driveStatus01.12
+    swap: true # Preserve existing forward/backward wiring
   home: ec$(MASTER_ID).s$(DRV_SLAVE).ONE.0
   interlock: ec$(MASTER_ID).s$(DRV_SLAVE).ONE.0
 

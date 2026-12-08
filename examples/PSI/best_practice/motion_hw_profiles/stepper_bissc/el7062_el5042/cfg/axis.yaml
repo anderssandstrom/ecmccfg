@@ -52,8 +52,7 @@ trajectory:
 
 input:
   limit:
-    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for forward limit switch input
-    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for backward limit switch input
+    swap: true # Preserve existing forward/backward wiring
   home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
   interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
 

@@ -30,6 +30,12 @@ class HardwareProfileTests(unittest.TestCase):
         got = render(axis, env)
         self.assertEqual(got["drive"]["setpoint"], "ec1.s7.velocitySetpoint02")
         self.assertEqual(got["encoder"]["position"], "ec1.s7.positionActual02")
+        self.assertEqual(got["input"]["limit"]["forward"], "ec1.s7.binaryInputs02.1")
+        self.assertEqual(got["input"]["limit"]["backward"], "ec1.s7.binaryInputs02.0")
+        axis["input"] = {"limit": {"swap": True}}
+        swapped = render(axis, env)
+        self.assertEqual(swapped["input"]["limit"]["forward"], "ec1.s7.binaryInputs02.0")
+        self.assertEqual(swapped["input"]["limit"]["backward"], "ec1.s7.binaryInputs02.1")
         axis["encoder"]["master"] = 0
         got = render(axis, env)
         self.assertEqual(got["encoder"]["position"], "ec0.s7.positionActual02")

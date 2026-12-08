@@ -53,9 +53,6 @@ trajectory:
     velocity: 1                                       # Default velo fro JOG (motor record)
 
 input:
-  limit:
-    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs${DRV_CH=01}.1                    # EtherCAT entry for forward limit switch input
-    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs${DRV_CH=01}.0                   # EtherCAT entry for backward limit switch input
   home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
   interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
 

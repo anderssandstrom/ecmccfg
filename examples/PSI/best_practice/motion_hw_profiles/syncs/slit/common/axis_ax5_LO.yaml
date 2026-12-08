@@ -21,12 +21,10 @@ epics:
 
 drive:
   slave: $(HP_DRV_SLAVE)
-  master: 0
   numerator: 10                 # max velo in EGU/s
 
 encoder:
   slave: $(HP_ENC_SLAVE)
-  master: 0
   channel: $(HP_ENC_CHANNEL=1)
   numerator: 1          # 1egu = 1mm
   absOffset: 0.0000     # Encoder offset in eng units (for absolute encoders)
@@ -45,10 +43,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SLAVE).driveStatus01.12   # 1119994 cnts // 55.9997 mm
-    backward: ec0.s$(DRV_SLAVE).driveStatus01.11  #   98010 cnts //  4.9005 mm
-  home: ec0.s$(DRV_SLAVE).ONE.0                   # unused
-  interlock: ec0.s$(DRV_SLAVE).ONE.0              # unused
+    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.12   # 1119994 cnts // 55.9997 mm
+    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.11  #   98010 cnts //  4.9005 mm
+  home: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0                   # unused
+  interlock: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0              # unused
 
 softlimits:
   enable: false

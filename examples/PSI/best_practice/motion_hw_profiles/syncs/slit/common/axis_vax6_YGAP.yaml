@@ -29,10 +29,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s0.ONE.0              # unused
-    backward: ec0.s0.ONE.0             # unused
-  home: ec0.s0.ONE.0                   # unused
-  interlock: ec0.s0.ONE.0              # unused
+    forward: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0              # unused
+    backward: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0             # unused
+  home: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0                   # unused
+  interlock: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0              # unused
 
 softlimits:
   enable: false

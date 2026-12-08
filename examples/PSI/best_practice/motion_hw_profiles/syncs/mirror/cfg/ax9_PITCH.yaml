@@ -21,7 +21,7 @@ encoder:
   source: 1              # Source (0=Internal, 1=PLC)
   numerator: 1
   bits: 32
-  position: ec0.s0.ONE.0
+  position: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0
 
 trajectory:
   axis:
@@ -31,10 +31,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s0.ONE.0
-    backward: ec0.s0.ONE.0
-  home: ec0.s0.ONE.0
-  interlock: ec0.s0.ONE.0
+    forward: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0
+    backward: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0
+  home: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0
+  interlock: ec$(ECMC_EC_MASTER_ID=0).s0.ONE.0
 
 softlimits:
   enable: false

@@ -59,9 +59,6 @@ trajectory:
     velocity: 1                                       # Default jog velocity
 
 input:
-  limit:
-    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01.12         # Forward limit switch input
-    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01.11        # Backward limit switch input
   home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder home switch input
   interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # Placeholder interlock switch input
 

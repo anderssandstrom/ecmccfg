@@ -42,9 +42,6 @@ trajectory:
     velocity: 1
 
 input:
-  limit:
-    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.12
-    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.11
   home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'
   interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'
 

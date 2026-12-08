@@ -1,6 +1,5 @@
 encoder:
   slave: $(HP_ENC_SID)
-  master: 0
   channel: $(HP_ENC_CH=1)
   feedback: incremental
   desc: Inc RS422

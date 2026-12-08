@@ -18,17 +18,15 @@ epics:
 
 drive:
   slave: $(HP_DRV_SLAVE)
-  master: 0
   numerator: 3600                                     # Fastest speed in engineering units
   reduceTorque: 2                                     # Reduce torque bit in drive control word
   reduceTorqueEnable: True                            # Enable reduce torque functionality
 
 encoder:
   slave: $(HP_DRV_SLAVE)
-  master: 0
   numerator: 360                                      # Scaling numerator example 360 deg/rev
-  control: ec0.s$(DRV_SLAVE).encoderControl01         # mandatory only if 'reset' is used
-  status: ec0.s$(DRV_SLAVE).encoderStatus01           # mandatory only if 'warning' or 'error' are used
+  control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderControl01         # mandatory only if 'reset' is used
+  status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderStatus01           # mandatory only if 'warning' or 'error' are used
   homing:
     type: 1
     position: -30
@@ -52,10 +50,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SLAVE).driveStatus01.12       # EtherCAT entry for forward limit switch input
-    backward: ec0.s$(DRV_SLAVE).driveStatus01.11      # EtherCAT entry for backward limit switch input
-  home: 'ec0.s$(DRV_SLAVE).ONE.0'                     # EtherCAT entry for home switch
-  interlock: 'ec0.s$(DRV_SLAVE).ONE.0'                # EtherCAT entry for interlock switch input
+    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.12       # EtherCAT entry for forward limit switch input
+    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.11      # EtherCAT entry for backward limit switch input
+  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'                     # EtherCAT entry for home switch
+  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'                # EtherCAT entry for interlock switch input
 
 
 # Commissioning example only: set verified travel limits before enabling motion.

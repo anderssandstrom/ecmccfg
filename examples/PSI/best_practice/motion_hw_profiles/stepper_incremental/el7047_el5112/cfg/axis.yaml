@@ -16,7 +16,6 @@ epics:
 
 drive:
   slave: $(HP_DRV_SID)
-  master: 0
   numerator: 10                                       # Fastest speed in eng. units (2000 fullsteps/s = 10 mm/s)
   reset: 1                                            # Reset bit index in control word
   reduceTorque: 2                                     # Reduce torque bit in drive control word
@@ -29,7 +28,6 @@ drive:
 
 encoder:
   slave: $(HP_ENC_SID)
-  master: 0
   channel: $(HP_ENC_CH=1)
   desc: Incremental RS422
   unit: mm
@@ -62,10 +60,10 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SID).driveStatus01.12         # Forward limit switch input
-    backward: ec0.s$(DRV_SID).driveStatus01.11        # Backward limit switch input
-  home: 'ec0.s$(DRV_SID).ONE.0'                       # Placeholder home switch input
-  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # Placeholder interlock switch input
+    forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01.12         # Forward limit switch input
+    backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01.11        # Backward limit switch input
+  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder home switch input
+  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # Placeholder interlock switch input
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

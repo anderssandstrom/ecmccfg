@@ -7,6 +7,7 @@ on:
       - v7.1
       - integration/hardware-profiles-v11.2.3
       - v11.2.3_RC1
+      - v11.2.4_RC1
   pull_request:
 
 jobs:

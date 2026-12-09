@@ -438,7 +438,8 @@ class YamlParityTests(unittest.TestCase):
                         env = dict(ECMC_EC_MASTER_ID='0', M_ID='0',
                                    DRV_SLAVE=str(drive), ENC_SLAVE=str(encoder),
                                    ENC_SID=str(encoder), ENC_CH=f'{channel:02d}',
-                                   ENC_CHANNEL=f'{channel:02d}', ENC_PWR_CH='04')
+                                   ENC_CHANNEL=f'{channel:02d}', ENC_PWR_CH='04',
+                                   ECMC_HW_OPTIONS_M0_S20='01.Mode=0;02.Mode=0;02.Encoder2=1;02.TouchProbe=1;02.Inputs=0')
                         for sid, component, script in (
                                 (9, 'EL5042', 'EL5042'),
                                 (12, 'EL7031', 'EL7031'),
@@ -468,25 +469,25 @@ class YamlParityTests(unittest.TestCase):
                         self.assertIn('Cfg.SetAxisDrvBrakeEnable(${ECMC_AXIS_NO},1)', text)
                         self.assertIn('Cfg.SetAxisDrvBrakeOpenDelayTime(${ECMC_AXIS_NO},250)', text)
                         self.assertIn('Cfg.SetAxisDrvBrakeCloseAheadTime(${ECMC_AXIS_NO},200)', text)
-                        if fixture == 'ioc':
+                        if fixture == 'slit/ioc':
                             self.assertIn('s$(DRV_SLAVE).driveStatus01.13', text)
                             self.assertIn('Cfg.SetAxisHomeSwitchEnable(${ECMC_AXIS_NO},1)', text)
                         else:
                             self.assertNotIn('Cfg.SetAxisHomeSwitchEnable(${ECMC_AXIS_NO},1)', text)
                             self.assertNotIn('.mon.homesensor', text)
-                    if fixture == 'ioc' and (source.name.startswith('axis_ax') or source.name == 'biss-c.yaml'):
+                    if fixture == 'slit/ioc' and (source.name.startswith('axis_ax') or source.name == 'biss-c.yaml'):
                         self.assertIn('Cfg.SetAxisHomeSeqId(${ECMC_AXIS_NO},1)', text)
                         self.assertIn('Cfg.SetAxisSeqTimeout(${ECMC_AXIS_NO},12)', text)
                         self.assertIn('Cfg.SetAxisHomeLatchCountOffset(${ECMC_AXIS_NO},1)', text)
                         self.assertIn('Cfg.SetAxisHomePostMoveEnable(${ECMC_AXIS_NO},0)', text)
-                    if fixture == 'ioc' and source.name == 'biss-c.yaml':
+                    if fixture == 'slit/ioc' and source.name == 'biss-c.yaml':
                         self.assertIn('ec0.s5.binaryOutput${ENC_PWR_CH}', text)
                         self.assertIn('Cfg.SetAxisEncPwrEnable(${ECMC_AXIS_NO},0)', text)
                         self.assertNotIn('Cfg.SetAxisEncPwrEnable(${ECMC_AXIS_NO},1)', text)
-                    if fixture == 'ioc' and source.name.startswith('axis_vax'):
+                    if fixture == 'slit/ioc' and source.name.startswith('axis_vax'):
                         self.assertIn('Cfg.SetAxisMonSlvCtrlDbTol(${ECMC_AXIS_NO},0.005)', text)
                         self.assertIn('Cfg.SetAxisMonSlvCtrlDbTime(${ECMC_AXIS_NO},600)', text)
-            if fixture == 'ioc':
+            if fixture == 'slit/ioc':
                 self.assertIn('ENC_CH=01,ENC_PWR_CH=04', startup)
                 self.assertIn('ENC_CH=02,ENC_PWR_CH=03', startup)
 

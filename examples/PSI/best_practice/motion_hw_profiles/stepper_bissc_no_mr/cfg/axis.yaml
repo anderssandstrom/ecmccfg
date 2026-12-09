@@ -16,7 +16,7 @@ epics:
       fieldInit: 'RTRY=0,FOFF=Frozen'                 # Extra config for Motor record
 
 drive:
-  slave: $(HP_DRV_SID)
+  slave: $(DRV_SID)
   numerator: 10                                       # Fastest speed in eng. units (2000 Fullsteps/s==10mm/s)
   reset: 1                                            # Reset bit in control word (if no drive reset bit then leave empty)
   reduceTorque: 2                                     # Reduce torque bit in drive control word
@@ -28,8 +28,7 @@ drive:
     - 14                                              # Error 2 (if no drive error bit then leave empty)
 
 encoder:
-  slave: $(HP_ENC_SID)
-  channel: $(HP_ENC_CH=1)
+  slave: $(ENC_SID)
   desc: BISS-C
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
@@ -57,9 +56,6 @@ trajectory:
   jog:
     velocity: 1                                       # Default velo fro JOG (motor record)
 
-input:
-  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
-  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

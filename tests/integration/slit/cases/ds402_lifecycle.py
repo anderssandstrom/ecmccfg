@@ -1,0 +1,106 @@
+"""EL7062 DS402 lifecycle tests with independent simulated drive feedback."""
+from .probe_axis import ProbeCase
+from slit_recovery import motor_idle
+
+
+class DS402LifecycleTests(ProbeCase):
+    def disabled(self):
+        r, a = self.rig, self.axis
+        return (r.get(a, '-EnaAct') == 0 and r.get(a, '-EnaCmd-RB') == 0
+                and r.get(a, '-Busy') == 0)
+
+    def disable(self):
+        r, a = self.rig, self.axis
+        r.put(a, '-StpCmd', 1)
+        r.wait(lambda: r.get(a, '-Busy') == 0, 'probe stopped', 5)
+        r.put(a, '-EnaCmd', 0)
+        r.wait(self.disabled, 'probe disabled', 5)
+
+    def stationary(self, position):
+        r, a = self.rig, self.axis
+        return (r.get(a, '-Busy') == 0
+                and abs(r.get(a, '-PosAct')-position) < .003
+                and abs(r.plant.probe_snapshot()['position_mm']-position) < .003
+                and abs(r.get(a, '-VelAct')) < .005)
+
+    def pending_start(self):
+        r, a = self.rig, self.axis
+        self.disable()
+        r.plant.inject_probe(hold_enable=True)
+        origin = r.plant.probe_snapshot()['position_mm']
+        for suffix, value in (('-ExeCmd', 0), ('-MtnCmd', 3), ('-MtnCmdData', 0),
+                              ('-TgtVelCmd', .1), ('-TgtPosCmd', .2)):
+            r.put(a, suffix, value)
+        r.client.put(r.name(a, '-ExeCmd'), 1, wait=False, notify=False)
+        r.wait(lambda: r.get(a, '-Busy') == 1 and r.get(a, '-EnaAct') == 0
+               and r.get(a, '-EnaCmd-RB') == 1
+               and r.plant.probe_snapshot()['drive_state'] == 'switched',
+               'DS402 auto-enable command pending before trajectory start', 1.5)
+        self.assertAlmostEqual(r.plant.probe_snapshot()['position_mm'], origin, delta=.003)
+        return origin
+
+    def cancel_pending(self, suffix):
+        r, a = self.rig, self.axis
+        origin = self.pending_start()
+        r.put(a, suffix, 0 if suffix == '-EnaCmd' else 1)
+        r.wait(lambda: r.get(a, '-Busy') == 0, 'cancelled auto-enable clears Busy', 3)
+        if suffix == '-EnaCmd':
+            r.wait(self.disabled, 'cancelled enable stays disabled', 3)
+        r.plant.inject_probe()
+        r.assert_stays(lambda: self.stationary(origin) and r.get(a, '-ErrId') == 0
+                       and (suffix != '-EnaCmd' or self.disabled()),
+                       'cancelled move cannot replay after drive acknowledgement returns', .6)
+        self.move(-.1)
+        self.move(0)
+
+    def test_ds402_stop_during_auto_enable(self):
+        self.cancel_pending('-StpCmd')
+
+    def test_ds402_disable_during_auto_enable(self):
+        self.cancel_pending('-EnaCmd')
+
+    def test_ds402_absolute_relative_velocity_and_disable(self):
+        r, a = self.rig, self.axis
+        self.disable()
+        self.move(.12)
+        r.stage_native(a, 2, -.06, .1)
+        r.execute_native(a)
+        self.arrived(.06)
+        r.stage_native(a, 1, 0, -.08)
+        r.execute_native(a)
+        r.wait(lambda: r.get(a, '-PosAct') < .025, 'velocity move progresses', 5)
+        r.put(a, '-StpCmd', 1)
+        r.wait_native_stopped(a)
+        self.disable()
+        self.move(0)
+
+    def test_ds402_fault_isolation_and_recovery(self):
+        r, a = self.rig, self.axis
+        counter = r.prefix+'SIM:SlitTest:PLC:counter'
+        for cycle in range(3):
+            with self.subTest(cycle=cycle):
+                self.start(.3)
+                r.wait(lambda: r.get(a, '-PosAct') > .035,
+                       'EL7062 moving before drive fault', 5)
+                r.plant.inject_probe(persistent_fault=True)
+                r.wait(lambda: r.get(a, '-ErrId') != 0 and self.disabled(),
+                       'EL7062 fault stops and disables axis', 5)
+                self.assertEqual(int(r.get(a, '-ErrId')), 0x14655)
+                stopped = r.plant.probe_snapshot()['position_mm']
+                before = r.client.get(counter)
+                r.move('TR_LO', .08)
+                r.move('TR_LO', 0)
+                r.wait(lambda: r.client.get(counter) > before,
+                       'independent PLC continues during persistent EL7062 fault', 5)
+                self.assertTrue(motor_idle(r, r.names))
+                r.assert_stays(lambda: self.stationary(stopped) and self.disabled()
+                               and r.get(a, '-ErrId') != 0,
+                               'faulted EL7062 does not restart during healthy slit operation', .3)
+                r.plant.inject_probe()
+                r.put(a, '-RstCmd', 1)
+                r.wait(lambda: r.get(a, '-ErrId') == 0
+                       and r.plant.probe_snapshot()['drive_state'] == 'disabled',
+                       'explicit DS402 reset clears fault', 5)
+                r.assert_stays(lambda: self.stationary(stopped) and self.disabled(),
+                               'reset alone must not replay old move', .5)
+                self.move(0)

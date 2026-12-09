@@ -10,8 +10,10 @@ require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SIM=1,START
 #require ecmccomp sandst_a
 
 on error halt
-# Hardware selectors require the Jinja configuration path.
-epicsEnvSet("ECMC_CFG_TOOL","jinja")
+# Optional explicit backend selection; otherwise keep the installed default.
+ecmcIf("'${TEST_CFG_TOOL=}'!=''")
+  ${IF_TRUE}epicsEnvSet("ECMC_CFG_TOOL","${TEST_CFG_TOOL=}")
+ecmcEndIf()
 asynSetTraceMask(${ECMC_ASYN_PORT}, -1, 0x01)
 ecmcConfigOrDie "Cfg.SetEcStartupTimeout(100)"
 

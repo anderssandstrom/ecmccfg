@@ -12,7 +12,6 @@ epics:
 drive:
   slave: $(DRV_SLAVE)
   numerator: 10.0
-  denominator: 32768
 encoder:
   slave: $(ENC_SLAVE)
   channel: $(ENC_CH=1)

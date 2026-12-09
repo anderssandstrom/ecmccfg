@@ -26,12 +26,8 @@ drive:
   slave: 12
   master: 0
   numerator: 10                # max velo in EGU/s
-  denominator: 32768            # MAX_INT for a 16-bit register, always this for this stepper drive!
-  reset: 1                    # EL70xx control bit 1 resets the drive fault
   error:
     - 3                       # EL70xx status bit 3 -> drive alarm 0
-  reduceTorque: 2                                     # Reduce torque bit in drive control word
-  reduceTorqueEnable: True                            # Enable reduce torque functionality
 
   # RT cycles at 1000 Hz: 250 ms release, 200 ms close-ahead.
   brake:
@@ -45,11 +41,6 @@ encoder:
   master: 0
   desc: Openloop
   numerator: 1          # 1egu = 1mm
-  denominator: 12800    # Number of ticks when motor moves numerator (=1mm): 1 mm / 50 nm = 20000
-  type: 0               # Type: 0=Incremental, 1=Absolute
-  bits: 16              # Total bit count of encoder raw data
-  absBits: 0            # Absolute bit count (for abs enc) always least significant part of 'bits'
-  absOffset: 0.0000     # Encoder offset in eng units (for absolute encoders)
 
   # Also makes ecmccfg load the motor homing command records.
   homing:

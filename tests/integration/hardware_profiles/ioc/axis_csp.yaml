@@ -11,11 +11,9 @@ epics:
 drive:
   slave: $(DRV_SLAVE)
   numerator: 1.0
-  denominator: 1048576
 encoder:
   slave: $(ENC_SLAVE)
   numerator: 1.0
-  denominator: 1048576
   useAsCSPDrvEnc: true
 controller:
   # Nonzero for the generic ECMC startup check; not production CSP tuning.

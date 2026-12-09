@@ -17,14 +17,6 @@ epics:
 drive:
   slave: $(HP_DRV_SID)
   numerator: 10                                       # Fastest speed in eng. units (2000 fullsteps/s = 10 mm/s)
-  reset: 1                                            # Reset bit index in control word
-  reduceTorque: 2                                     # Reduce torque bit in drive control word
-  reduceTorqueEnable: True                            # Enable reduce torque functionality
-  warning: 2                                          # Warning bit in status word
-  error:                                              # Max 3 error bits in status word
-    - 3
-    - 7
-    - 14
 
 encoder:
   slave: $(HP_ENC_SID)

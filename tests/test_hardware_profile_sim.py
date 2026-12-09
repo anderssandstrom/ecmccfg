@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JINJA = ROOT / "scripts" / "jinja2"
 sys.path.insert(0, str(JINJA))
 from ecmcAxes import EcmcAxis
+from native_profile_fixture import expand_native
 
 SUITE = ROOT / "tests" / "integration" / "hardware_profiles"
 IOC = SUITE / "ioc"
@@ -89,6 +90,8 @@ def render_case(case, override=None, legacy=False):
     document = expand_macros(yaml.safe_load(filename.read_text()), mapping)
     if legacy:
         document = explicit_legacy(case, document)
+    else:
+        document = expand_native(document, environment())
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "axis.yaml"
         path.write_text(yaml.safe_dump(document, sort_keys=False))
@@ -132,6 +135,13 @@ def explicit_legacy(case, document):
         enc_defaults["denominator"] = 12800
     elif e == "EL7062":
         enc_defaults["denominator"] = 1048576
+    if d.startswith(("EL7201", "EL7211", "EL7221")):
+        drive_defaults["denominator"] = 1048576 if case["template"] == "csp" else 2147483648
+    enc_defaults["desc"] = ("BISS_C" if e == "EL5042" else
+                            "Resolver" if e == "EL7201" else
+                            "OCT" if e.startswith(("EL7211", "EL7221")) else
+                            "Openloop" if e.startswith(("EL703", "EL704")) or
+                            (e == "EL7062" and case["fb"] == "openloop") else "Incremental")
     for section, defaults in ((drive, drive_defaults), (enc, enc_defaults)):
         for key in ("slave", "channel", "master", "feedback"):
             section.pop(key, None)
@@ -210,8 +220,8 @@ class HardwareProfileSimulation(unittest.TestCase):
             with patch.dict(os.environ, environment()):
                 axis = EcmcAxis(f, JINJA / "templates")
                 axis.create()
-                with self.assertRaisesRegex(ValueError, "variant/mode mismatch"):
-                    axis.make()
+                with self.assertRaisesRegex(ValueError, "mismatch"):
+                    expand_native(raw, environment())
 
     def test_swapped_limits_and_feedback_selection(self):
         case = next(c for c in MATRIX["cases"] if c["name"] == "S7062B")

@@ -1,22 +1,10 @@
-"""Regression tests for Jinja-native family/variant hardware profiles."""
-import json
+"""Regression tests for the native hardware-profile expander."""
 import pathlib
+import sys
 import unittest
 
-import jinja2
-
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-TEMPLATES = ROOT  # Installed scripts are flattened into the module root.
-
-
-def render(axis, env):
-    loader = jinja2.FileSystemLoader([str(ROOT / "templates"), str(ROOT)])
-    template = jinja2.Environment(loader=loader).get_template(
-        "hwProfileResolve.jinja2")
-    result = json.loads(template.render(axis_config=axis, hardware_env=env))
-    if "__hardware_profile_error__" in result:
-        raise ValueError(result["__hardware_profile_error__"])
-    return result
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tests"))
+from native_profile_fixture import expand_native as render
 
 
 class HardwareProfileTests(unittest.TestCase):
@@ -120,7 +108,7 @@ class HardwareProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "oversampling"):
             render({"encoder": {"slave": 7, "homing": {"type": 11}}},
                    {"ECMC_HW_M0_S7": "EL5101", "ECMC_HW_SCRIPT_M0_S7": "EL5101-0011"})
-        with self.assertRaisesRegex(ValueError, "requires encoder.feedback"):
+        with self.assertRaisesRegex(ValueError, "requires incremental feedback"):
             render({"encoder": {"slave": 7, "homing": {"type": 12}}},
                    {"ECMC_HW_M0_S7": "EL7062"})
 
@@ -142,7 +130,7 @@ class HardwareProfileTests(unittest.TestCase):
                 self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
                 self.assertEqual(render({"drive": {"slave": 7, "denominator": 99}}, env)["drive"]["denominator"], 99)
                 for script, mode in ((model, "CSP"), (model + "_CSP", "CSV"), (model + "_CSP", "CSP")):
-                    with self.assertRaisesRegex(ValueError, "CSV only"):
+                    with self.assertRaisesRegex(ValueError, "mismatch"):
                         render({"axis": {"mode": mode}, "drive": {"slave": 7}},
                                {"ECMC_HW_M0_S7": model, "ECMC_HW_SCRIPT_M0_S7": script})
 
@@ -192,7 +180,7 @@ class HardwareProfileTests(unittest.TestCase):
         self.assertEqual(got["encoder"]["type"], 0)
         self.assertEqual(got["encoder"]["denominator"], 65536)
         self.assertEqual(got["encoder"]["numerator"], 360.0)
-        with self.assertRaisesRegex(ValueError, "Unsupported channel"):
+        with self.assertRaisesRegex(ValueError, "unsupported channel"):
             render({"encoder": {"slave": 11, "channel": 2}},
                    {"ECMC_HW_M0_S11": "EL5021"})
 
@@ -245,17 +233,18 @@ class HardwareProfileTests(unittest.TestCase):
                     self.assertEqual(got["latch"], {"position": "ec0.s7.encoderLatchPosition01",
                                      "control": 0, "status": 0, "armCmd": 1, "armBits": 1})
                     self.assertEqual(got["denominator"], 4096)
-                with self.assertRaisesRegex(ValueError, "Unsupported channel"):
+                with self.assertRaisesRegex(ValueError, "unsupported channel"):
                     render({"encoder": {"slave": 7, "channel": 2}}, env)
-                with self.assertRaisesRegex(ValueError, "Encoder-only"):
+                with self.assertRaisesRegex(ValueError, "no drive mapping"):
                     render({"drive": {"slave": 7}}, env)
-        with self.assertRaisesRegex(ValueError, "Unsupported hardware"):
+        with self.assertRaisesRegex(ValueError, "no hardware profile"):
             render({"encoder": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL5112_AB"})
 
     def test_opt_registered_channels(self):
         env = {"ECMC_HW_M0_S19": "EL7062",
                "ECMC_HW_SCRIPT_M0_S19": "ED7062_OPT",
-               "ECMC_HW_OPTIONS_M0_S19": "v=1;Channels=2;01.Mode=0;01.Inputs=1;01.Encoder2=0;01.TouchProbe=0;02.Mode=1;02.Inputs=1;02.Encoder2=1;02.TouchProbe=1"}
+               "ECMC_HW_M0_S19_CH1_MODE": "0", "ECMC_HW_M0_S19_CH1_INPUTS": "1", "ECMC_HW_M0_S19_CH1_ENC2": "0", "ECMC_HW_M0_S19_CH1_TP": "0",
+               "ECMC_HW_M0_S19_CH2_MODE": "1", "ECMC_HW_M0_S19_CH2_INPUTS": "1", "ECMC_HW_M0_S19_CH2_ENC2": "1", "ECMC_HW_M0_S19_CH2_TP": "1"}
         for channel, mode, setpoint in ((1, "CSV", "velocitySetpoint01"),
                                         (2, "CSP", "positionSetpoint02")):
             axis = {"axis": {"mode": mode}, "drive": {"slave": 19, "channel": channel}}
@@ -273,12 +262,12 @@ class HardwareProfileTests(unittest.TestCase):
         for model in ("EL7201_RES", "EL7211_OCT"):
             servo_env = {"ECMC_HW_M0_S7": model,
                          "ECMC_HW_SCRIPT_M0_S7": "EL7211-9014_OPT",
-                         "ECMC_HW_OPTIONS_M0_S7": "v=1;Channels=1;01.Mode=0"}
+                         "ECMC_HW_M0_S7_CH1_MODE": "0", "ECMC_HW_M0_S7_CH1_INFO2": "0"}
             got = render({"drive": {"slave": 7}}, servo_env)
             self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
 
     def test_opt_requires_explicit_mapping(self):
-        with self.assertRaisesRegex(ValueError, "mismatch"):
+        with self.assertRaisesRegex(ValueError, "OPT channel mode"):
             render({"axis": {"mode": "CSV"}, "drive": {"slave": 7}},
                    {"ECMC_HW_M0_S7": "EL7211_OCT",
                     "ECMC_HW_SCRIPT_M0_S7": "EL7211-9014_OPT"})

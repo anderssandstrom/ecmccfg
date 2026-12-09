@@ -19,6 +19,7 @@ JINJA = ROOT / "scripts/jinja2"
 sys.path.insert(0, str(JINJA))
 from ecmcAxes import EcmcAxis
 from ecmcEnc import EcmcEnc
+from native_profile_fixture import expand_native
 
 MOTION = ROOT / "examples/PSI/best_practice/motion"
 PROFILES = MOTION.with_name("motion_hw_profiles")
@@ -119,7 +120,7 @@ def fixture(rel, channel=1):
 def render(source, env, raw=None):
     if raw is None:
         raw = yaml.safe_load(source.read_text())
-    doc = expand(raw, env, preserve_selectors=True)
+    doc = expand(expand_native(raw, env), env)
     # Identical temporary filenames; avoid irrelevant source-path differences.
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.yaml"

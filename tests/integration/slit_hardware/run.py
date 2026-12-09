@@ -95,6 +95,8 @@ def main(argv=None):
     profile = json.loads(args.profile.read_text())
     validate_profile(profile)
     groups = list(dict.fromkeys(args.case or DEFAULT_GROUPS))
+    if 'homing' in groups and profile['schema'] == 2:
+        parser.error('full-stroke homing is not commissioned for the mixed-drive fixture')
     if 'homing' in groups and len(groups) != 1:
         parser.error('full-stroke homing must run alone with --case homing')
     suite = make_suite(None, groups, args.test)

@@ -439,7 +439,8 @@ class YamlParityTests(unittest.TestCase):
                                    DRV_SLAVE=str(drive), ENC_SLAVE=str(encoder),
                                    ENC_SID=str(encoder), ENC_CH=f'{channel:02d}',
                                    ENC_CHANNEL=f'{channel:02d}', ENC_PWR_CH='04',
-                                   ECMC_HW_OPTIONS_M0_S20='01.Mode=0;02.Mode=0;02.Encoder2=1;02.TouchProbe=1;02.Inputs=0')
+                                   ECMC_HW_M0_S20_CH2_MODE='0', ECMC_HW_M0_S20_CH2_ENC2='1',
+                                   ECMC_HW_M0_S20_CH2_TP='1', ECMC_HW_M0_S20_CH2_INPUTS='0')
                         for sid, component, script in (
                                 (9, 'EL5042', 'EL5042'),
                                 (12, 'EL7031', 'EL7031'),

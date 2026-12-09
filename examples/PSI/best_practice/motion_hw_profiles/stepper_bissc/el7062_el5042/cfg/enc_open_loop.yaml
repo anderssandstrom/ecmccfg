@@ -1,6 +1,5 @@
 encoder:
-  slave: $(HP_ENC_SID)
-  channel: $(HP_ENC_CH=1)
+  slave: $(ENC_SID)
   desc: Openloop
   unit: mm
   numerator: 1                                         # Scaling numerator example 1 mm/rev

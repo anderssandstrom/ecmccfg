@@ -16,13 +16,13 @@ epics:
       syncSoftLimits: true
 
 drive:
-  slave: $(HP_DRV_SID)
-  channel: $(HP_DRV_CH=1)
+  slave: $(DRV_SID)
+  channel: $(DRV_CH=1)
   numerator: 2880000                                  # CSV velocity setpoint scaling in deg/s
 
 encoder:
-  slave: $(HP_ENC_SID)
-  channel: $(HP_ENC_CH=1)
+  slave: $(ENC_SID)
+  channel: $(ENC_CH=1)
   feedback: incremental
   desc: Inc
   numerator: 360                                           # Engineering units per revolution (deg)

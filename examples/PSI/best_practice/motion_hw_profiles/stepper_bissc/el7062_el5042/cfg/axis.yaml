@@ -15,13 +15,11 @@ epics:
       fieldInit: 'RTRY=0,FOFF=Frozen'                 # Extra config for Motor record
 
 drive:
-  slave: $(HP_DRV_SID)
-  channel: $(HP_DRV_CH=1)
+  slave: $(DRV_SID)
   numerator: 1                                        # CSP position scaling: engineering units per motor revolution
 
 encoder:
-  slave: $(HP_ENC_SID)
-  channel: $(HP_ENC_CH=1)
+  slave: $(ENC_SID)
   desc: BISS-C
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree

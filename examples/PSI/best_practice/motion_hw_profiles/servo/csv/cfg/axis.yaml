@@ -56,8 +56,6 @@ input:
   limit:
     forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.1
     backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.0
-  home: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.0
-  interlock: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_ID).ONE.0
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

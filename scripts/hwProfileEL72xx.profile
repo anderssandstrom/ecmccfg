@@ -18,3 +18,19 @@ BITS=32
 ABS_BITS=32
 DENOM=1048576
 POSITION=@p@positionActual01
+
+# Prefer live Info2 inputs; otherwise use live TP input levels (not latch flags).
+[part=input opt=1 INFO2=0]
+supported=1
+FORWARD=@p@binaryInputs01.1
+BACKWARD=@p@binaryInputs01.0
+[part=input opt=1 INFO2!=0 TP=1]
+supported=1
+FORWARD=@p@touchProbeStatus01.15
+BACKWARD=@p@touchProbeStatus01.7
+[part=input opt=0 script=EL7211-9014_STD]
+supported=1
+FORWARD=@p@binaryInputs01.1
+BACKWARD=@p@binaryInputs01.0
+[part=input opt=1 INFO2!=0 TP!=1]
+reject=EL72xx limits require INFO2=INPUTS, TP=1 or explicit links

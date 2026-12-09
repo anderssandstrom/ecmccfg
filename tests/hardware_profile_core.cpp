@@ -18,4 +18,16 @@ int main() {
  try { resolve("scripts","EL7062","ED7062_OPT",0,19,2,"encoder","CSP","incremental",true,caps); }
  catch(const std::runtime_error&) { rejected=true; }
  assert(rejected);
+ Fields servo={{"MODE","0"},{"INFO2","0"},{"TP","1"}};
+ auto si=resolve("scripts","EL7211_OCT","EL7211-9014_OPT",0,17,1,"input","CSV","openloop",false,servo);
+ assert(si.at("FORWARD")=="ec0.s17.binaryInputs01.1");
+ assert(si.at("BACKWARD")=="ec0.s17.binaryInputs01.0");
+ servo["INFO2"]="1";
+ si=resolve("scripts","EL7211_OCT","EL7211-9014_OPT",0,17,1,"input","CSV","openloop",false,servo);
+ assert(si.at("FORWARD")=="ec0.s17.touchProbeStatus01.15");
+ assert(si.at("BACKWARD")=="ec0.s17.touchProbeStatus01.7");
+ servo["TP"]="0"; rejected=false;
+ try {resolve("scripts","EL7211_OCT","EL7211-9014_OPT",0,17,1,"input","CSV","openloop",false,servo);}
+ catch(const std::runtime_error&) {rejected=true;}
+ assert(rejected);
 }

@@ -7,12 +7,7 @@ and encoder PDO links where supported. Explicit status, control, limits,
 latches, calibration, scaling, polarity and safety-related overrides are
 retained when appropriate.
 
-Use ECMCCFG v11.2.3_RC1 or later with hardware-profile support, and matching
-ECMC/ECMCCOMP installations. Converted startup scripts explicitly choose
-Jinja and export HP_* selector macros before the YAML load; regular IOC
-macros remain in use for other links. Older module-version pins in the
-converted startup scripts have been removed so the installed matching
-release is selected. Review the module versions before starting hardware.
+Use ECMCCFG v11.2.4_RC1 for the native hardware profile expansion. Both IOC loaders now expand selectors before invoking the configured backend. Some example startup files still use older HP_* macros and force Jinja; these are migration examples pending conversion and backend parity verification. Review module versions and actual rack positions before starting hardware.
 
 | Example | Profile usage |
 | --- | --- |

@@ -6,7 +6,7 @@ chapter = false
 
 ## Overview
 
-Hardware profiles are an optional shorthand for axis and additional-encoder YAML using the Jinja configuration backend. The registered EtherCAT hardware determines standard PDO paths and family-specific defaults. Explicit YAML remains supported and takes precedence over defaults.
+Hardware profiles are an optional shorthand for axis and additional-encoder YAML using either IOC configuration backend after native expansion. The registered EtherCAT hardware determines standard PDO paths and family-specific defaults. Explicit YAML remains supported and takes precedence over defaults.
 
 ## Configure an axis
 
@@ -75,7 +75,7 @@ encoder:
 
 Selectors accept numeric values or macros, e.g. `$(DRV_CHANNEL=1)`. Drive and encoder may select different slaves. With a drive selector, inputs without a separate slave selector can inherit the drive hardware selection. Explicit input paths override inherited paths.
 
-The Jinja resolver uses registered hardware type and script variant, resolves selectors, merges explicit settings over defaults, then validates the resulting YAML. Unsupported hardware, channels and drive mode/PDO combinations produce configuration errors. ECB does not currently support this compact syntax; use explicit YAML with ECB.
+The native resolver uses registered hardware type and script variant, resolves selectors and merges explicit settings over defaults before the existing backend validates the resulting YAML. Unsupported hardware, channels and drive mode/PDO combinations produce configuration errors.
 
 ## Supported profiles and defaults
 
@@ -90,7 +90,7 @@ The Jinja resolver uses registered hardware type and script variant, resolves se
 | EL5102 | 1–2 | Encoder only | Incremental | 32 / 0 | Application-specific |
 | EL5112_ABC, _ABC_DC32, _ABC_DC64 | 1 | Encoder only | Incremental | 32 / 0 | Application-specific |
 
-All encoder profiles default to EtherCAT source 0. EL7062 and EL72xx use DS402 drive control and status; fault reset and status handling are internal to ECMC. EL70xx profiles support CSV only. Unsupported drive PDO variants such as OPT, POSIF and CST require explicit configuration. EL5112 DC variants change timestamp width, not position width.
+All encoder profiles default to EtherCAT source 0. EL7062 and EL72xx use DS402 drive control and status; fault reset and status handling are internal to ECMC. EL70xx profiles support CSV only. OPT CSV/CSP variants use registered channel capabilities. POSIF and CST require explicit configuration. EL5112 DC variants change timestamp width, not position width.
 
 Scaling defaults are starting points, not motor nameplate data. Verify encoder counts, motor microstepping, gear ratio and engineering units. Numerators, offsets, tuning and mechanical limits remain application-specific.
 
@@ -140,6 +140,16 @@ encoder:
 ```
 
 Choose the appropriate homing velocities and other required parameters for the application. For sequences 11 and 12, latchCount defaults to 1 in the shared Jinja templates (first latch event); larger positive values select a later event. Explicit latch fields override the corresponding profile fields.
+
+## Native expansion and installed profiles (v11.2.4_RC1)
+
+Both IOC YAML loaders call `ecmcExpandHardwareProfiles` before the selected configuration backend. YAML without selectors retains its original filename. Profile YAML is expanded into a temporary file under `ECMC_TMP_DIR`; explicit fields override defaults, and the temporary file is removed after processing. The native resolver uses only the C++ standard library and existing IOC interfaces.
+
+Installed `hwProfile*.profile` files are discovered in `ecmccfg_DIR`: exact hardware script first, exact component second, then the most specific matching component pattern in `hwProfiles.index`. The files use simple key=value lines and conditional sections. The native resolver reads registered OPT channel capabilities. Both ECB and Jinja can consume the expanded YAML; full backend parity and IOC testing are required before release.
+
+### EL72xx limit inputs
+
+For OPT scripts, if INFO2=INPUTS is selected, forward defaults to `binaryInputs01.1` and backward to `binaryInputs01.0`. Otherwise, if TP=1, forward defaults to `touchProbeStatus01.15` and backward to `touchProbeStatus01.7` (live input levels, not latch flags). If both PDOs are mapped, Info2 takes precedence. With neither available, supply explicit limit links. EL7211-9014_STD also supports the Info2 mapping. Use `input.limit.swap: true` or explicit links to match actual wiring; verify direction and active levels before enabling motion.
 
 ## Compatibility and examples
 

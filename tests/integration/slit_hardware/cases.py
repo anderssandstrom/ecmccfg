@@ -1,6 +1,7 @@
 """Hardware motion, controlled stall recovery and opt-in limit homing checks."""
 import time
 import unittest
+from .lifecycle import LifecycleTests, NAMES as LIFECYCLE_NAMES
 from contextlib import ExitStack, contextmanager
 from .command_burst import CommandBurstTests
 from .motor_compliance import HardwareMotorTests, MOTOR_NAMES
@@ -17,7 +18,7 @@ class StatusTests(unittest.TestCase):
         # Read the published values without processing the records. A forced
         # read would hide an I/O interrupt missed during EtherCAT startup.
         self.assertEqual(self.rig.read('m0-LinkUp'), 1, 'm0-LinkUp')
-        for station in (0, 5, 9, 12, 14, 25):
+        for station in (0, 5, 9, 12, 14, 25) + ((19,) if self.rig.profile['schema'] == 2 else ()):
             base = f'm0s{station:03d}-'
             status = int(self.rig.read(base + 'Stat'))
             self.assertEqual(status & 0x3f, 0x23,
@@ -36,11 +37,15 @@ class MotorCurrentTests(unittest.TestCase):
     def test_el7031_motor_current_readback(self):
         self.rig.require_disabled_for_reference()
         # Use the component values from the fixture, independently of the upload.
-        for slave, name, address, datatype, expected in (
+        settings = (
                 (12, 'MotorCurrent', '0x8010:01', 'U16', 1000),
                 (12, 'StandbyCurrent', '0x8010:02', 'U16', 500),
                 (12, 'SpeedRange', '0x8012:05', 'U8', 1),
-                (9, 'BissCrcPolynomial', '0x8008:11', 'U32', 67)):
+                (9, 'BissCrcPolynomial', '0x8008:11', 'U32', 67))
+        if self.rig.profile['schema'] == 2:
+            settings += ((19, 'MotorCurrent', '0x8011:34', 'U32', 1000),
+                         (19, 'StandbyRatio', '0x8010:72', 'U16', 500))
+        for slave, name, address, datatype, expected in settings:
             self.check_sdo(slave, name, address, datatype, expected)
 
     def check_sdo(self, slave, name, address, datatype, expected):
@@ -393,7 +398,7 @@ class PVTTests(PVTInterruptions, unittest.TestCase):
 class BrakeTests(unittest.TestCase):
     def applied(self, axis):
         self.rig.wait(lambda: self.rig.brake(axis) == 0
-                      and not self.rig.drive_control(axis) & 1
+                      and not self.rig.drive_enable_commanded(axis)
                       and self.rig.get(axis, '-EnaAct') == 0,
                       axis+' brake applied and amplifier disabled')
 
@@ -403,7 +408,7 @@ class BrakeTests(unittest.TestCase):
             self.applied(axis)
             before = rig.get(axis, '-PosAct')
             rig.client.put(rig.prefix+axis+'-EnaCmd', 1, wait=False, notify=False)
-            rig.wait(lambda: rig.drive_control(axis) & 1 and rig.brake(axis) == 0,
+            rig.wait(lambda: rig.drive_enable_commanded(axis) and rig.brake(axis) == 0,
                      axis+' amplifier on before delayed brake release')
             self.assertAlmostEqual(rig.get(axis, '-PosAct'), before, delta=rig.profile['tolerance'])
             rig.trace.append({'action': 'brake opening phase', 'axis': axis})
@@ -411,7 +416,7 @@ class BrakeTests(unittest.TestCase):
                      axis+' brake released after opening delay')
             rig.holds_position(axis, before)
             rig.client.put(rig.prefix+axis+'-EnaCmd', 0, wait=False, notify=False)
-            rig.wait(lambda: rig.brake(axis) == 0 and rig.drive_control(axis) & 1,
+            rig.wait(lambda: rig.brake(axis) == 0 and rig.drive_enable_commanded(axis),
                      axis+' brake applied before amplifier disable')
             rig.trace.append({'action': 'brake closing phase', 'axis': axis})
             self.applied(axis)
@@ -436,7 +441,7 @@ class BrakeTests(unittest.TestCase):
                 # the axis actually moves, including STOP deceleration.
                 if abs(rig.get(axis, '-VelAct')) > .005:
                     self.assertEqual(rig.brake(axis), 1, axis+': brake applied during movement')
-                    self.assertEqual(rig.drive_control(axis) & 1, 1)
+                    self.assertEqual(rig.drive_enable_commanded(axis), 1)
                 return rig.idle()
             rig.wait(stopped, axis+' movement stops with brake released')
             if stop:
@@ -486,6 +491,7 @@ class ConcurrentTests(unittest.TestCase):
 
 
 GROUPS = {
+    'lifecycle': (LifecycleTests, LIFECYCLE_NAMES),
     'status': (StatusTests, ('test_ethercat_slave_status', 'test_idle_status_and_kinematics')),
     'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'command_burst': (CommandBurstTests, ('test_all_axes_command_burst_recovers',)),
@@ -559,6 +565,7 @@ def make_suite(rig, groups, patterns=()):
                 'test_gap_both_directions': ('GAPY',),
                 'test_real_encoder_sleep_wake_and_backup': ((rig.profile['encoder_power']['axis'],) if rig else ('TR_LO', 'TR_HI')),
             }.get(original, ('TR_LO',) if '_lo_' in name else ('TR_HI',) if '_hi_' in name else ())
+            if group == 'lifecycle': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY')
             if group == 'motor_compliance': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'concurrent': test.motion_axes = ('TR_LO', 'TR_HI')
             if group == 'virtual' and name in VIRTUAL_MOTION_NAMES: test.motion_axes = VIRTUAL_AXES

@@ -86,6 +86,6 @@ encoder examples/test/multi_encoder/psi_svivel/cfg/enc4.yaml
 encoder tests/integration/slit/ioc/cfg/biss-c.yaml
 encoder tests/integration/slit/ioc/cfg/enc_el5102_index.yaml
 encoder tests/integration/slit/ioc/cfg/enc_el7062_index.yaml
-encoder tests/integration/slit/ioc_hardware/cfg/biss-c.yaml
+encoder tests/integration/slit_hardware/ioc/cfg/biss-c.yaml
 plc examples/test/PSI/jinja2/plc1.yaml
 plc examples/test/PSI/jinja2/plc12.yaml

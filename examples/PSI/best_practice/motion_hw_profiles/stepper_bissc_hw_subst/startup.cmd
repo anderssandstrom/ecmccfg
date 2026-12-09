@@ -2,7 +2,6 @@
 ## Example config for EL7041 and EL5042 using loadSubstConfig.cmd
 
 require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
-epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 ##############################################################################
 # - apply hardware configuration

@@ -65,15 +65,15 @@ class PVTChecks(unittest.TestCase):
         self.assertEqual(source.count('field(TSE,'), 1)
 
     def test_both_iocs_reserve_spare_el2008_trigger_channel(self):
-        for fixture in ('ioc', 'ioc_hardware'):
-            source = (ROOT/'tests/integration/slit'/fixture/'startup.cmd').read_text()
+        for fixture in ('slit/ioc', 'slit_hardware/ioc'):
+            source = (ROOT/'tests/integration'/fixture/'startup.cmd').read_text()
             self.assertIn('epicsEnvSet(TRG_EC_ENTRY,"ec0.s5.binaryOutput05.0")', source)
             self.assertIn('epicsEnvSet(TRG_DUR_S,"0.4")', source)
 
     def test_both_iocs_use_yaml_pvt_buffers_for_all_axes(self):
         import yaml
-        for fixture in ('ioc','ioc_hardware'):
-            files = list((ROOT/'tests/integration/slit'/fixture/'cfg').glob('axis_*.yaml'))
+        for fixture in ('slit/ioc','slit_hardware/ioc'):
+            files = list((ROOT/'tests/integration'/fixture/'cfg').glob('axis_*.yaml'))
             documents = [yaml.safe_load(source.read_text()) for source in files]
             motors = [doc['epics']['motorRecord'] for doc in documents
                       if doc['epics']['motorRecord'].get('enable', True)]

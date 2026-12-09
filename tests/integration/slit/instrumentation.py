@@ -137,6 +137,8 @@ class ProbeAxis:
         self.triggered = False
         self.event = None
         self.model = None
+        self.persistent_fault = False
+        self.hold_enable = False
         try:
             self.io.connect()
             initial = self.io.pvs['initial'].get(use_monitor=False, timeout=timeout)
@@ -179,7 +181,14 @@ class ProbeAxis:
 
     def step(self, commands, seconds):
         before = self.model.position_counts
-        drive = self.model.step(*commands[:2], seconds)
+        if self.persistent_fault:
+            self.model.trip()
+            drive = self.model.feedback()
+        else:
+            control, setpoint = commands[:2]
+            if self.hold_enable and control & 0x8f == 15:
+                control = 7
+            drive = self.model.step(control, setpoint, seconds)
         after = self.model.position_counts
         scale = self.config['counts_per_mm']
         if abs(after / scale) >= .8:

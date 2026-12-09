@@ -13,7 +13,8 @@ Use ECMCCFG v11.2.4_RC1 for the native hardware profile expansion. Both IOC load
 | --- | --- |
 | pvt/el7041_0052 | EL7041 drive and internal encoder |
 | stepper_bissc/el7041_el5042 | EL7041 and EL5042 |
-| stepper_bissc/el7062_el5042 | EL7062 CSP and EL5042 |
+| stepper_bissc/el7062_el5042_CSP | EL7062 CSP and EL5042 |
+| stepper_bissc/el7062_el5042_CSV | ED7062 CSV and EL5042 (external position feedback) |
 | stepper_bissc_hw_subst | EL7041 and EL5042, substitution-based hardware |
 | stepper_bissc_no_mr | EL7041 and EL5042, motor record disabled |
 | stepper_incremental/el7047_el5102 | EL7047 and EL5102 |

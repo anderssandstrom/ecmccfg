@@ -71,7 +71,11 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 640
+assert len(tests) == 648
+lifecycle = list(make_suite(None, ('open', 'closed'), ('ds402_lifecycle',)))
+assert len(lifecycle) == 8
+assert len({test.id() for test in lifecycle}) == 4
+assert {test.loop for test in lifecycle} == {'open', 'closed'}
 assert len([t for t in tests if 'external_motor_move' in t.id()]) == 4
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))

@@ -1,4 +1,7 @@
 #include "hardwareProfile.h"
+#include "hardwareProfileYaml.h"
+#include <unistd.h>
+#include <iterator>
 #include <iocsh.h>
 #include <epicsExport.h>
 #include <epicsEnv.h>
@@ -28,10 +31,42 @@ void call(const iocshArgBuf* a) {
         epicsEnvSet("ECMC_HP_OK","1");
     } catch(const std::exception& e) { std::fprintf(stderr,"ecmcResolveHardwareProfile: %s\n",e.what()); }
 }
+void expandCall(const iocshArgBuf* a) {
+    epicsEnvSet("ECMC_HP_OK","0");
+    epicsEnvUnset("ECMC_HP_FILE");
+    epicsEnvUnset("ECMC_HP_TEMP");
+    std::string path;
+    try {
+        if(!a[0].sval||!a[1].sval) throw std::runtime_error("input file and temporary directory required");
+        std::ifstream in(a[0].sval,std::ios::binary);
+        if(!in) throw std::runtime_error("cannot read YAML file");
+        std::string original((std::istreambuf_iterator<char>(in)),std::istreambuf_iterator<char>()),out;
+        if(hwProfile::expandYaml(original,out,get("ecmccfg_DIR"),[](const std::string& k){return std::string(get(k));})) {
+            std::string pattern=std::string(a[1].sval)+"/hwprofile-XXXXXX";
+            std::vector<char> buf(pattern.begin(),pattern.end());buf.push_back(0);
+            int fd=mkstemp(buf.data());
+            if(fd<0)throw std::runtime_error("cannot create temporary profile YAML");
+            path=buf.data();
+            FILE* fp=fdopen(fd,"wb");
+            if(!fp){close(fd);throw std::runtime_error("cannot open temporary profile YAML");}
+            bool ok=fwrite(out.data(),1,out.size(),fp)==out.size();
+            if(fclose(fp)!=0||!ok)throw std::runtime_error("cannot write temporary profile YAML");
+            epicsEnvSet("ECMC_HP_TEMP",path.c_str());
+            epicsEnvSet("ECMC_HP_FILE",path.c_str());
+        } else epicsEnvSet("ECMC_HP_FILE",a[0].sval);
+        epicsEnvSet("ECMC_HP_OK","1");
+    } catch(const std::exception& e) {
+        if(!path.empty()) unlink(path.c_str());
+        std::fprintf(stderr,"ecmcExpandHardwareProfiles: %s\n",e.what());
+    }
+}
+const iocshArg expandArgs[]={{"file",iocshArgString},{"tempDir",iocshArgString}};
+const iocshArg* const expandPtrs[]={&expandArgs[0],&expandArgs[1]};
+const iocshFuncDef expandDef={"ecmcExpandHardwareProfiles",2,expandPtrs};
 const iocshArg args[]={{"part",iocshArgString},{"master",iocshArgInt},{"slave",iocshArgInt},{"channel",iocshArgInt},
  {"mode",iocshArgString},{"feedback",iocshArgString},{"indexHome",iocshArgInt}};
 const iocshArg* const ptrs[]={&args[0],&args[1],&args[2],&args[3],&args[4],&args[5],&args[6]};
 const iocshFuncDef def={"ecmcResolveHardwareProfile",7,ptrs};
 }
-static void hardwareProfileRegister() { iocshRegister(&def,call); }
+static void hardwareProfileRegister() { iocshRegister(&def,call); iocshRegister(&expandDef,expandCall); }
 epicsExportRegistrar(hardwareProfileRegister);

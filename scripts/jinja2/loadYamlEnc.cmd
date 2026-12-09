@@ -18,16 +18,30 @@
 
 #- halt the ioc startup in case of an error
 on error halt
+#- Resolve opted-in hardware profiles before either YAML backend.
+ecmcExpandHardwareProfiles("${FILE}","${ECMC_TMP_DIR}")
+ecmcIf("${ECMC_HP_OK=0}=0")
+  ${IF_TRUE}ecmcExit : Error: hardware profile expansion failed
+ecmcEndIf()
+
 
 epicsEnvSet(ECMC_IS_LOAD_YAML_ENC, 1)
 
 #- setup python venv and run `plcYamlJinja2.py`
 #- MUST be in the same 'system'-context!!!
 ecmcIf("'$(ECMC_CFG_TOOL=jinja)'=='ecb'")
-  ${IF_TRUE}ecb --yaml ${FILE} --schemafile ${ECMC_CONFIG_ROOT}ecbSchema.json --schema encoder --template ${ECMC_CONFIG_ROOT}add_encoder.jinja2 --templatedir ${ECMC_CONFIG_ROOT} --output ${ECMC_TMP_DIR}${FILE}.enc
+  ${IF_TRUE}ecb --yaml ${ECMC_HP_FILE} --schemafile ${ECMC_CONFIG_ROOT}ecbSchema.json --schema encoder --template ${ECMC_CONFIG_ROOT}add_encoder.jinja2 --templatedir ${ECMC_CONFIG_ROOT} --output ${ECMC_TMP_DIR}${FILE}.enc
 #- else
-  ${IF_FALSE}system "bash -c '. ${ECMC_CONFIG_ROOT}pythonVenv.sh -d ${ECMC_TMP_DIR}; python ${ECMC_CONFIG_ROOT}encYamlJinja2.py -d ${ECMC_TMP_DIR} -T ${ECMC_CONFIG_ROOT} -D ${FILE} -o ${ECMC_TMP_DIR}${FILE}.enc'"
+  ${IF_FALSE}system "bash -c '. ${ECMC_CONFIG_ROOT}pythonVenv.sh -d ${ECMC_TMP_DIR}; python ${ECMC_CONFIG_ROOT}encYamlJinja2.py -d ${ECMC_TMP_DIR} -T ${ECMC_CONFIG_ROOT} -D ${ECMC_HP_FILE} -o ${ECMC_TMP_DIR}${FILE}.enc'"
 ecmcEndIf()
+
+#- Remove only the temporary file created by the profile expander.
+ecmcIf("'${ECMC_HP_TEMP=}'!=''")
+  ${IF_TRUE}system "rm -f '${ECMC_HP_TEMP}'"
+ecmcEndIf()
+epicsEnvUnset(ECMC_HP_FILE)
+epicsEnvUnset(ECMC_HP_TEMP)
+epicsEnvUnset(ECMC_HP_OK)
 
 #- set device name, default to ${IOC}
 epicsEnvSet("ECMC_PREFIX"      "${DEV=${IOC}}:")

@@ -19,6 +19,12 @@
 
 on error halt
 ecmcFileExist("${FILE}",1)
+#- Resolve opted-in hardware profiles before either YAML backend.
+ecmcExpandHardwareProfiles("${FILE}","${ECMC_TMP_DIR}")
+ecmcIf("${ECMC_HP_OK=0}=0")
+  ${IF_TRUE}ecmcExit : Error: hardware profile expansion failed
+ecmcEndIf()
+
 epicsEnvSet(FILE_TEMP_1,${ECMC_TMP_DIR}${FILE}_1)
 epicsEnvSet(FILE_TEMP_2,${ECMC_TMP_DIR}${FILE}_2)
 epicsEnvSet(FILE_TEMP_3,${ECMC_TMP_DIR}${FILE}_3)
@@ -26,11 +32,11 @@ epicsEnvSet(FILE_TEMP_3,${ECMC_TMP_DIR}${FILE}_3)
 
 # step 1: get filename (need to check if filename contains other macros also). Basically run the filename in this iocsh
 ecmcIf("'$(ECMC_CFG_TOOL=jinja)'=='ecb'")
-  ${IF_TRUE}ecb --yaml ${FILE} --action readkey --key plc.file --output ${FILE_TEMP_1}
+  ${IF_TRUE}ecb --yaml ${ECMC_HP_FILE} --action readkey --key plc.file --output ${FILE_TEMP_1}
   ${IF_TRUE}system '[ ! -s ${FILE_TEMP_1} ] || sed -i "s/^\(.*\)$/epicsEnvSet(ECMC_PLC_FILENAME, \"\1\")\n/" ${FILE_TEMP_1}'
   ${IF_TRUE}system '[   -s ${FILE_TEMP_1} ] || echo "epicsEnvSet(ECMC_PLC_FILENAME, \"NONE\")\n" >> ${FILE_TEMP_1}'
 #- else
-  ${IF_FALSE}system "bash -c '. ${ECMC_CONFIG_ROOT}pythonVenv.sh -d ${ECMC_TMP_DIR}; python ${ECMC_CONFIG_ROOT}ecmcPlcGetFileName.py ${FILE} ${FILE_TEMP_1}'"
+  ${IF_FALSE}system "bash -c '. ${ECMC_CONFIG_ROOT}pythonVenv.sh -d ${ECMC_TMP_DIR}; python ${ECMC_CONFIG_ROOT}ecmcPlcGetFileName.py ${ECMC_HP_FILE} ${FILE_TEMP_1}'"
 ecmcEndIf()
 
 # PLC filename with expanded macros:
@@ -44,16 +50,21 @@ epicsEnvUnset(FILE_TEMP_1)
 
 # step 2: Set plc.file (write new yaml file)
 ecmcIf("'$(ECMC_CFG_TOOL=jinja)'=='ecb'")
-  ${IF_TRUE}ecb --yaml ${FILE} --action updatekey --key plc.file --value ${ECMC_PLC_FILENAME=} --output ${FILE_TEMP_2}
+  ${IF_TRUE}ecb --yaml ${ECMC_HP_FILE} --action updatekey --key plc.file --value ${ECMC_PLC_FILENAME=} --output ${FILE_TEMP_2}
 #- else
-  ${IF_FALSE}system "bash -c '. ${ECMC_CONFIG_ROOT}pythonVenv.sh -d ${ECMC_TMP_DIR}; python ${ECMC_CONFIG_ROOT}ecmcPlcSetFileName.py ${FILE} ${FILE_TEMP_2} ${ECMC_PLC_FILENAME=}'"
+  ${IF_FALSE}system "bash -c '. ${ECMC_CONFIG_ROOT}pythonVenv.sh -d ${ECMC_TMP_DIR}; python ${ECMC_CONFIG_ROOT}ecmcPlcSetFileName.py ${ECMC_HP_FILE} ${FILE_TEMP_2} ${ECMC_PLC_FILENAME=}'"
 ecmcEndIf()
 
 ecmcFileExist("${FILE_TEMP_2}",1)
 
-#- Hardware family selection is handled by Jinja templates in the existing
-#- axis renderer. ECB remains supported for legacy, fully specified YAML.
-#- No extra Python hardware resolution or intermediate YAML file is needed.
+#- Remove only the temporary file created by the profile expander.
+ecmcIf("'${ECMC_HP_TEMP=}'!=''")
+  ${IF_TRUE}system "rm -f '${ECMC_HP_TEMP}'"
+ecmcEndIf()
+epicsEnvUnset(ECMC_HP_FILE)
+epicsEnvUnset(ECMC_HP_TEMP)
+epicsEnvUnset(ECMC_HP_OK)
+
 
 #- cleanup
 epicsEnvUnset(ECMC_PLC_FILENAME)

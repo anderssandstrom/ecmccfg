@@ -151,6 +151,12 @@ inline bool expandYaml(const std::string& original,std::string& output,const std
             add(lim,"forward",f.at("FORWARD"));add(lim,"backward",f.at("BACKWARD"));
             continue;
         }
+        // Complete existing nested blocks before inserting parent defaults.
+        if(f.count("LATCH_POSITION") && nested("latch").exists) {
+            auto latch=nested("latch");
+            for(const auto& kv:Fields{{"LATCH_POSITION","position"},{"LATCH_CONTROL","control"},{"LATCH_STATUS","status"},{"LATCH_ARM_CMD","armCmd"},{"LATCH_ARM_BITS","armBits"}})
+                add(latch,kv.second,f.at(kv.first));
+        }
         const Fields names={{"DESC","desc"},{"TYPE","type"},{"SOURCE","source"},{"BITS","bits"},{"ABS_BITS","absBits"},
             {"POSITION","position"},{"DENOM","denominator"},{"CONTROL","control"},{"STATUS","status"},
             {"SETPOINT","setpoint"},{"ENABLE","enable"},{"ENABLED","enabled"},{"RESET","reset"},{"WARNING","warning"},
@@ -160,7 +166,7 @@ inline bool expandYaml(const std::string& original,std::string& output,const std
             insert[b.end].push_back(std::string(b.indent,' ')+"error:");
             for(auto k:{"ERROR0","ERROR1","ERROR2"})if(f.count(k))insert[b.end].push_back(std::string(b.indent+2,' ')+"- "+f.at(k));
         }
-        if(f.count("LATCH_POSITION")) {
+        if(f.count("LATCH_POSITION") && !nested("latch").exists) {
             auto latch=nested("latch");
             if(!latch.exists){latch.end=b.end;latch.indent=b.indent+2;insert[b.end].push_back(std::string(b.indent,' ')+"latch:");}
             for(const auto& kv:Fields{{"LATCH_POSITION","position"},{"LATCH_CONTROL","control"},{"LATCH_STATUS","status"},{"LATCH_ARM_CMD","armCmd"},{"LATCH_ARM_BITS","armBits"}})

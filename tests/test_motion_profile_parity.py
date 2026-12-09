@@ -179,7 +179,7 @@ def explicit_reference(rel, raw, csv=False):
         for key in ("home", "interlock"):
             inputs = raw.get("input", {})
             if key in inputs:
-                assert re.fullmatch(r"ec.*\\.ONE\\.[02]", inputs[key]), (rel, key)
+                assert re.fullmatch(r"ec.*\.ONE\.[02]", inputs[key]), (rel, key)
                 del inputs[key]
     errors = {
         "pvt/el7041_0052/cfg/axis.yaml": [3, 13],

@@ -1,0 +1,21 @@
+#include "hardwareProfile.h"
+#include <cassert>
+int main() {
+ using namespace hwProfile;
+ Fields caps={{"MODE","1"},{"ENC2","1"},{"INPUTS","1"},{"TP","1"}};
+ auto d=resolve("EL7062","ED7062_OPT",0,19,2,"drive","CSP","openloop",false,caps);
+ assert(d.at("SETPOINT")=="ec0.s19.positionSetpoint02");
+ auto e=resolve("EL7062","ED7062_OPT",0,19,2,"encoder","CSP","incremental",true,caps);
+ assert(e.at("POSITION")=="ec0.s19.positionActual02_2");
+ assert(e.at("LATCH_POSITION")=="ec0.s19.touchProbePositionPos02_1");
+ auto i=resolve("EL7041","EL7041-0052",0,14,1,"input","CSV","openloop",false,{});
+ assert(i.at("FORWARD")=="ec0.s14.driveStatus01.12");
+ bool rejected=false;
+ try { resolve("EL7062","ED7062_OPT",0,19,2,"drive","CSV","openloop",false,caps); }
+ catch(const std::runtime_error&) { rejected=true; }
+ assert(rejected);
+ caps["ENC2"]="0"; rejected=false;
+ try { resolve("EL7062","ED7062_OPT",0,19,2,"encoder","CSP","incremental",true,caps); }
+ catch(const std::runtime_error&) { rejected=true; }
+ assert(rejected);
+}

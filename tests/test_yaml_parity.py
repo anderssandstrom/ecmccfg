@@ -413,9 +413,9 @@ class YamlParityTests(unittest.TestCase):
                                  ['ecmcConfigOrDie "Cfg.SetAxisEncPwrEnable(${ECMC_AXIS_NO},0)"'])
 
     def test_slit_ioc_yaml_settings_replace_startup_overrides(self):
-        slit = ROOT/'tests/integration/slit'
-        for fixture in ('ioc', 'ioc_hardware'):
-            directory = slit/fixture
+        integration = ROOT/'tests/integration'
+        for fixture in ('slit/ioc', 'slit_hardware/ioc'):
+            directory = integration/fixture
             startup = (directory/'startup.cmd').read_text()
             self.assertNotIn('Cfg.SetAxisDrvBrake', startup)
             self.assertNotIn('Cfg.SetAxisHome', startup)

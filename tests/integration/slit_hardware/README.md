@@ -1,6 +1,6 @@
 # Real slit hardware acceptance tests
 
-This suite uses the [hardware IOC](../slit/ioc_hardware/README.md), with TR_LO
+This suite uses the [hardware IOC](ioc/README.md), with TR_LO
 using BiSS plus counter auto-power handover and TR_HI using its drive counter.
 It does not run a simulated plant or write EtherCAT input images. Python 3 and
 `pyepics` are required on the client for live runs.

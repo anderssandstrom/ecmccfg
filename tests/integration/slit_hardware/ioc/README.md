@@ -3,7 +3,7 @@
 Run from this directory with the normal IOC launcher:
 
 ```sh
-cd /path/to/ecmccfg/tests/integration/slit/ioc_hardware
+cd /path/to/ecmccfg/tests/integration/slit_hardware/ioc
 iocsh startup.cmd
 ```
 
@@ -82,7 +82,7 @@ not a measured absolute mechanical reference.
 
 Operate manually through normal motor/native motion PVs and panels under
 `HWSLIT:`. This directory contains the IOC configuration. A separate
-[hardware acceptance suite](../../slit_hardware/README.md) checks normal moves,
+[hardware acceptance suite](../README.md) checks normal moves,
 statuses and encoder power cycling without a simulated plant or fault injection.
 The existing simulation acceptance runner intentionally remains SIM-only and must reject this IOC.
 The hardware configuration does not change the existing `ioc/` simulation setup.

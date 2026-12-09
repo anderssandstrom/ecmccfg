@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-HW = ROOT/'tests/integration/slit/ioc_hardware'
+HW = ROOT/'tests/integration/slit_hardware/ioc'
 SIM = ROOT/'tests/integration/slit/ioc'
 
 

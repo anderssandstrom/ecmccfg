@@ -77,7 +77,19 @@ class PVTChecks(unittest.TestCase):
             documents = [yaml.safe_load(source.read_text()) for source in files]
             motors = [doc['epics']['motorRecord'] for doc in documents
                       if doc['epics']['motorRecord'].get('enable', True)]
-            self.assertEqual(len(motors), 4)
+            # The alternative hardware HI file replaces rather than adds an axis.
+            if fixture == 'slit_hardware/ioc':
+                alternate = next(doc for source, doc in zip(files, documents)
+                                 if source.name == 'axis_ax6_HI_ds402.yaml')
+                self.assertEqual(alternate['axis']['id'], 6)
+                original = next(doc for source, doc in zip(files, documents)
+                                if source.name == 'axis_ax6_HI.yaml')
+                self.assertEqual(alternate['epics']['name'], original['epics']['name'])
+                self.assertEqual(len(motors), 5)
+                self.assertEqual(len({doc['axis']['id'] for doc in documents
+                                      if doc['epics']['motorRecord'].get('enable', True)}), 4)
+            else:
+                self.assertEqual(len(motors), 4)
             for motor in motors:
                 self.assertEqual(motor['pvt'], {'npoints':64,'nreadback':256})
 

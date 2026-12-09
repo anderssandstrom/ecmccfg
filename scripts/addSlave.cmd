@@ -75,6 +75,8 @@ epicsEnvSet("ECMC_HW_M${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM}", "${ECMC_EC_CO
 #- Preserve the actual hardware script variant too: component types can be
 #- shared between CSV/CSP/OPT mappings with different PDO layouts.
 epicsEnvSet("ECMC_HW_SCRIPT_M${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM}", "${HW_DESC}")
+#- Preserve resolved OPT channel capabilities for hardware profiles.
+epicsEnvSet("ECMC_HW_OPTIONS_M${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM}", "${ECMC_HW_OPTIONS=}")
 
 epicsEnvSet(ECMC_ASYN_GROUP_EC${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM},${ASYN_GROUP=-1})
 

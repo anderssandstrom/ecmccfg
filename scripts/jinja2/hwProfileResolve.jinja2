@@ -31,6 +31,18 @@
       {% set family = 'EL7062' if component.startswith('EL7062') else 'EL70xx' if component.startswith(('EL7031','EL7037','EL7041','EL7047')) else 'EL72xx' if component.startswith(('EL7201','EL7211','EL7221')) else 'EL5042' if component.startswith('EL5042') else 'EL5112' if (component in ['EL5112_ABC','EL5112_ABC_DC32','EL5112_ABC_DC64'] or script in ['EL5112_ABC','EL5112_ABC_DC32','EL5112_ABC_DC64']) else 'EL5102' if component.startswith('EL5102') else 'EL5101' if component.startswith('EL5101') else 'EL5021' if component.startswith('EL5021') else '' %}
       {% set variant = 'CSP' if 'CSP' in script|upper else 'CSV' %}
       {% set mode = (axis_config.get('axis') or {}).get('mode', 'CSV')|upper %}
+      {% set opt = 'OPT' in script|upper %}
+      {% set options = {} %}
+      {% set suffix = '%02d'|format(channel|int) %}
+      {% if opt %}
+        {% for item in hardware_env.get('ECMC_HW_OPTIONS_' ~ reg, '').split(';') %}
+          {% set pair = item.split('=', 1) %}
+          {% if pair|length == 2 %}
+            {% set _ = options.update({pair[0]: pair[1]}) %}
+          {% endif %}
+        {% endfor %}
+        {% set variant = {'0':'CSV','1':'CSP'}.get(options.get(suffix ~ '.Mode'), '') %}
+      {% endif %}
       {% set index_home = part == 'encoder' and (user.get('homing') or {}).get('type', 0)|string in ['11','12'] %}
       {% set feedback = user.get('feedback', 'openloop') | string %}
       {% if feedback.startswith('$(') and feedback.endswith(')') %}
@@ -51,7 +63,15 @@
         {% set cfg.error = 'Encoder-only hardware cannot be selected as drive: ' ~ component %}
       {% elif part == 'drive' and family == 'EL70xx' and (mode != 'CSV' or variant != 'CSV') %}
         {% set cfg.error = 'EL70xx hardware profiles support CSV only: ' ~ script ~ ' / ' ~ mode %}
-      {% elif part == 'drive' and ('OPT' in script|upper or 'POSIF' in script|upper or 'CST' in script|upper or mode != variant) %}
+      {% elif opt and (family not in ['EL7062','EL72xx'] or not variant) %}
+        {% set cfg.error = 'Hardware OPT mode mismatch or missing channel metadata: ' ~ script ~ ' / ' ~ suffix %}
+      {% elif opt and part == 'encoder' and family == 'EL7062' and feedback == 'incremental' and options.get(suffix ~ '.Encoder2') != '1' %}
+        {% set cfg.error = 'OPT incremental feedback requires Encoder2 PDO' %}
+      {% elif opt and index_home and family == 'EL7062' and options.get(suffix ~ '.TouchProbe') != '1' %}
+        {% set cfg.error = 'OPT index homing requires TouchProbe PDO' %}
+      {% elif opt and part == 'input' and family == 'EL7062' and options.get(suffix ~ '.Inputs') != '1' and not ('forward' in user.get('limit', {}) and 'backward' in user.get('limit', {})) %}
+        {% set cfg.error = 'OPT limits require Inputs PDO or explicit forward and backward links' %}
+      {% elif part == 'drive' and ('POSIF' in script|upper or 'CST' in script|upper or mode != variant) %}
         {% set cfg.error = 'Hardware drive PDO variant/mode mismatch: ' ~ script ~ ' / ' ~ mode %}
       {% endif %}
       {% if not cfg.error %}

@@ -252,6 +252,31 @@ class HardwareProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsupported hardware"):
             render({"encoder": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL5112_AB"})
 
+    def test_opt_registered_channels(self):
+        env = {"ECMC_HW_M0_S19": "EL7062",
+               "ECMC_HW_SCRIPT_M0_S19": "ED7062_OPT",
+               "ECMC_HW_OPTIONS_M0_S19": "v=1;Channels=2;01.Mode=0;01.Inputs=1;01.Encoder2=0;01.TouchProbe=0;02.Mode=1;02.Inputs=1;02.Encoder2=1;02.TouchProbe=1"}
+        for channel, mode, setpoint in ((1, "CSV", "velocitySetpoint01"),
+                                        (2, "CSP", "positionSetpoint02")):
+            axis = {"axis": {"mode": mode}, "drive": {"slave": 19, "channel": channel}}
+            got = render(axis, env)
+            self.assertEqual(got["drive"]["setpoint"], "ec0.s19." + setpoint)
+            self.assertEqual(got["input"]["limit"]["forward"],
+                             f"ec0.s19.binaryInputs{channel:02d}.1")
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            render({"axis": {"mode": "CSV"}, "drive": {"slave": 19, "channel": 2}}, env)
+        with self.assertRaisesRegex(ValueError, "Encoder2"):
+            render({"encoder": {"slave": 19, "feedback": "incremental"}}, env)
+        got = render({"encoder": {"slave": 19, "channel": 2, "feedback": "incremental",
+                                   "homing": {"type": 11}}}, env)
+        self.assertEqual(got["encoder"]["position"], "ec0.s19.positionActual02_2")
+        for model in ("EL7201_RES", "EL7211_OCT"):
+            servo_env = {"ECMC_HW_M0_S7": model,
+                         "ECMC_HW_SCRIPT_M0_S7": "EL7211-9014_OPT",
+                         "ECMC_HW_OPTIONS_M0_S7": "v=1;Channels=1;01.Mode=0"}
+            got = render({"drive": {"slave": 7}}, servo_env)
+            self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
+
     def test_opt_requires_explicit_mapping(self):
         with self.assertRaisesRegex(ValueError, "mismatch"):
             render({"axis": {"mode": "CSV"}, "drive": {"slave": 7}},

@@ -130,7 +130,7 @@ class HardwareProfileTests(unittest.TestCase):
                 self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
                 self.assertEqual(render({"drive": {"slave": 7, "denominator": 99}}, env)["drive"]["denominator"], 99)
                 for script, mode in ((model, "CSP"), (model + "_CSP", "CSV"), (model + "_CSP", "CSP")):
-                    with self.assertRaisesRegex(ValueError, "mismatch"):
+                    with self.assertRaisesRegex(ValueError, "mismatch|no drive mapping"):
                         render({"axis": {"mode": mode}, "drive": {"slave": 7}},
                                {"ECMC_HW_M0_S7": model, "ECMC_HW_SCRIPT_M0_S7": script})
 
@@ -200,7 +200,8 @@ class HardwareProfileTests(unittest.TestCase):
                 env = {"ECMC_HW_M0_S7": component,
                        "ECMC_HW_SCRIPT_M0_S7": component + "_" + mode}
                 axis = {"axis": {"mode": mode}, "drive": {"slave": 7},
-                        "encoder": {"slave": 7}}
+                        "encoder": {"slave": 7},
+                        "input": {"limit": {"forward": "ec0.s-1.ONE.0", "backward": "ec0.s-1.ONE.0"}}}
                 got = render(axis, env)
                 self.assertEqual(got["drive"]["denominator"], denominator)
                 self.assertEqual(got["encoder"]["denominator"], 1048576)

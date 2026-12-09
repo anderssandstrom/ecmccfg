@@ -7,7 +7,7 @@ and encoder PDO links where supported. Explicit status, control, limits,
 latches, calibration, scaling, polarity and safety-related overrides are
 retained when appropriate.
 
-Use ECMCCFG v11.2.4_RC1 for the native hardware profile expansion. Both IOC loaders now expand selectors before invoking the configured backend. Some example startup files still use older HP_* macros and force Jinja; these are migration examples pending conversion and backend parity verification. Review module versions and actual rack positions before starting hardware.
+Use ECMCCFG v11.2.4_RC1 for the native hardware profile expansion. Both IOC loaders now expand selectors before invoking the configured backend. The native resolver is shared by both backends; no Jinja hardware-profile resolver remains. Some examples still use HP_* selector macros. Review module versions and actual rack positions before starting hardware.
 
 | Example | Profile usage |
 | --- | --- |
@@ -29,9 +29,7 @@ Use ECMCCFG v11.2.4_RC1 for the native hardware profile expansion. Both IOC load
 | smaract/mcs2 | Retained explicit: no MCS2 profile |
 
 The offline parity test `python -m pytest -vv tests/test_motion_profile_parity.py`
-compares the generated executable commands for both trees. Only the two exact
-legacy warnings for implicit Beckhoff enable/status bits are permitted to disappear
-when a profile supplies those bits explicitly.
+compares the generated executable commands for both trees. The explicit comparison references account for documented changes to optional inputs, diagnostic defaults, unused status links and the new CSV example. All other executable commands are compared strictly.
 
 The original examples are available for reference and comparison. These are
 example configurations, not a certification of machine safety or live

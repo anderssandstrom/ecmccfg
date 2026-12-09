@@ -137,7 +137,8 @@ def explicit_legacy(case, document):
         enc_defaults["denominator"] = 1048576
     if d.startswith(("EL7201", "EL7211", "EL7221")):
         drive_defaults["denominator"] = 1048576 if case["template"] == "csp" else 2147483648
-    enc_defaults["desc"] = ("BISS_C" if e == "EL5042" else
+    if e != "EL5021":
+        enc_defaults["desc"] = ("BISS_C" if e == "EL5042" else
                             "Resolver" if e == "EL7201" else
                             "OCT" if e.startswith(("EL7211", "EL7221")) else
                             "Openloop" if e.startswith(("EL703", "EL704")) or

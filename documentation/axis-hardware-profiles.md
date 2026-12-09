@@ -21,4 +21,4 @@ g++ -std=c++11 -Isrc tests/hardware_profile_core.cpp -o /tmp/hp-core && /tmp/hp-
 g++ -std=c++11 -Isrc tests/hardware_profile_yaml.cpp -o /tmp/hp-yaml && /tmp/hp-yaml
 ```
 
-The existing offline Jinja resolver and tests are retained during migration until native and backend parity are verified.
+The native C++ resolver is the only hardware-profile implementation. Offline tests compile a test-only adapter to the production expander; the existing ECB and Jinja backends consume its expanded YAML. Legacy YAML is not rewritten. No extra runtime dependency is required.

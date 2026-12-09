@@ -17,11 +17,6 @@ epics:
 drive:
   slave: $(DRV_SLAVE)
   numerator: 10
-  reduceTorqueEnable: true
-  error:
-    - 3
-    - 7
-    - 14
 
 encoder:
   slave: $(DRV_SLAVE)

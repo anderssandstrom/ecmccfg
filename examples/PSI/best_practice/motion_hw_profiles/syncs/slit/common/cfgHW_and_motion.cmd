@@ -1,5 +1,4 @@
 # Select Jinja for profile-based YAML.
-epicsEnvSet("ECMC_CFG_TOOL","jinja")
 #- Configuration scripts
 #- ############################################################################
 #- add slaves

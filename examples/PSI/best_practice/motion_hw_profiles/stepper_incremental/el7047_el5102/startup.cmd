@@ -2,7 +2,6 @@
 ## Example config for EL7047 and EL5102 incremental encoder
 
 require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
-epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 # EL5102 incremental encoder interface
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=10,HW_DESC=EL5102"

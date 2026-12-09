@@ -4,7 +4,7 @@
 #include <iterator>
 #include <iocsh.h>
 #include <epicsExport.h>
-#include <epicsEnv.h>
+#include <envDefs.h>
 #include <cstdio>
 #include <cstdlib>
 namespace {

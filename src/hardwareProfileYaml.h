@@ -151,7 +151,7 @@ inline bool expandYaml(const std::string& original,std::string& output,const std
             add(lim,"forward",f.at("FORWARD"));add(lim,"backward",f.at("BACKWARD"));
             continue;
         }
-        const Fields names={{"TYPE","type"},{"SOURCE","source"},{"BITS","bits"},{"ABS_BITS","absBits"},
+        const Fields names={{"DESC","desc"},{"TYPE","type"},{"SOURCE","source"},{"BITS","bits"},{"ABS_BITS","absBits"},
             {"POSITION","position"},{"DENOM","denominator"},{"CONTROL","control"},{"STATUS","status"},
             {"SETPOINT","setpoint"},{"ENABLE","enable"},{"ENABLED","enabled"},{"RESET","reset"},{"WARNING","warning"},
             {"REDUCE_TORQUE","reduceTorque"},{"REDUCE_TORQUE_ENABLE","reduceTorqueEnable"},{"READY","ready"}};

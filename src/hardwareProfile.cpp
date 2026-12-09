@@ -11,7 +11,7 @@ namespace {
 const char* get(const std::string& key) {
     const char* v = std::getenv(key.c_str()); return v ? v : "";
 }
-const char* const keys[] = {"TYPE","SOURCE","BITS","ABS_BITS","POSITION","DENOM","CONTROL","STATUS","SETPOINT",
+const char* const keys[] = {"DESC","TYPE","SOURCE","BITS","ABS_BITS","POSITION","DENOM","CONTROL","STATUS","SETPOINT",
  "ENABLE","ENABLED","RESET","WARNING","REDUCE_TORQUE","REDUCE_TORQUE_ENABLE","ERROR0","ERROR1","ERROR2","READY",
  "LATCH_POSITION","LATCH_CONTROL","LATCH_STATUS","LATCH_ARM_CMD","LATCH_ARM_BITS","FORWARD","BACKWARD"};
 void call(const iocshArgBuf* a) {

@@ -21,6 +21,7 @@ ERROR2=13
 ERROR1=7
 ERROR2=13
 [part=encoder]
+DESC=Openloop
 supported=1
 TYPE=0
 SOURCE=0

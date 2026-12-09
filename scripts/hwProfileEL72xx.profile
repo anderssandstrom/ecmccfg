@@ -11,6 +11,7 @@ SETPOINT=@p@velocitySetpoint01
 DENOM=1048576
 SETPOINT=@p@positionSetpoint01
 [part=encoder]
+DESC=OCT
 supported=1
 TYPE=1
 SOURCE=0
@@ -18,6 +19,11 @@ BITS=32
 ABS_BITS=32
 DENOM=1048576
 POSITION=@p@positionActual01
+
+[part=encoder component=EL7201_RES*]
+DESC=Resolver
+[part=encoder component=EL7211_RES*]
+DESC=Resolver
 
 # Prefer live Info2 inputs; otherwise use live TP input levels (not latch flags).
 [part=input opt=1 INFO2=0]

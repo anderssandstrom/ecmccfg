@@ -11,6 +11,7 @@ SETPOINT=@p@velocitySetpoint@ch@
 DENOM=1048576
 SETPOINT=@p@positionSetpoint@ch@
 [part=encoder]
+DESC=Openloop
 supported=1
 TYPE=0
 SOURCE=0
@@ -19,6 +20,7 @@ ABS_BITS=0
 DENOM=1048576
 POSITION=@p@positionActual@ch@
 [part=encoder feedback=incremental]
+DESC=Incremental
 POSITION=@p@positionActual@ch@_2
 [part=encoder feedback=incremental opt=1 ENC2!=1]
 reject=Encoder2 PDO unavailable

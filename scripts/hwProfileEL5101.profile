@@ -1,5 +1,6 @@
 channels=1
 [part=encoder]
+DESC=Incremental
 supported=1
 TYPE=0
 SOURCE=0

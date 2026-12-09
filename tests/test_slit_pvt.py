@@ -86,8 +86,26 @@ class PVTChecks(unittest.TestCase):
                                 if source.name == 'axis_ax6_HI.yaml')
                 self.assertEqual(alternate['epics']['name'], original['epics']['name'])
                 self.assertEqual(len(motors), 5)
-                self.assertEqual(len({doc['axis']['id'] for doc in documents
-                                      if doc['epics']['motorRecord'].get('enable', True)}), 4)
+                # Resolve AX_ID from the actual startup invocation; virtual
+                # axes deliberately share the same placeholder in their YAML.
+                import re
+                for startup_name in ('startup.cmd', 'startup_ds402.cmd'):
+                    directory = ROOT/'tests/integration'/fixture
+                    startup = (directory/startup_name).read_text()
+                    axes = {}
+                    for filename, macros in re.findall(
+                            r'loadYamlAxis\.cmd\s+"FILE=\./cfg/([^,"]+)([^"]*)"', startup):
+                        doc = yaml.safe_load((directory/'cfg'/filename).read_text())
+                        axis_id = doc['axis']['id']
+                        if axis_id == '${AX_ID}':
+                            match = re.search(r'(?:^|,)AX_ID=(\d+)(?:,|$)', macros)
+                            self.assertIsNotNone(match, filename)
+                            axis_id = int(match.group(1))
+                        self.assertNotIn(axis_id, axes, startup_name)
+                        axes[axis_id] = doc['epics']['name']
+                        self.assertEqual(doc['epics']['motorRecord']['pvt'],
+                                         {'npoints':64,'nreadback':256})
+                    self.assertEqual(axes, {5:'TR_LO', 6:'TR_HI', 12:'CENTERY', 13:'GAPY'})
             else:
                 self.assertEqual(len(motors), 4)
             for motor in motors:

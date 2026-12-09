@@ -50,10 +50,6 @@ trajectory:
   jog:
     velocity: 1                                       # Default jog velocity
 
-input:
-  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder home switch input
-  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # Placeholder interlock switch input
-
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false                                       # Enable soft limits

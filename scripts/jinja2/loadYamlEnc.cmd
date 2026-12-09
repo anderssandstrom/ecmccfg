@@ -37,7 +37,7 @@ ecmcEndIf()
 
 #- Remove only the temporary file created by the profile expander.
 ecmcIf("'${ECMC_HP_TEMP=}'!=''")
-  ${IF_TRUE}system "rm -f '${ECMC_HP_TEMP}'"
+  ${IF_TRUE}system "rm -f '${ECMC_HP_TEMP=}'"
 ecmcEndIf()
 epicsEnvUnset(ECMC_HP_FILE)
 epicsEnvUnset(ECMC_HP_TEMP)

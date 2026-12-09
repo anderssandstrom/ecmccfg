@@ -33,10 +33,6 @@ trajectory:
   jog:
     velocity: 1
 
-input:
-  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'
-  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0'
-
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false

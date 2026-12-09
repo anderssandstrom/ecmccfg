@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "axes": {
+    "TR_LO": 5,
+    "TR_HI": 6,
+    "CENTERY": 12,
+    "GAPY": 13
+  },
+  "physical": {
+    "TR_LO": [
+      -10,
+      10
+    ],
+    "TR_HI": [
+      -10,
+      10
+    ]
+  },
+  "step": 5,
+  "velocity": 1,
+  "tolerance": 0.015,
+  "timeout": 30,
+  "encoder_power": {
+    "axis": "TR_LO",
+    "encoder": 2,
+    "backup": 1,
+    "timeout": 10,
+    "diagnostics": {
+      "terminal_status": "m0s009-Enc01-Stat",
+      "power_output": "m0s025-BO01-RB"
+    }
+  },
+  "relative_to_start": true,
+  "reference_to_zero": true,
+  "drives": {
+    "TR_LO": {
+      "slave": 14,
+      "channel": 1,
+      "type": "stepper"
+    },
+    "TR_HI": {
+      "slave": 19,
+      "channel": 1,
+      "type": "ds402"
+    }
+  }
+}

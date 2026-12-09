@@ -51,8 +51,6 @@ trajectory:
 input:
   limit:
     swap: true # Preserve existing forward/backward wiring
-  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
-  interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
 
 # Commissioning example only: set verified travel limits before enabling motion.
 softlimits:

@@ -10,11 +10,17 @@ from slit_motion_checks import MotionExpectation
 
 
 def validate_profile(profile):
-    if profile['schema'] != 1 or profile['axes'] != {
+    if profile['schema'] not in (1, 2) or profile['axes'] != {
             'TR_LO': 5, 'TR_HI': 6, 'CENTERY': 12, 'GAPY': 13}:
-        raise ValueError('profile must describe hardware slit schema 1 and its four axis IDs')
+        raise ValueError('profile must describe hardware slit schema 1 or 2 and its four axis IDs')
     if set(profile['physical']) != {'TR_LO', 'TR_HI'}:
         raise ValueError('physical travel bounds required for TR_LO and TR_HI')
+    if profile['schema'] == 2 and profile.get('drives') != {
+            'TR_LO': {'slave': 14, 'channel': 1, 'type': 'stepper'},
+            'TR_HI': {'slave': 19, 'channel': 1, 'type': 'ds402'}}:
+        raise ValueError('schema 2 requires the commissioned mixed-drive mapping')
+    if profile['schema'] == 1 and 'drives' in profile:
+        raise ValueError('schema 1 uses its original fixed drive mapping')
     for flag in ('relative_to_start', 'reference_to_zero'):
         if not isinstance(profile.get(flag, False), bool):
             raise ValueError(flag + ' must be boolean')
@@ -87,6 +93,12 @@ class Rig(Operations):
         # Read-only identity checks precede every possible write, including cleanup.
         if self.read('MCU-Cfg-Sim-Mode') != 0 or self.read('HardwareSlitTest:Schema') != self.profile['schema']:
             raise RuntimeError('requires the dedicated real-hardware slit IOC; no writes performed')
+        if self.profile['schema'] == 2:
+            for station in (12, 14, 19):
+                if self.read(f'm0s{station:03d}-Operational') != 1:
+                    raise RuntimeError(f'mixed-drive station {station} not operational')
+            if self.read('m0s019-CfgMode') != 0 or self.read('m0s019-CfgInputs') != 1:
+                raise RuntimeError('ED7062 channel 1 requires CSV and mapped physical inputs')
         for axis, number in self.profile['axes'].items():
             if self.get(axis, '-Id') != number:
                 raise RuntimeError('axis identity mismatch: ' + axis)

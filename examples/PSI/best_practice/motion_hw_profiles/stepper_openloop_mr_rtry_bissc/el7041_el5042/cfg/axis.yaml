@@ -32,7 +32,6 @@ drive:
 encoder:
   slave: $(HP_ENC_SID)
   channel: $(HP_ENC_CH=1)
-  desc: BISS-C
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
   type: 1                                             # Type: 0=Incremental, 1=Absolute

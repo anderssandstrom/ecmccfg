@@ -20,7 +20,6 @@ drive:
 
 encoder:
   slave: $(DRV_SLAVE)
-  desc: Open loop step counter
   numerator: 1
   control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderControl01
   status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderStatus01

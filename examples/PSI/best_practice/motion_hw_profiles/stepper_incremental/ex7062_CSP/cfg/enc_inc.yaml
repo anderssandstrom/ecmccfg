@@ -1,7 +1,6 @@
 encoder:
   slave: $(ENC_SID)
   feedback: incremental
-  desc: Inc RS422
   numerator: 360                                       # Scaling numerator example 1 mm/rev
   primary: True
   homing:

@@ -21,7 +21,6 @@ drive:
 encoder:
   slave: $(HP_ENC_SID)
   channel: $(HP_ENC_CH=1)
-  desc: Incremental RS422
   unit: mm
   numerator: 1                                        # Scaling numerator
   denominator: 4096                                   # Example: 4096 counts per mm

@@ -24,7 +24,6 @@ encoder:
   slave: $(ENC_SID)
   channel: $(ENC_CH=1)
   feedback: incremental
-  desc: Inc
   numerator: 360                                           # Engineering units per revolution (deg)
   homing:
     type: 11                                           # Homing sequence type

@@ -18,7 +18,6 @@ drive:
 
 encoder:
   slave: $(ENC_SID)
-  desc: Openloop
   numerator: 360                                       # Engineering units per revolution (deg)
   status: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).encoderStatus${ENC_CH=01}    # mandatory only if 'warning' or 'error' are used
   homing:

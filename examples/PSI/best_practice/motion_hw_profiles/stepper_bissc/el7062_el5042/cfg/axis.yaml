@@ -20,7 +20,6 @@ drive:
 
 encoder:
   slave: $(ENC_SID)
-  desc: BISS-C
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
   bits: 32                                            # Total bit count of encoder raw data

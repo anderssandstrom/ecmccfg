@@ -1,6 +1,5 @@
 require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
-require ecmccomp
 
 #- Choose channel to use and not to use
 epicsEnvSet(CH_USED,02)
@@ -8,7 +7,7 @@ epicsEnvSet(CH_NOT_USED,01)
 #epicsEnvSet(CH_USED,01)
 #epicsEnvSet(CH_NOT_USED,02)
 
-${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=22,HW_DESC=ED7062"
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=19,HW_DESC=ED7062"
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Motor-Generic-2Phase-Stepper, CH_ID=${CH_USED=01}, MACROS='I_MAX_MA=500, I_STDBY_MA=100, U_NOM_MV=48000,L_COIL_UH=3100,R_COIL_MOHM=2620'"
 
 #- Use autotune to get the controller parameters, resistance, and inductance (trigger in hw expert panel) 

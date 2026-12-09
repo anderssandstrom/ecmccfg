@@ -5,11 +5,11 @@ require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 # EL5102 incremental encoder interface
-${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=3,HW_DESC=EL5102"
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=10,HW_DESC=EL5102"
 epicsEnvSet(ENC_SID,${ECMC_EC_SLAVE_NUM})
 
 # EL7047 1Ch stepper
-${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=2,HW_DESC=EL7047"
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=20,HW_DESC=EL7047"
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Motor-Generic-2Phase-Stepper, MACROS='I_MAX_MA=1000, I_STDBY_MA=200, U_NOM_MV=48000, R_COIL_MOHM=1230,L_COIL_UH=2000'"
 epicsEnvSet(DRV_SID,${ECMC_EC_SLAVE_NUM})
 

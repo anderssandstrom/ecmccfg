@@ -22,7 +22,7 @@ void call(const iocshArgBuf* a) {
         const std::string base="ECMC_HW_"+reg+"_CH"+std::to_string(c)+"_";
         hwProfile::Fields caps;
         for(auto k: {"MODE","INPUTS","ENC2","TP","INFO2","ENC_STAT"}) caps[k]=get(base+k);
-        const auto f=hwProfile::resolve(get("ECMC_HW_"+reg),get("ECMC_HW_SCRIPT_"+reg),m,s,c,
+        const auto f=hwProfile::resolve(get("ecmccfg_DIR"),get("ECMC_HW_"+reg),get("ECMC_HW_SCRIPT_"+reg),m,s,c,
             a[0].sval?a[0].sval:"",a[4].sval?a[4].sval:"CSV",a[5].sval?a[5].sval:"openloop",a[6].ival!=0,caps);
         for (const auto& kv : f) epicsEnvSet((prefix+kv.first).c_str(),kv.second.c_str());
         epicsEnvSet("ECMC_HP_OK","1");

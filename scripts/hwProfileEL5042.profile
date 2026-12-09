@@ -1,0 +1,13 @@
+channels=2
+[part=encoder]
+supported=1
+TYPE=1
+SOURCE=0
+BITS=32
+ABS_BITS=32
+POSITION=@p@positionActual@ch@
+STATUS=@p@encoderStatus@ch@
+READY=2
+WARNING=0
+ERROR0=1
+ERROR1=13

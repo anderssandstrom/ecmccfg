@@ -149,6 +149,54 @@ CASES = [(rel, ch) for rel in sorted(configs(MOTION))
          for ch in ((1, 2) if ("ex7062_" in rel or "el7062_el5042" in rel) else (1,))]
 
 
+
+def account_for_removed_dummy_inputs(rel, legacy, profile):
+    """Allow only the deliberate removal of constant, nonphysical inputs.
+
+    Do not normalize actual limit links, physical home inputs or interlocks.
+    Each exception is scoped to the individual converted example.
+    """
+    allowed = {
+        "stepper_bissc/el7041_el5042/cfg/axis.yaml": ("extinterlock",),
+        "stepper_bissc_hw_subst/cfg/axis.yaml": ("homesensor", "extinterlock"),
+        "stepper_bissc_no_mr/cfg/axis.yaml": ("homesensor", "extinterlock"),
+    }
+    for role in allowed.get(rel, ()):
+        target = "ax${ECMC_AXIS_NO}.mon." + role
+        candidates = [
+            i for i, line in enumerate(legacy)
+            if "Cfg.LinkDataToObject(" in line and target in line
+            and re.search(r"ec0\.s14\.ONE\.0,", line)
+        ]
+        assert len(candidates) == 1, (rel, role, candidates)
+        i = candidates[0]
+        expected = [
+            'ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"(\'ec0.s14.ONE.0\' like \'plcs.*\') or (\'ec0.s14.ONE.0\' like \'ax*\')","%d")',
+            'ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)',
+            '${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject(ec0.s14.ONE.0,' + target + ',1)"',
+            '${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject(ec0.s14.ONE.0,"' + target + '")"',
+            'ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)',
+            'epicsEnvUnset(ECMC_LINK_INTERNAL)',
+        ]
+        assert legacy[i-2:i+4] == expected, (rel, role)
+        assert not any(target in line for line in profile), (rel, role)
+        del legacy[i-2:i+4]
+        if role == "homesensor":
+            enable = 'ecmcConfigOrDie "Cfg.SetAxisHomeSwitchEnable(${ECMC_AXIS_NO},1)"'
+            assert legacy.count(enable) == 1
+            legacy.remove(enable)
+            old = 'dbLoadRecords("ecmcAxisLinks.db","P=${ECMC_PREFIX},AXIS_NAME=${ECMC_MOTOR_NAME},SUFFIX=CfgLnkMonHme,DESC=ec0.s14.ONE.0,SID=${ECMC_SID_TEMP=-1}")'
+            new = 'dbLoadRecords("ecmcAxisLinks.db","P=${ECMC_PREFIX},AXIS_NAME=${ECMC_MOTOR_NAME},SUFFIX=CfgLnkMonHme,DESC=N/A,SID=-1")'
+            i = legacy.index(old)
+            assert legacy[i-6:i] == [
+                expected[0], expected[1],
+                '${ECMC_LINK_TRUE}epicsEnvSet(ECMC_SID_TEMP,-1)',
+                '${ECMC_LINK_FALSE}ecmcGetSlaveIdFromEcPath(ec0.s14.ONE.0, ECMC_SID_TEMP)',
+                expected[4], expected[5],
+            ]
+            legacy[i-6:i+1] = [new]
+
+
 def check_motion_profile_command_parity(rel, channel):
     env = fixture(rel, channel)
     legacy = render(MOTION / rel, env)
@@ -166,6 +214,7 @@ def check_motion_profile_command_parity(rel, channel):
         for w in redundant:
             if legacy.count(w) > profile.count(w):
                 legacy.remove(w)
+    account_for_removed_dummy_inputs(rel, legacy, profile)
     import difflib
     assert profile == legacy, "\n" + "\n".join(difflib.unified_diff(legacy, profile, fromfile="legacy", tofile="profile"))
 

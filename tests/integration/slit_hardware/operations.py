@@ -77,8 +77,16 @@ class Operations:
         return self.read('m0s005-BO'+channel+'-RB')
 
     def drive_control(self, axis):
-        slave = {'TR_LO': '014', 'TR_HI': '012'}[axis]
-        return int(self.read('m0s'+slave+'-Drv01-Cmd-RB'))
+        drive = self.profile.get('drives', {}).get(axis, {})
+        slave = drive.get('slave', {'TR_LO': 14, 'TR_HI': 12}[axis])
+        channel = drive.get('channel', 1)
+        return int(self.read(f'm0s{slave:03d}-Drv{channel:02d}-Cmd-RB'))
+
+    def drive_enable_commanded(self, axis):
+        word = self.drive_control(axis)
+        if self.profile.get('drives', {}).get(axis, {}).get('type') == 'ds402':
+            return (word & 0x8f) == 0x0f
+        return bool(word & 1)
 
     def check_brake_support(self):
         # Read back native output process images, never command the brake coils.

@@ -48,9 +48,6 @@ trajectory:
   jog:
     velocity: 1                                       # Default velo fro JOG (motor record)
 
-input:
-  home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
-
 softlimits:
   enable: true                                       # Enable soft limits
   forward: -5                                        # Soft limit position fwd

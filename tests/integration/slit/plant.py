@@ -227,6 +227,13 @@ class Plant:
                 raise RuntimeError('fixture has no DS402 probe axis')
             self.probe_axis.configure(position, direction)
 
+    def inject_probe(self, *, persistent_fault=False, hold_enable=False):
+        with self.lock:
+            if self.probe_axis is None:
+                raise RuntimeError('fixture has no DS402 probe axis')
+            self.probe_axis.persistent_fault = bool(persistent_fault)
+            self.probe_axis.hold_enable = bool(hold_enable)
+
     def probe_snapshot(self):
         with self.lock:
             return self.probe_axis.snapshot()
@@ -266,6 +273,9 @@ class Plant:
 
     def clear_faults(self):
         with self.lock:
+            if self.probe_axis is not None:
+                self.probe_axis.persistent_fault = False
+                self.probe_axis.hold_enable = False
             for blade in self.blades.values():
                 blade.faults = Faults()
                 blade.homing_inputs = None

@@ -11,7 +11,7 @@ int main() {
  assert(ol.at("DESC")=="Openloop");
  assert(ol.at("POSITION")=="ec0.s19.positionActual02");
  assert(resolve("scripts","EL7041","EL7041-0052",0,14,1,"encoder","CSV","openloop",false,{}).at("DESC")=="Openloop");
- assert(resolve("scripts","EL5042","EL5042",0,9,1,"encoder","CSV","openloop",false,{}).at("DESC")=="BISS_C");
+ assert(resolve("scripts","EL5042","EL5042",0,9,1,"encoder","CSV","openloop",false,{}).at("DESC")=="BISS-C");
  assert(resolve("scripts","EL5102","EL5102",0,10,1,"encoder","CSV","openloop",false,{}).at("DESC")=="Incremental");
  assert(resolve("scripts","EL7201_RES","EL7201_STD",0,13,1,"encoder","CSV","openloop",false,{}).at("DESC")=="Resolver");
  assert(resolve("scripts","EL7211_OCT","EL7211-9014_STD",0,17,1,"encoder","CSV","openloop",false,{}).at("DESC")=="OCT");

@@ -1,6 +1,6 @@
 channels=2
 [part=encoder]
-DESC=BISS_C
+DESC=BISS-C
 supported=1
 TYPE=1
 SOURCE=0

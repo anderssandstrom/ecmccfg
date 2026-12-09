@@ -197,6 +197,32 @@ def explicit_reference(rel, raw, csv=False):
                "stepper_incremental/ex7062_CSV/cfg/enc_openloop.yaml"}:
         # OPT layouts need not expose an encoder status PDO for the internal counter.
         assert "encoderStatus" in raw["encoder"].pop("status")
+    # Intentional description defaults agreed for the converted examples.
+    # Keep this explicit reference independent of the profile resolver.
+    descriptions = {
+        "pvt/el7041_0052/cfg/axis.yaml": "Openloop",
+        "servo/csv/cfg/axis.yaml": "OCT",
+        "stepper_bissc/el7041_el5042/cfg/axis.yaml": "BISS_C",
+        CSP_DIR + "/cfg/axis.yaml": "BISS_C",
+        "stepper_bissc_hw_subst/cfg/axis.yaml": "BISS_C",
+        "stepper_bissc_no_mr/cfg/axis.yaml": "BISS_C",
+        "stepper_incremental/el7047_el5102/cfg/axis.yaml": "Incremental",
+        "stepper_incremental/el7047_el5112/cfg/axis.yaml": "Incremental",
+        "stepper_incremental/ex7062_CSP/cfg/enc_inc.yaml": "Incremental",
+        "stepper_incremental/ex7062_CSV/cfg/axis_chx.yaml": "Incremental",
+        "stepper_openloop_asr/cfg/openloop.yaml": "Openloop",
+        "stepper_openloop_mr_rtry_bissc/el7041_el5042/cfg/axis.yaml": "BISS_C",
+        "syncs/mirror/cfg/ax1_TRYUW.yaml": "BISS_C",
+        "syncs/mirror/cfg/ax2_TRYR.yaml": "BISS_C",
+        "syncs/mirror/cfg/ax3_TRYDW.yaml": "BISS_C",
+        "syncs/mirror/cfg/ax4_TRYUR.yaml": "BISS_C",
+        "syncs/mirror/cfg/ax5_TRYW.yaml": "BISS_C",
+        "syncs/mirror/cfg/enc_openloop_Y.yaml": "Openloop",
+        "syncs/slit/common/axis_ax5_LO.yaml": "Openloop",
+        "syncs/slit/common/axis_ax6_HI.yaml": "Openloop",
+    }
+    if rel in descriptions:
+        raw["encoder"]["desc"] = descriptions[rel]
     if csv:
         raw["axis"]["mode"] = "CSV"
         raw["epics"]["description"] = "CSV BiSS-C test cfg"

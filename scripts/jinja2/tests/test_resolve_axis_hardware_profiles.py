@@ -105,7 +105,7 @@ class HardwareProfileTests(unittest.TestCase):
         got = render({"encoder": {"slave": 7, "numerator": 1,
                                     "denominator": 4096}}, env)["encoder"]
         self.assertNotIn("latch", got)
-        with self.assertRaisesRegex(ValueError, "oversampling"):
+        with self.assertRaisesRegex(ValueError, "scalar latch unavailable"):
             render({"encoder": {"slave": 7, "homing": {"type": 11}}},
                    {"ECMC_HW_M0_S7": "EL5101", "ECMC_HW_SCRIPT_M0_S7": "EL5101-0011"})
         with self.assertRaisesRegex(ValueError, "requires incremental feedback"):

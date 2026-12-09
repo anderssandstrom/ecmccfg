@@ -63,7 +63,7 @@ class Startup:
     """
     def __init__(self, model, options=None, rate=1000):
         self.env = dict(SCRIPTEXEC='iocshLoad', ecmccfg_DIR='', ECMC_P='TEST:',
-                        ECMC_EC_SLAVE_NUM='1', ECMC_EC_SAMPLE_RATE=str(rate),
+                        ECMC_EC_MASTER_ID='0', ECMC_EC_SLAVE_NUM='1', ECMC_EC_SAMPLE_RATE=str(rate),
                         ECMC_SYNC_0_OFFSET_NS='0', ECMC_SYNC_1_OFFSET_NS='0',
                         ECMC_PREFIX='TEST:')
         self.commands = []

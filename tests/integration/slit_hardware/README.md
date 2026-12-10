@@ -454,3 +454,14 @@ motor and axis position, and DMOV completion after every request.
 ```sh
 python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --test test_repeated_short_motor_moves
 ```
+
+## Motion lifecycle audit
+
+Run the bounded pending-start cancellation cases with:
+
+```sh
+python3 tests/integration/slit_hardware/run.py --case lifecycle
+python3 tests/integration/slit_hardware/run.py --case lifecycle --prefix HWSLIT: --run
+```
+
+The first command lists the plan without EPICS writes. The second requires the dedicated hardware fixture, normal preflight and an authorized operator. The cases require an observable Busy=1 / EnaAct=0 pending start; a missed phase is a test failure, not proof of cancellation. Travel remains within half the configured test step from the preflighted origin. No physical faults are injected. Reset is exercised only on an otherwise healthy stationary axis. Existing hardware cleanup and fail-fast behavior remain active.

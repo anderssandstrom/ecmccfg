@@ -21,11 +21,34 @@ epics:
 
 drive:
   slave: $(HP_DRV_SLAVE)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 0
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SLAVE).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SLAVE).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SLAVE).velocitySetpoint01
+  # denominator: 32768
+  # enable: 0
+  # enabled: 1
+  # reset: 1
+  # warning: 2
+  # reduceTorque: 2
+  # reduceTorqueEnable: true
+  # error:
+  #   - 3
+  #   - 13
   numerator: 10                # max velo in EGU/s
 
 encoder:
   slave: $(HP_ENC_SLAVE)
   channel: $(HP_ENC_CHANNEL=1)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Openloop
+  # type: 0
+  # source: 0
+  # bits: 16
+  # absBits: 0
+  # denominator: 12800
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(HP_ENC_SLAVE).positionActual01
   numerator: 1          # 1egu = 1mm
 
 controller:
@@ -41,6 +64,10 @@ trajectory:
     deceleration: 1.0
 
 input:
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # limit:
+  #   forward: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SLAVE).driveStatus01.12
+  #   backward: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SLAVE).driveStatus01.11
   home: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0                   # unused
   interlock: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).ONE.0              # unused
 

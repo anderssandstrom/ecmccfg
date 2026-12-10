@@ -16,10 +16,33 @@ epics:
 
 drive:
   slave: $(DRV_SLAVE)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 0
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).velocitySetpoint01
+  # denominator: 32768
+  # enable: 0
+  # enabled: 1
+  # reset: 1
+  # warning: 2
+  # reduceTorque: 2
+  # reduceTorqueEnable: true
+  # error:
+  #   - 3
+  #   - 13
   numerator: 10
 
 encoder:
   slave: $(DRV_SLAVE)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Openloop
+  # type: 0
+  # source: 0
+  # bits: 16
+  # absBits: 0
+  # denominator: 12800
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).positionActual01
   numerator: 1
   control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderControl01
   status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).encoderStatus01
@@ -55,3 +78,9 @@ monitoring:
     enable: true
     tolerance: 0.1
     time: 10
+
+# Hardware profile defaults (example channel 01; uncomment to override):
+# input:
+#   limit:
+#     forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.12
+#     backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SLAVE).driveStatus01.11

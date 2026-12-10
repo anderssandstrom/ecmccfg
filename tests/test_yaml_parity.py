@@ -462,7 +462,28 @@ class YamlParityTests(unittest.TestCase):
                             if 'Cfg.Link' in line:
                                 self.assertIn(line, profile_links)
                         continue
-                    generated = self.compare(source, schema)
+                    if source.name == 'axis_ax6_HI_ds402.yaml':
+                        # Exercise the actual native profile expander before the
+                        # two YAML generators, with offline-only commissioning values.
+                        from native_profile_fixture import expand_native
+                        from test_motion_profile_parity import expand
+                        env = dict(ECMC_EC_MASTER_ID='0', M_ID='0',
+                                   HI_MM_PER_REV='1', HI_DS402_VELO_NUM='8000',
+                                   ECMC_HW_M0_S19='EL7062', ECMC_HW_SCRIPT_M0_S19='ED7062_OPT',
+                                   ECMC_HW_M0_S19_CH1_MODE='0', ECMC_HW_M0_S19_CH1_INPUTS='1',
+                                   ECMC_HW_M0_S19_CH1_ENC2='1', ECMC_HW_M0_S19_CH1_TP='1')
+                        resolved = expand(expand_native(document, env), env)
+                        self.assertEqual(resolved['drive']['type'], 1)
+                        self.assertEqual(resolved['drive']['denominator'], 2147483648)
+                        self.assertEqual(resolved['encoder']['denominator'], 1048576)
+                        self.assertEqual(resolved['drive']['control'], 'ec0.s19.driveControl01')
+                        self.assertEqual(resolved['encoder']['position'], 'ec0.s19.positionActual01')
+                        with tempfile.TemporaryDirectory() as tmp:
+                            expanded = Path(tmp)/source.name
+                            expanded.write_text(self.yaml.safe_dump(resolved, sort_keys=False))
+                            generated = self.compare(expanded, schema)
+                    else:
+                        generated = self.compare(source, schema)
                     text = '\n'.join(generated)
                     if source.name.startswith('axis_ax'):
                         label = '01' if '_LO.' in source.name else '02'

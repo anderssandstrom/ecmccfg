@@ -17,10 +17,30 @@ epics:
 
 drive:
   slave: $(DRV_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 0
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).velocitySetpoint01
+  # denominator: 32768
+  # enable: 0
+  # enabled: 1
+  # reset: 1
+  # warning: 2
+  # reduceTorque: 2
+  # reduceTorqueEnable: true
+  # error:
+  #   - 3
+  #   - 13
   numerator: 10                                       # Fastest speed in eng. units (2000 Fullsteps/s==10mm/s)
 
 encoder:
   slave: $(ENC_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: BISS-C
+  # type: 1
+  # source: 0
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).positionActual01
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
   bits: 32                                            # Total bit count of encoder raw data
@@ -69,3 +89,9 @@ monitoring:
     enable: true                                      # Enable at target monitoring (needs to be enabled if using motor record)
     tolerance: 0.01                                   # Allowed tolerance
     time: 10                                          # Filter time inside tolerance to be at target
+
+# Hardware profile defaults (example channel 01; uncomment to override):
+# input:
+#   limit:
+#     forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01.12
+#     backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01.11

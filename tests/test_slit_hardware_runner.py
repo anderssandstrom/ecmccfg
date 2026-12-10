@@ -607,7 +607,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 128)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 134)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -665,8 +665,8 @@ class HardwareRunnerTests(unittest.TestCase):
         # Keep executing all established cases; check new default selection
         # separately rather than pretending this fake models the new tests.
         self.assertIn('motor_compliance', run.DEFAULT_GROUPS)
-        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 114)
-        groups = tuple(g for g in run.DEFAULT_GROUPS if g != 'motor_compliance')
+        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 120)
+        groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle'))
         code, report, xml = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
         self.assertEqual(len(report['tests']), 106)
@@ -1568,8 +1568,8 @@ class HardwareRunnerTests(unittest.TestCase):
             return result
         self.client.put = put
         # This fake exercises startup/reference windows, not motor-record
-        # compliance (raw/dial/relative fields require a real motor record).
-        groups = tuple(g for g in run.DEFAULT_GROUPS if g != 'motor_compliance')
+        # compliance or the delayed auto-enable handshake of a real drive.
+        groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle'))
         code, report, _ = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
         self.assertEqual(report['origins']['TR_LO'], 35)

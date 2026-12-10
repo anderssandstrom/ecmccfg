@@ -18,12 +18,34 @@ epics:
 drive:
   slave: $(DRV_SID)
   channel: $(DRV_CH=1)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 1
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).velocitySetpoint01
+  # denominator: 2147483648
   numerator: 2880000                                  # CSV velocity setpoint scaling in deg/s
 
 encoder:
   slave: $(ENC_SID)
   channel: $(ENC_CH=1)
   feedback: incremental
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Incremental
+  # type: 0
+  # source: 0
+  # bits: 32
+  # absBits: 0
+  # denominator: 1048576
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).positionActual01_2
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).touchProbeControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).touchProbeStatus01
+  # latch:
+  #   position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).touchProbePositionPos01_1
+  #   control: 0
+  #   status: 1
+  #   armCmd: 17
+  #   armBits: 5
   numerator: 360                                           # Engineering units per revolution (deg)
   homing:
     type: 11                                           # Homing sequence type
@@ -52,6 +74,10 @@ trajectory:
     velocity: 1                                       # Default velo fro JOG (motor record)
 
 input:
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # limit:
+  #   forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs01.1
+  #   backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs01.0
   home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
   interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
 

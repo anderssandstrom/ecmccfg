@@ -16,10 +16,21 @@ epics:
 
 drive:
   slave: $(DRV_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 1
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).positionSetpoint01
+  # denominator: 1048576
   numerator: 1                                        # CSP position scaling: engineering units per motor revolution
 
 encoder:
   slave: $(ENC_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: BISS-C
+  # type: 1
+  # source: 0
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).positionActual01
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
   bits: 32                                            # Total bit count of encoder raw data
@@ -49,6 +60,9 @@ trajectory:
 
 input:
   limit:
+    # Hardware profile defaults (example channel 01; uncomment to override):
+    # forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs01.0
+    # backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs01.1
     swap: true # Preserve existing forward/backward wiring
 
 # Commissioning example only: set verified travel limits before enabling motion.

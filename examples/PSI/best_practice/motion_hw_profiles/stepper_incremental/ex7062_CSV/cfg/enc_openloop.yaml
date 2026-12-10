@@ -1,6 +1,14 @@
 encoder:
   slave: $(ENC_SID)
   channel: $(ENC_CH=1)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Openloop
+  # type: 0
+  # source: 0
+  # bits: 32
+  # absBits: 0
+  # denominator: 1048576
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).positionActual01
   numerator: 360                                       # Scaling numerator example 1 mm/rev
   homing:
     refToEncIDAtStartup: 1                             # Ref encoder at startup (to BISS value)

@@ -16,11 +16,42 @@ epics:
 
 drive:
   slave: $(HP_DRV_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 0
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).velocitySetpoint01
+  # denominator: 32768
+  # enable: 0
+  # enabled: 1
+  # reset: 1
+  # warning: 2
+  # reduceTorque: 2
+  # reduceTorqueEnable: true
+  # error:
+  #   - 3
+  #   - 7
+  #   - 13
   numerator: 10                                       # Fastest speed in eng. units (2000 fullsteps/s = 10 mm/s)
 
 encoder:
   slave: $(HP_ENC_SID)
   channel: $(HP_ENC_CH=1)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Incremental
+  # type: 0
+  # source: 0
+  # bits: 32
+  # absBits: 0
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(HP_ENC_SID).positionActual01
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(HP_ENC_SID).encoderControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(HP_ENC_SID).encoderStatus01
+  # latch:
+  #   position: ec$(ECMC_EC_MASTER_ID=0).s$(HP_ENC_SID).encoderLatchPosition01
+  #   control: 0
+  #   status: 0
+  #   armCmd: 1
+  #   armBits: 1
   unit: mm
   numerator: 1                                        # Scaling numerator
   denominator: 4096                                   # Example: 4096 counts per mm
@@ -72,3 +103,9 @@ monitoring:
     enable: true                                      # Enable at-target monitoring
     tolerance: 0.01                                   # Allowed tolerance
     time: 10                                          # Filter time inside tolerance
+
+# Hardware profile defaults (example channel 01; uncomment to override):
+# input:
+#   limit:
+#     forward: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveStatus01.12
+#     backward: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveStatus01.11

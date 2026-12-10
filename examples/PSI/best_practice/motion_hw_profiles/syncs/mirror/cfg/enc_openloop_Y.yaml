@@ -5,6 +5,12 @@ var:
 encoder:
   slave: $(HP_DRV_SLAVE)
   master: $(MASTER_ID=0)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Openloop
+  # source: 0
+  # bits: 16
+  # denominator: 12800
+  # position: ec$(MASTER_ID=0).s$(HP_DRV_SLAVE).positionActual01
   type: 1               # Type (0=Incremental, 1=Absolute)
   numerator: 0.025      # 0.025 mm/rev
   absBits: 16           # Absolute bit count (for absolute encoders)

@@ -19,6 +19,14 @@ epics:
 
 drive:
   slave: $(HP_DRV_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 0
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).velocitySetpoint01
+  # denominator: 32768
+  # enable: 0
+  # enabled: 1
   numerator: 10                                       # Fastest speed in eng. units (2000 Fullsteps/s==10mm/s)
   reset: 1                                            # Reset bit in control word (if no drive reset bit then leave empty)
   reduceTorque: 2                                     # Reduce torque bit in drive control word
@@ -32,6 +40,10 @@ drive:
 encoder:
   slave: $(HP_ENC_SID)
   channel: $(HP_ENC_CH=1)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: BISS-C
+  # source: 0
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(HP_ENC_SID).positionActual01
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
   type: 1                                             # Type: 0=Incremental, 1=Absolute
@@ -60,6 +72,10 @@ trajectory:
     velocity: 1                                       # Default velo fro JOG (motor record)
 
 input:
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # limit:
+  #   forward: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveStatus01.12
+  #   backward: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_SID).driveStatus01.11
   home: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
   interlock: 'ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
 

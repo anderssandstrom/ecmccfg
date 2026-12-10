@@ -29,6 +29,14 @@ epics:
 drive:
   slave: $(HP_DRV_SLAVE)
   master: $(MASTER_ID=0)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 0
+  # control: ec$(MASTER_ID=0).s$(HP_DRV_SLAVE).driveControl01
+  # status: ec$(MASTER_ID=0).s$(HP_DRV_SLAVE).driveStatus01
+  # setpoint: ec$(MASTER_ID=0).s$(HP_DRV_SLAVE).velocitySetpoint01
+  # denominator: 32768
+  # enable: 0
+  # enabled: 1
   numerator: 0.25               # Vmax 2000 step/s * 1/200 rev/step * 0.025mm/rev = 0.25 mm/s
   reduceTorqueEnable: yes
   reduceTorque: 2
@@ -41,6 +49,17 @@ encoder:
   slave: $(HP_ENC_SLAVE)
   master: $(MASTER_ID=0)
   channel: $(HP_ENC_CHANNEL=1)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: BISS-C
+  # type: 1
+  # source: 0
+  # position: ec$(MASTER_ID=0).s$(HP_ENC_SLAVE).positionActual01
+  # status: ec$(MASTER_ID=0).s$(HP_ENC_SLAVE).encoderStatus01
+  # ready: 2
+  # warning: 0
+  # error:
+  #   - 1
+  #   - 13
   numerator: 5          # 5 nm
   denominator: 1000000  # 
   bits: 32              # Total bit count of encoder raw data
@@ -61,6 +80,9 @@ trajectory:
 
 input:
   limit:
+    # Hardware profile defaults (example channel 01; uncomment to override):
+    # forward: ec$(MASTER_ID=0).s$(HP_DRV_SLAVE).driveStatus01.11
+    # backward: ec$(MASTER_ID=0).s$(HP_DRV_SLAVE).driveStatus01.12
     swap: true # Preserve existing forward/backward wiring
   home: ec$(MASTER_ID).s$(DRV_SLAVE).ONE.0
   interlock: ec$(MASTER_ID).s$(DRV_SLAVE).ONE.0

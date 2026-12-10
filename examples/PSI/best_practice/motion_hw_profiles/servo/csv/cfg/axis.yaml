@@ -29,12 +29,26 @@ epics:
 # * 8 pole: Max scale is 6000revs/s
 drive:
   slave: $(HP_DRV_ID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 1
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_ID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_ID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_ID).velocitySetpoint01
+  # denominator: 2147483648
   numerator: 8000  # mm/s, Max speed is 8000 rev/sec for drive with 6 pole motor
   reset: 7
 
 # The encoder on most motors is 20-bit single-turn and 12-bit multi-turn (4096 turns)
 encoder:
   slave: $(HP_DRV_ID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: OCT
+  # type: 1
+  # source: 0
+  # bits: 32
+  # absBits: 32
+  # denominator: 1048576
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(HP_DRV_ID).positionActual01
   numerator: 1
   absOffset: $(OFFSET=0)
 

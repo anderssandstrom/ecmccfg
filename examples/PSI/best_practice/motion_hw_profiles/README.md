@@ -39,6 +39,23 @@ enabling motion.
 See [axis hardware profiles](../../../../documentation/axis-hardware-profiles.md)
 for details.
 
+## Reading and overriding profile defaults
+
+The YAML examples show the settings supplied by the hardware profile as
+commented-out YAML under the corresponding drive, encoder and input sections.
+These comments are documentation only: the native resolver supplies the live
+values at IOC startup. Existing explicit settings (including calibration and
+diagnostic overrides) take precedence and are not repeated as defaults.
+
+Uncomment a setting at its documented indentation to override it. Where an
+entire input, limit or latch mapping is commented out, uncomment the required
+parent mapping as well, without duplicating an existing mapping. The PDO
+suffixes illustrate the indicated example channel; adapt them if changing
+channels or hardware. Limit links shown with an active `swap: true` already
+reflect the swap; when overriding both links explicitly, remove the swap
+setting to retain that assignment. Always verify explicit links against the
+actual hardware. The resolver remains the source of truth.
+
 ## Commissioning and safety
 
 These examples illustrate configuration patterns, not verified machine limits.

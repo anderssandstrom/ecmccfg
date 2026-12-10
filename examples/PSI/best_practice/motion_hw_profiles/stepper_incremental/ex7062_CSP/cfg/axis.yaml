@@ -14,10 +14,24 @@ epics:
 
 drive:
   slave: $(DRV_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # type: 1
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).driveStatus01
+  # setpoint: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).positionSetpoint01
+  # denominator: 1048576
   numerator: 360                                      # CSP position scaling: degrees per revolution
 
 encoder:
   slave: $(ENC_SID)
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Openloop
+  # type: 0
+  # source: 0
+  # bits: 32
+  # absBits: 0
+  # denominator: 1048576
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).positionActual01
   numerator: 360                                       # Engineering units per revolution (deg)
   homing:
     type: 1                                           # Homing sequence type
@@ -72,3 +86,9 @@ monitoring:
     enable: true                                      # Enable at target monitoring (needs to be enabled if using motor record)
     tolerance: 0.1                                    # Allowed tolerance
     time: 10                                          # Filter time inside tolerance to be at target
+
+# Hardware profile defaults (example channel 01; uncomment to override):
+# input:
+#   limit:
+#     forward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs01.1
+#     backward: ec$(ECMC_EC_MASTER_ID=0).s$(DRV_SID).binaryInputs01.0

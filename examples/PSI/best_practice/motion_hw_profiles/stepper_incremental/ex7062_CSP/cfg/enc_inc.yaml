@@ -1,6 +1,22 @@
 encoder:
   slave: $(ENC_SID)
   feedback: incremental
+  # Hardware profile defaults (example channel 01; uncomment to override):
+  # desc: Incremental
+  # type: 0
+  # source: 0
+  # bits: 32
+  # absBits: 0
+  # denominator: 1048576
+  # position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).positionActual01_2
+  # control: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).touchProbeControl01
+  # status: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).touchProbeStatus01
+  # latch:
+  #   position: ec$(ECMC_EC_MASTER_ID=0).s$(ENC_SID).touchProbePositionPos01_1
+  #   control: 0
+  #   status: 1
+  #   armCmd: 17
+  #   armBits: 5
   numerator: 360                                       # Scaling numerator example 1 mm/rev
   primary: True
   homing:

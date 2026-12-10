@@ -93,6 +93,17 @@ Use `mc_get_homed()`, `mc_get_busy()`, and `ax<id>.seq.state` together when
 building homing-related PLC logic. As for the motion example, keep the execute
 signal as a one-scan pulse triggered from a separate request bit.
 
+For startup homing, also check that the sensor or encoder is ready and add
+`mc_get_startup_commands_held(1) == 0` to the request condition on ECMC builds
+that provide this function. The axis Busy flag and startup command hold are
+independent.
+
+Capture the return value on the scan that issues the pulse. If ECMC returns
+`ERROR_AXIS_STARTUP_COMMANDS_HELD` (`0x14332`), keep the request pending and
+wait for release before retrying. Give `mc_home()` or `mc_home_pos()` a scan
+with execute set to 0 before issuing a fresh rising edge. After the request is
+accepted, wait for homing to complete before marking the startup step done.
+
 ### 5. Append values to a data-storage buffer
 
 ```text

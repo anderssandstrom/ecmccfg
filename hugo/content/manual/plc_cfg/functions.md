@@ -377,6 +377,16 @@ A shared memory buffer of 120 doubles can be accessed for read and write operati
     Check if axis is busy.
     returns busy state of axis (1 if busy and 0 if not busy).
 
+ 9a. retvalue = mc_get_startup_commands_held(<axIndex>);
+    Read the axis startup command hold independently of axis busy.
+    Returns 1 while startup holds commands for the axis, 0 after release,
+    or a PLC axis error code if the axis is invalid or missing.
+    Requires an ECMC build that includes this function.
+
+    Execute, enable and native target-triggered motion requests rejected by
+    the startup hold return ERROR_AXIS_STARTUP_COMMANDS_HELD (0x14332).
+    The rejection does not queue the command or latch an axis fault.
+
  10. retvalue = mc_get_homed(
                          <axIndex>,       : Axis index#
                          );

@@ -36,3 +36,7 @@ ECMCCFG sets
 `ECMC_ASYN_STAGGER`, which takes precedence over the experimental `ECMC_ASYN_STAGGER_BALANCED`,
 `ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES` switches.
 Profiling is independent and remains disabled unless explicitly enabled.
+
+### PLC profiling
+
+PLC profiling is enabled independently for each PLC with `PLCxx-ProfileEnable`. Starting with ECMC 11.2.4, `ProfileCount`, `Profile*Avg` and `Profile*Max` describe the latest completed measurement window rather than cumulative statistics. The same `THREAD_TIMING_WINDOW_MS` setting (default 100 ms with ECMCCFG) controls the nominal window; a slow PLC or delayed logger can extend it. Timing values are in microseconds. `ProfileReset` clears the statistics, and a new enable session starts fresh. Extended asyn profiling is not required.

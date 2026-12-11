@@ -200,8 +200,8 @@ ecmcEpicsEnvSetCalcTernary(ECMC_ENG_MODE_CMD, "${ENG_MODE=0}>0", "","#- ")
 epicsEnvShow(ECMC_ENG_MODE_CMD)
 epicsEnvSet(ECMC_ENG_MODE,${ENG_MODE=0})
 epicsEnvSet(ECMC_PLC_WRITE,${PLC_WRITE=0})
-#- Optional safety plugin profiling records (requires ECMC 11.2.4 or newer).
-epicsEnvSet(ECMC_SAFETY_PROFILE,${SAFETY_PROFILE=0})
+#- Load safety profiling records automatically when supported; 0 opts out.
+epicsEnvSet(ECMC_SAFETY_PROFILE,${SAFETY_PROFILE=1})
 
 #-------------------------------------------------------------------------------
 #- temp dir for file output

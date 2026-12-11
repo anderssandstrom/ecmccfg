@@ -33,8 +33,8 @@ epicsEnvUnset(ECMC_TEMP_ASYN_PROFILE_CMD)
 #- Add realtime logger records
 ecmcFileExist("ecmcRtLog.db",1,1)
 dbLoadRecords("ecmcRtLog.db","P=${ECMC_PREFIX},PORT=${ECMC_RTLOG_PORT=ecmcRTLog},ADDR=0")
-#- Opt-in: older ECMC releases do not expose the dedicated safety slot.
-ecmcEpicsEnvSetCalcTernary(ECMC_TEMP_SAFETY_PROFILE_CMD,"${ECMC_SAFETY_PROFILE=0}=1","","#- ")
+#- Capability detection: older ECMC releases do not expose the dedicated safety slot.
+ecmcEpicsEnvSetCalcTernary(ECMC_TEMP_SAFETY_PROFILE_CMD,"${ECMC_SAFETY_PROFILE=1}=1 and ${ECMC_SAFETY_PROFILE_SUPPORTED=0}=1","","#- ")
 ${ECMC_TEMP_SAFETY_PROFILE_CMD}dbLoadRecords("ecmcSafetyProfile.db","P=${ECMC_PREFIX},PORT=${ECMC_RTLOG_PORT=ecmcRTLog}")
 epicsEnvUnset(ECMC_TEMP_SAFETY_PROFILE_CMD)
 

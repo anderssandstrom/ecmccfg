@@ -84,7 +84,7 @@ The plugin README also clarifies two important behaviors:
 
 ## Execution profiling
 
-With ECMC and ECMCCFG v11.2.4_RC1 or newer containing safety profiling, pass `SAFETY_PROFILE=1` to the ECMCCFG startup script to load the diagnostic records. This is opt-in for compatibility with older ECMC versions. No rebuild or changes to the safety plugin are needed.
+With ECMC and ECMCCFG v11.2.4_RC1 or newer containing safety profiling, the diagnostic records load automatically when ECMC advertises safety profiling support. Set `SAFETY_PROFILE=0` to omit the records. Older ECMC versions automatically skip them. No rebuild or changes to the safety plugin are needed.
 
 Write 1 to `MCU-SafetyProfileEnable` to start timing and to `MCU-SafetyProfileReset` to reset the measurement. Read `MCU-SafetyProfileCount`, `MCU-SafetyExeAvg`, `MCU-SafetyExeMax` and `MCU-SafetyExeMin`. Times are in nanoseconds; divide by 1000 for microseconds. Statistics cover the entire safety callback, including its own asyn callbacks and logging, and are published by the existing non-RT logger. A zero count indicates no published samples. Disable profiling after measurement; the last values are retained. The dedicated asyn address is 16, after ordinary plugin IDs 0–15. The safety callback is not skipped or reordered.
 

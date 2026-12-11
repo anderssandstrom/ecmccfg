@@ -23,11 +23,11 @@ class TestSafetyProfile(unittest.TestCase):
             if name.startswith("MCU-SafetyExe"):
                 self.assertIn('field(EGU,"ns")', records[name])
 
-    def test_opt_in(self):
+    def test_capability_gate(self):
         startup = (ROOT / "startup.cmd").read_text()
         general = (ROOT / "general/general.cmd").read_text()
-        self.assertIn('SAFETY_PROFILE=0', startup)
-        self.assertIn('${ECMC_SAFETY_PROFILE=0}=1', general)
+        self.assertIn('SAFETY_PROFILE=1', startup)
+        self.assertIn('${ECMC_SAFETY_PROFILE=1}=1 and ${ECMC_SAFETY_PROFILE_SUPPORTED=0}=1', general)
         self.assertIn('${ECMC_TEMP_SAFETY_PROFILE_CMD}dbLoadRecords("ecmcSafetyProfile.db"', general)
 
 if __name__ == "__main__":

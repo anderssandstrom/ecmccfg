@@ -589,7 +589,7 @@ record(longin,"${P}${AXIS_NAME}-WrnId"){
   field(DESC, "Warning Id")
   field(PINI, "$(PINI=1)")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).warningid?")
+  field(INP,  "@asyn(ecmcRTLog,$(AXIS_NO),$(TIMEOUT=1))RTLOG_AXIS_WARNING_ID")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
   field(HIGH, 1)

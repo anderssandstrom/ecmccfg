@@ -111,3 +111,7 @@ static.triggOld:=static.trigg;
 - [general best practice]({{< relref "/manual/general_cfg/startup/best_practice.md" >}})
 - [script reference]({{< relref "/manual/general_cfg/utilities/script_reference.md" >}})
 - [PLC best practice]({{< relref "/manual/plc_cfg/best_practice.md" >}})
+
+## Capacity diagnostics
+
+With matching ECMC and ECMCCFG 11.2.4, `DSxx-Size` reports configured buffer capacity through `ecmcRTLog`. The status/full flag, write index and waveform retain their original publication path, including explicit `ds_push_asyn()` triggering.

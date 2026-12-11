@@ -88,3 +88,13 @@ record(stringin,"$(P)$(DESC_NAME)") {
     field(DESC, "DS Info")
     field(VAL,  "${DESC=DS ${index}}")
 }
+
+# Buffer capacity is informational, independent of waveform publication.
+record(longin,"$(P)DS$(Index2Char)-Size") {
+  field(DESC, "ds$(Index): Buffer capacity")
+  field(PINI, "$(PINI=1)")
+  field(DTYP, "asynInt32")
+  field(INP, "@asyn(ecmcRTLog,$(Index),$(TIMEOUT=1))RTLOG_DS_SIZE")
+  field(SCAN, "I/O Intr")
+  field(TSE, "$(TSE=-2)")
+}

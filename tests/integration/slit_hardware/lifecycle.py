@@ -40,12 +40,42 @@ class LifecycleTests(unittest.TestCase):
                 # Validate via native_put before triggering. Observe a queued
                 # request, not merely an already moving axis with Busy high.
                 rig.native_put(axis, '-ExeCmd', 1, expected=target)
+                # Read the packed status in one CA operation. The virtual
+                # axis may already be enabled while its physical slaves wake.
+                # Use native bits (not the derived BusyLocal/BusyGlobal PVs).
+                busy, local_busy, global_busy = 1 << 3, 1 << 21, 1 << 22
+                enabled = 1 << 1
+                observed = []
                 def pending():
-                    return (rig.get(axis, '-Busy') == 1
-                            and rig.get(axis, '-EnaAct') == 0
-                            and abs(rig.get(axis, '-VelAct')) < .005
-                            and abs(rig.get(axis, '-PosAct')-origin) <= tolerance)
-                rig.wait(pending, axis+' pending auto-enable before motion', 3)
+                    word = int(rig.get(axis, '-Stat'))
+                    velocity = rig.get(axis, '-VelAct')
+                    position = rig.get(axis, '-PosAct')
+                    last_word = int(rig.get(axis, '-Stat'))
+                    if len(observed) < 20:
+                        observed.append((word, last_word, velocity, position))
+                    required = busy | global_busy
+                    forbidden = local_busy
+                    if axis in rig.profile['physical']:
+                        forbidden |= enabled
+                    return ((word & required) == required
+                            and (last_word & required) == required
+                            and not ((word | last_word) & forbidden)
+                            and abs(velocity) < .005
+                            and abs(position-origin) <= tolerance)
+                try:
+                    rig.wait(pending, axis+' pending auto-enable before motion', 3)
+                except AssertionError as error:
+                    # Capture evidence before the context manager stops axes.
+                    status = {a: hex(int(rig.get(a, '-Stat'))) for a in axes}
+                    snapshot = rig.snapshot()
+                    rig.trace.append({'action': 'pending observation failed',
+                                      'axis': axis, 'cycle': index,
+                                      'target': target, 'origin': origin,
+                                      'samples': observed, 'status_words': status,
+                                      'snapshot': snapshot})
+                    raise AssertionError(f'{error}; cycle={index}; '
+                                         f'status_words={status}; '
+                                         f'samples={observed}; snapshot={snapshot}') from error
                 if disable:
                     rig.native_put(axis, '-EnaCmd', 0)
                 else:

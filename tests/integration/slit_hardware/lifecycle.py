@@ -155,13 +155,33 @@ class LifecycleTests(unittest.TestCase):
                         and all(rig.get(a, '-EnaAct') and rig.get(a, '-EnaCmd-RB') for a in axes)
                         and all(rig.get(a, '-TrjSrcTyp-RB') == 1 for a in rig.profile['physical']))
             def hold(predicate, seconds):
-                end = time.monotonic()+seconds
+                started = time.monotonic()
                 positions = {a: rig.get(a, '-PosAct') for a in axes}
-                while time.monotonic() < end:
-                    rig.healthy()
-                    self.assertTrue(predicate(), 'group ownership or enable changed during hold')
-                    for a, pos in positions.items():
-                        self.assertAlmostEqual(rig.get(a, '-PosAct'), pos, delta=tolerance)
+                while time.monotonic()-started < seconds:
+                    try:
+                        rig.healthy()
+                        self.assertTrue(predicate(), 'group ownership or enable changed during hold')
+                        for a, pos in positions.items():
+                            self.assertAlmostEqual(rig.get(a, '-PosAct'), pos, delta=tolerance)
+                    except AssertionError as error:
+                        # Capture live evidence before finally issues STOP/disable.
+                        fields = ('-Stat', '-Busy', '-EnaAct', '-EnaCmd-RB',
+                                  '-TrjSrcTyp-RB', '-Blocked', '-VelAct',
+                                  '-PosAct', '-PosSet', '-AtTarget', '-ErrId',
+                                  '-WrnId', '.DMOV', '.MOVN', '.MIP', '.PACT')
+                        evidence = {'elapsed': time.monotonic()-started,
+                                    'master': axis, 'target': target,
+                                    'SM00-Stat': rig.read('SM00-Stat'),
+                                    'SM00-StateCmd': rig.read('SM00-StateCmd'),
+                                    'SM00-EnaCmd': rig.read('SM00-EnaCmd'),
+                                    'axes': {a: {f: rig.get(a, f) for f in fields} for a in axes},
+                                    'auto_disable_after': {
+                                        a: rig.text_command(
+                                            f'GetAxisAutoDisableAfterTime({rig.profile["axes"][a]})',
+                                            query=True) for a in ('CENTERY', 'GAPY')},
+                                    'initial_positions': positions}
+                        rig.trace.append({'action': 'master hold failed', **evidence})
+                        raise AssertionError(f'{error}; live hold diagnostics: {evidence}') from error
                     time.sleep(.05)
             for axis in ('CENTERY', 'GAPY'):
                 origin = rig.origins[axis]

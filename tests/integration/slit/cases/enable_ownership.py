@@ -2,7 +2,7 @@
 from .base import SlitCase
 from .motor_compliance import status_matches
 from .sync import ownership_endpoints, endpoints_match
-from slit_recovery import motor_idle
+from slit_recovery import motor_idle, master_stationary
 
 PHYSICAL = ('TR_LO', 'TR_HI')
 VIRTUAL = ('CENTERY', 'GAPY')
@@ -284,13 +284,13 @@ class EnableOwnershipTests(SlitCase):
             for axis, interface in (('CENTERY', 'native'), ('GAPY', 'motor')):
                 origin = rig.get(axis, '-PosAct')
                 rig.move(axis, origin+.15)
-                rig.wait(lambda: ready() and motor_idle(rig, AXES), 'ready MASTER', 10)
-                rig.assert_stays(lambda: ready() and motor_idle(rig, AXES),
+                rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER', 10)
+                rig.assert_stays(lambda: ready() and master_stationary(rig),
                                  'enabled MASTER beyond default timeout', 12)
                 rig.move(axis, origin-.15)
-                self.assertTrue(ready())
+                self.assertTrue(ready() and master_stationary(rig))
                 rig.move(axis, origin)
-                self.assertTrue(ready())
+                self.assertTrue(ready() and master_stationary(rig))
                 positions = self.positions()
                 self.enable(axis, interface, 0)
                 self.wait_idle(positions, set(), 'single master disable releases entire group')
@@ -300,8 +300,17 @@ class EnableOwnershipTests(SlitCase):
                 self.disable_all('native')
         finally:
             try:
-                self.assertEqual(rig.stop_all(), [])
-                for number, value in saved.items():
-                    rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
+                for a in VIRTUAL:
+                    rig.put(a, '.STOP', 1)
+                rig.wait(lambda: motor_idle(rig, VIRTUAL) and all(
+                    abs(rig.get(a, '-VelAct')) < .005 for a in PHYSICAL),
+                    'coordinated standstill before disable', 8)
+                for a in VIRTUAL:
+                    rig.put(a, '-EnaCmd', 0)
+                rig.wait(lambda: self.idle(set()), 'MASTER released during cleanup', 12)
             finally:
-                rig.close_text_commands(transport)
+                try:
+                    for number, value in saved.items():
+                        rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
+                finally:
+                    rig.close_text_commands(transport)

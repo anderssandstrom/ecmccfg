@@ -40,6 +40,20 @@ def motor_idle(rig, axes):
                and rig.get(a, '.MIP') == 0 and rig.get(a, '.PACT') == 0 for a in axes)
 
 
+def master_stationary(rig):
+    """Stationary coordinated group, not independent native-axis idle."""
+    masters = ('CENTERY', 'GAPY')
+    slaves = ('TR_LO', 'TR_HI')
+    return (motor_idle(rig, masters)
+            and all(rig.get(a, '-TrjSrcTyp-RB') == 1
+                    and rig.get(a, '-Busy') == 1
+                    and abs(rig.get(a, '-VelAct')) < .005
+                    and rig.get(a, '.DMOV') == 1
+                    and rig.get(a, '.MOVN') == 0
+                    and rig.get(a, '.MIP') == 0
+                    and rig.get(a, '.PACT') == 0 for a in slaves))
+
+
 def stationary_dwell(rig, positions, allowed=None, seconds=.6):
     tolerance = rig.profile.get('tolerance', .015)
     stable_since = None

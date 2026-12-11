@@ -2,7 +2,7 @@
 import time
 import unittest
 
-from slit_recovery import motor_idle
+from slit_recovery import motor_idle, master_stationary
 
 
 NAMES = (
@@ -167,10 +167,11 @@ class LifecycleTests(unittest.TestCase):
                 origin = rig.origins[axis]
                 for target in (origin+step, origin-step, origin):
                     rig.validate_target(axis, target)
-                    rig.move(axis, target)
-                    rig.wait(lambda: ready() and motor_idle(rig, axes), 'ready MASTER after move')
+                    complete = rig.start(axis, target, retained_master=True)
+                    rig.finish(axis, target, complete, retained_master=True)
+                    rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER after move')
                     if target == origin+step:
-                        hold(lambda: ready() and motor_idle(rig, axes), 12)
+                        hold(lambda: ready() and master_stationary(rig), 12)
                 rig.native_put(axis, '-EnaCmd', 0)
                 rig.wait(self.group_released, 'one master disable releases entire group', 15)
                 hold(self.group_released, .6)
@@ -183,8 +184,21 @@ class LifecycleTests(unittest.TestCase):
                 rig.stop_and_disable_axes()
         finally:
             try:
-                rig.stop_and_disable_axes()
-                for number, value in saved.items():
-                    rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
+                # External slaves remain Busy until ownership is released.
+                # Stop the masters before issuing disable; never wait for
+                # native slave Busy=0 while the source is still external.
+                rig.stop_all(retry=True)
+                rig.wait_configuration(lambda: all(
+                    rig.get(a, '-Busy') == 0 and abs(rig.get(a, '-VelAct')) < .005
+                    for a in ('CENTERY', 'GAPY')) and all(
+                    abs(rig.get(a, '-VelAct')) < .005 for a in rig.profile['physical']),
+                    'master and physical standstill before releasing ownership')
+                for a in ('CENTERY', 'GAPY'):
+                    rig.client.put(rig.prefix+a+'-EnaCmd', 0)
+                rig.wait_configuration(self.group_released, 'MASTER released during cleanup')
             finally:
-                rig.close_text_commands(transport)
+                try:
+                    for number, value in saved.items():
+                        rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
+                finally:
+                    rig.close_text_commands(transport)

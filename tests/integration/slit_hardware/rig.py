@@ -271,9 +271,12 @@ class Rig(Operations):
         return all(self.get(a, '-Busy') == 0 and self.get(a, '.DMOV') == 1
                    and self.get(a, '.MOVN') == 0 for a in self.profile['axes'])
 
-    def start(self, axis, target, *, require_busy=True):
+    def start(self, axis, target, *, require_busy=True, retained_master=False):
         self.healthy()
-        if not self.idle(): raise RuntimeError('axes must be idle before a move')
+        from slit_recovery import master_stationary
+        if not (self.idle() or (retained_master and axis in ('CENTERY', 'GAPY')
+                               and master_stationary(self))):
+            raise RuntimeError('axes must be stationary before a move')
         self.validate_target(axis, target)
         if axis not in self.saved_velocity:
             self.saved_velocity[axis] = self.get(axis, '.VELO')
@@ -298,7 +301,8 @@ class Rig(Operations):
     def move(self, axis, target):
         self.finish(axis, target, self.start(axis, target))
 
-    def finish(self, axis, target, complete):
+    def finish(self, axis, target, complete, *, retained_master=False):
+        from slit_recovery import master_stationary
         observed = {}
         def arrived():
             flags = {name: {field: self.get(name, field)
@@ -311,8 +315,9 @@ class Rig(Operations):
                             motor_position=self.get(axis, '.RBV'),
                             native_position=self.get(axis, '-PosAct'))
             return (observed['put_complete']
-                    and all(f['-Busy'] == 0 and f['.DMOV'] == 1 and f['.MOVN'] == 0
-                            for f in flags.values())
+                    and (master_stationary(self) if retained_master else
+                         all(f['-Busy'] == 0 and f['.DMOV'] == 1 and f['.MOVN'] == 0
+                             for f in flags.values()))
                     and observed['at_target'] == 1
                     and abs(observed['motor_position']-observed['user_target']) <= self.profile['tolerance']
                     and abs(observed['native_position']-target) <= self.profile['tolerance'])

@@ -26,6 +26,15 @@ file ecmcCppLogicAi.template {
   { "CPP$(CPP_ID_2_CHARS=00)-TotMsAct",  "logic.stat.total_ms","Total logic time",      "6" }
 }
 
+# Same underlying timing parameters, scaled by the non-RT EPICS record processing.
+file ecmcCppLogicAi.template {
+  pattern { REC, PARAM, DESC, PREC, EGU, ASLO }
+  { "CPP$(CPP_ID_2_CHARS=00)-ExeNsAct", "logic.stat.exec_ms",   "Logic exec time",  "0", "ns", "1000000" }
+  { "CPP$(CPP_ID_2_CHARS=00)-InNsAct",  "logic.stat.input_ms",  "Input copy time",  "0", "ns", "1000000" }
+  { "CPP$(CPP_ID_2_CHARS=00)-OutNsAct", "logic.stat.output_ms", "Output copy time", "0", "ns", "1000000" }
+  { "CPP$(CPP_ID_2_CHARS=00)-TotNsAct", "logic.stat.total_ms",  "Total logic time", "0", "ns", "1000000" }
+}
+
 file ecmcCppLogicStringIn.template {
   pattern { REC, PARAM, DESC }
   { "CPP$(CPP_ID_2_CHARS=00)-DbgTxtAct", "logic.stat.dbg_txt", "Debug text" }

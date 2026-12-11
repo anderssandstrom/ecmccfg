@@ -240,6 +240,7 @@ class PVTTests(PVTInterruptions, SlitCase):
             client.put(prefix+'PVT-SftTrg.PROC', 1)
             excursion = {a: [0., 0.] for a in origins}
             overlap = False
+            samples = []
 
             def finished():
                 nonlocal overlap
@@ -260,8 +261,15 @@ class PVTTests(PVTInterruptions, SlitCase):
                                        positions['CENTERY']-positions['GAPY']/2, delta=.06)
                 self.assertAlmostEqual(positions['TR_HI'],
                                        positions['CENTERY']+positions['GAPY']/2, delta=.06)
-                if all(rig.get(a, '-Busy') == 1 and abs(rig.get(a, '-VelAct')) > .01
-                       for a in selected):
+                # Record exactly the samples used by the overlap assertion.
+                state = {a: {'busy': rig.get(a, '-Busy'),
+                             'velocity': rig.get(a, '-VelAct')}
+                         for a in selected}
+                sample = {'positions': positions, 'axes': state,
+                          'execute_state': client.get(prefix+'PVT-ExecuteState')}
+                samples.append(sample)
+                if all(v['busy'] == 1 and abs(v['velocity']) > .01
+                       for v in state.values()):
                     self.assertTrue(all(rig.get(a, '-TrjSrcTyp-RB') == 1
                                         for a in ('TR_LO', 'TR_HI')))
                     overlap = True
@@ -275,7 +283,14 @@ class PVTTests(PVTInterruptions, SlitCase):
 
             rig.wait(finished, 'dual virtual PVT completes all four axes',
                      geometry['duration']+15)
-            self.assertTrue(overlap, 'both virtual trajectories must overlap')
+            if not overlap:
+                evidence = {'action': 'dual virtual PVT overlap missing',
+                            'excursion': excursion, 'profiles': profiles,
+                            'sample_count': len(samples), 'samples': samples,
+                            'snapshot': rig.snapshot()}
+                rig.trace.append(evidence)
+                self.fail('both virtual trajectories must overlap; diagnostics: '
+                          + repr(evidence))
             for a, (low, high) in excursion.items():
                 self.assertLess(low, -.04, a+' negative excursion')
                 self.assertGreater(high, .04, a+' positive excursion')

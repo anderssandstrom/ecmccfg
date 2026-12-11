@@ -26,7 +26,9 @@ epicsEnvUnset(ECMC_PLUGIN_REPORT);
 
 #- Add per-plugin object records with default end-of-list links
 ecmcFileExist(ecmcPlg.db,1,1)
-dbLoadRecords(ecmcPlg.db,"P=${ECMC_PREFIX},Index=${ECMC_PLUGIN_ID},PREV_OBJ_ID=${ECMC_PREV_PLG_OBJ_ID=-1}")
+ecmcEpicsEnvSetCalc(ECMC_PLUGIN_ID_2_CHARS, "${ECMC_PLUGIN_ID}", "%02d")
+dbLoadRecords(ecmcPlg.db,"P=${ECMC_PREFIX},Index=${ECMC_PLUGIN_ID},Index2Char=${ECMC_PLUGIN_ID_2_CHARS},PREV_OBJ_ID=${ECMC_PREV_PLG_OBJ_ID=-1}")
+epicsEnvUnset(ECMC_PLUGIN_ID_2_CHARS)
 
 #- Below for facilitate auto gui generation
 # Do not set NxtObj "pointer" if this is the first plugin (ECMC_PREV_PLG_OBJ_ID==-1)

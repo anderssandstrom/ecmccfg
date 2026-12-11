@@ -7,3 +7,43 @@ record(ai,"$(P)MCU-Cfg-PLG${Index}-PrvObjId") {
     field(DESC, "Plugin number of prev plugin")
     field(VAL,  "$(PREV_OBJ_ID=-1)")
 }
+
+# Classic plugin execution profiling, optional at runtime.
+record(bo,"$(P)PLG$(Index2Char)-ProfileEnable") {
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn(ecmcRTLog,$(Index),1)RTLOG_PLUGIN_PROFILE_ENABLE")
+  field(ZNAM,"Off")
+  field(ONAM,"On")
+}
+record(bo,"$(P)PLG$(Index2Char)-ProfileReset") {
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn(ecmcRTLog,$(Index),1)RTLOG_PLUGIN_PROFILE_RESET")
+  field(ZNAM,"Idle")
+  field(ONAM,"Reset")
+}
+record(ai,"$(P)PLG$(Index2Char)-ProfileCount") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn(ecmcRTLog,$(Index),1)RTLOG_PLUGIN_PROFILE_COUNT")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+  field(EGU,"")
+}
+record(ai,"$(P)PLG$(Index2Char)-ProfileExeAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn(ecmcRTLog,$(Index),1)RTLOG_PLUGIN_PROFILE_EXE_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+  field(EGU,"ns")
+}
+record(ai,"$(P)PLG$(Index2Char)-ProfileExeMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn(ecmcRTLog,$(Index),1)RTLOG_PLUGIN_PROFILE_EXE_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+  field(EGU,"ns")
+}

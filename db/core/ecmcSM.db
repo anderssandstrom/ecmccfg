@@ -65,7 +65,7 @@ record(longin,"${P}SM${ID_2CH}-Stat"){
   field(DESC, "Status Word")
   field(PINI, "$(PINI=1)")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/mst_slv_sm$(Index).status?")
+  field(INP,  "@asyn(ecmcRTLog,$(Index),$(TIMEOUT=1))RTLOG_MS_STATUS")
   field(SCAN, "I/O Intr")
   field(FLNK, "${P}SM${ID_2CH}-Stat_.PROC")
   field(TSE,  "$(TSE=-2)")

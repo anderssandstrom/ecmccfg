@@ -565,7 +565,7 @@ def make_suite(rig, groups, patterns=()):
                 'test_gap_both_directions': ('GAPY',),
                 'test_real_encoder_sleep_wake_and_backup': ((rig.profile['encoder_power']['axis'],) if rig else ('TR_LO', 'TR_HI')),
             }.get(original, ('TR_LO',) if '_lo_' in name else ('TR_HI',) if '_hi_' in name else ())
-            if group == 'lifecycle': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY')
+            if group == 'lifecycle': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'motor_compliance': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'concurrent': test.motion_axes = ('TR_LO', 'TR_HI')
             if group == 'virtual' and name in VIRTUAL_MOTION_NAMES: test.motion_axes = VIRTUAL_AXES

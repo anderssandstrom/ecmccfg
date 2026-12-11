@@ -12,6 +12,8 @@ NAMES = (
     'test_pending_center_disable',
     'test_pending_lo_stop_reset',
     'test_pending_hi_stop_reset',
+    'test_pending_gap_disable',
+    'test_master_hold_and_single_disable',
 )
 
 
@@ -84,7 +86,9 @@ class LifecycleTests(unittest.TestCase):
                     return (motor_idle(rig, axes)
                             and (not disable or
                                  (rig.get(axis, '-EnaAct') == 0
-                                  and rig.get(axis, '-EnaCmd-RB') == 0)))
+                                  and rig.get(axis, '-EnaCmd-RB') == 0))
+                            and (not disable or axis in rig.profile['physical']
+                                 or self.group_released()))
                 rig.wait(terminal, axis+' cancelled pending request reaches standstill', 10)
                 stopped = {a: rig.get(a, '-PosAct') for a in axes}
                 self.assertGreater(abs(stopped[axis]-target), tolerance)
@@ -117,3 +121,70 @@ class LifecycleTests(unittest.TestCase):
     def test_pending_center_disable(self): self.cancel('CENTERY', disable=True, repeats=3)
     def test_pending_lo_stop_reset(self): self.cancel('TR_LO', reset=True)
     def test_pending_hi_stop_reset(self): self.cancel('TR_HI', reset=True)
+
+    def group_released(self):
+        rig = self.rig
+        return (int(rig.read('SM00-Stat')) & 0xffff == 0
+                and motor_idle(rig, tuple(rig.profile['axes']))
+                and all(rig.get(a, '-EnaAct') == 0
+                        and rig.get(a, '-EnaCmd-RB') == 0
+                        and rig.get(a, '-Blocked') == 0
+                        and rig.get(a, '-TrjSrcTyp-RB') == 0
+                        for a in rig.profile['axes']))
+
+    def test_pending_gap_disable(self):
+        self.cancel('GAPY', disable=True, repeats=3)
+
+    def test_master_hold_and_single_disable(self):
+        rig = self.rig
+        axes = tuple(rig.profile['axes'])
+        step = rig.profile['step']/2
+        tolerance = rig.profile['tolerance']
+        rig.stop_and_disable_axes()
+        transport = rig.open_text_commands()
+        saved = {}
+        try:
+            for axis in ('CENTERY', 'GAPY'):
+                number = rig.profile['axes'][axis]
+                saved[number] = rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True)
+                rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},-1)')
+                self.assertEqual(rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True), -1)
+            def ready():
+                rig.healthy()
+                return (int(rig.read('SM00-Stat')) & 0xffff in (8, 16, 32)
+                        and all(rig.get(a, '-EnaAct') and rig.get(a, '-EnaCmd-RB') for a in axes)
+                        and all(rig.get(a, '-TrjSrcTyp-RB') == 1 for a in rig.profile['physical']))
+            def hold(predicate, seconds):
+                end = time.monotonic()+seconds
+                positions = {a: rig.get(a, '-PosAct') for a in axes}
+                while time.monotonic() < end:
+                    rig.healthy()
+                    self.assertTrue(predicate(), 'group ownership or enable changed during hold')
+                    for a, pos in positions.items():
+                        self.assertAlmostEqual(rig.get(a, '-PosAct'), pos, delta=tolerance)
+                    time.sleep(.05)
+            for axis in ('CENTERY', 'GAPY'):
+                origin = rig.origins[axis]
+                for target in (origin+step, origin-step, origin):
+                    rig.validate_target(axis, target)
+                    rig.move(axis, target)
+                    rig.wait(lambda: ready() and motor_idle(rig, axes), 'ready MASTER after move')
+                    if target == origin+step:
+                        hold(lambda: ready() and motor_idle(rig, axes), 12)
+                rig.native_put(axis, '-EnaCmd', 0)
+                rig.wait(self.group_released, 'one master disable releases entire group', 15)
+                hold(self.group_released, .6)
+                # Restart from IDLE without a reset; bounded physical move.
+                blade = 'TR_LO'
+                target = rig.origins[blade]+step
+                rig.validate_target(blade, target)
+                rig.move(blade, target)
+                rig.move(blade, rig.origins[blade])
+                rig.stop_and_disable_axes()
+        finally:
+            try:
+                rig.stop_and_disable_axes()
+                for number, value in saved.items():
+                    rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
+            finally:
+                rig.close_text_commands(transport)

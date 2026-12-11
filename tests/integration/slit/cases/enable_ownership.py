@@ -262,3 +262,46 @@ class EnableOwnershipTests(SlitCase):
                 self.request(axis, pos+(-.15 if pos>0 else .15), second)
                 self.disable_all(second)
                 origin = self.positions()
+
+    def test_master_hold_and_single_disable(self):
+        rig = self.rig
+        self.initial()
+        transport = rig.open_text_commands()
+        saved = {}
+        try:
+            for axis in VIRTUAL:
+                number = rig.profile['axes'][axis]
+                saved[number] = rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True)
+                rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},-1)')
+                self.assertEqual(rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True), -1)
+            def ready():
+                self.healthy()
+                for axis in AXES:
+                    self.assertEqual(rig.get(axis, '-WrnId'), 0)
+                return (self.phase() in (8, 16, 32)
+                        and all(rig.get(a, '-EnaAct') and rig.get(a, '-EnaCmd-RB') for a in AXES)
+                        and all(rig.get(a, '-TrjSrcTyp-RB') == 1 for a in PHYSICAL))
+            for axis, interface in (('CENTERY', 'native'), ('GAPY', 'motor')):
+                origin = rig.get(axis, '-PosAct')
+                rig.move(axis, origin+.15)
+                rig.wait(lambda: ready() and motor_idle(rig, AXES), 'ready MASTER', 10)
+                rig.assert_stays(lambda: ready() and motor_idle(rig, AXES),
+                                 'enabled MASTER beyond default timeout', 12)
+                rig.move(axis, origin-.15)
+                self.assertTrue(ready())
+                rig.move(axis, origin)
+                self.assertTrue(ready())
+                positions = self.positions()
+                self.enable(axis, interface, 0)
+                self.wait_idle(positions, set(), 'single master disable releases entire group')
+                # No reset between disable and fresh motion.
+                rig.move('TR_LO', rig.get('TR_LO', '-PosAct')+.12)
+                rig.move('TR_LO', rig.get('TR_LO', '-PosAct')-.12)
+                self.disable_all('native')
+        finally:
+            try:
+                self.assertEqual(rig.stop_all(), [])
+                for number, value in saved.items():
+                    rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
+            finally:
+                rig.close_text_commands(transport)

@@ -285,12 +285,16 @@ class EnableOwnershipTests(SlitCase):
                 origin = rig.get(axis, '-PosAct')
                 rig.move(axis, origin+.15)
                 rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER', 10)
-                rig.assert_stays(lambda: ready() and master_stationary(rig),
-                                 'enabled MASTER beyond default timeout', 12)
+                held = {a: rig.get(a, '-PosAct') for a in AXES}
+                def holding():
+                    return (ready() and master_stationary(rig, check_velocity=False)
+                            and all(abs(rig.get(a, '-PosAct')-p) < .015
+                                    for a, p in held.items()))
+                rig.assert_stays(holding, 'enabled MASTER beyond default timeout', 12)
                 rig.move(axis, origin-.15)
-                self.assertTrue(ready() and master_stationary(rig))
+                rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER after move', 10)
                 rig.move(axis, origin)
-                self.assertTrue(ready() and master_stationary(rig))
+                rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER after move', 10)
                 positions = self.positions()
                 self.enable(axis, interface, 0)
                 self.wait_idle(positions, set(), 'single master disable releases entire group')

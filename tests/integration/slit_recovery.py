@@ -40,18 +40,20 @@ def motor_idle(rig, axes):
                and rig.get(a, '.MIP') == 0 and rig.get(a, '.PACT') == 0 for a in axes)
 
 
-def master_stationary(rig):
-    """Stationary coordinated group, not independent native-axis idle."""
+def master_stationary(rig, *, check_velocity=True):
+    """External slaves stay Busy; position-hold callers may omit velocity
+    only if they independently verify bounded measured positions."""
     masters = ('CENTERY', 'GAPY')
     slaves = ('TR_LO', 'TR_HI')
-    return (motor_idle(rig, masters)
-            and all(rig.get(a, '-TrjSrcTyp-RB') == 1
-                    and rig.get(a, '-Busy') == 1
-                    and abs(rig.get(a, '-VelAct')) < .005
-                    and rig.get(a, '.DMOV') == 1
-                    and rig.get(a, '.MOVN') == 0
-                    and rig.get(a, '.MIP') == 0
-                    and rig.get(a, '.PACT') == 0 for a in slaves))
+    return all(
+        rig.get(a, '-Busy') == int(a in slaves)
+        and (a not in slaves or rig.get(a, '-TrjSrcTyp-RB') == 1)
+        and (not check_velocity or abs(rig.get(a, '-VelAct')) < .005)
+        and rig.get(a, '.DMOV') == 1
+        and rig.get(a, '.MOVN') == 0
+        and rig.get(a, '.MIP') == 0
+        and rig.get(a, '.PACT') == 0
+        for a in masters + slaves)
 
 
 def stationary_dwell(rig, positions, allowed=None, seconds=.6):

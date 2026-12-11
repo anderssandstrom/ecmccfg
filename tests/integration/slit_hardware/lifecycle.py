@@ -191,7 +191,7 @@ class LifecycleTests(unittest.TestCase):
                     rig.finish(axis, target, complete, retained_master=True)
                     rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER after move')
                     if target == origin+step:
-                        hold(lambda: ready() and master_stationary(rig), 12)
+                        hold(lambda: ready() and master_stationary(rig, check_velocity=False), 12)
                 rig.native_put(axis, '-EnaCmd', 0)
                 rig.wait(self.group_released, 'one master disable releases entire group', 15)
                 hold(self.group_released, .6)

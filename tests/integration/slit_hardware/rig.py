@@ -274,8 +274,30 @@ class Rig(Operations):
     def start(self, axis, target, *, require_busy=True, retained_master=False):
         self.healthy()
         from slit_recovery import master_stationary
-        if not (self.idle() or (retained_master and axis in ('CENTERY', 'GAPY')
-                               and master_stationary(self))):
+        if retained_master and axis in ('CENTERY', 'GAPY') and not self.idle():
+            # A single velocity sample can reflect normal position correction.
+            # Wait for the existing strict standstill criterion, without
+            # allowing a loss of MASTER ownership to pass as independent idle.
+            positions = {a: self.get(a, '-PosAct') for a in self.profile['axes']}
+            def settled():
+                if (self.read('SM00-StateCmd') != 2
+                        or not all(self.get(a, '-EnaAct') == 1
+                                   and self.get(a, '-EnaCmd-RB') == 1
+                                   for a in positions)
+                        or not all(self.get(a, '-TrjSrcTyp-RB') == 1
+                                   and self.get(a, '-Blocked') == 1
+                                   for a in self.profile['physical'])):
+                    raise AssertionError('retained MASTER ownership lost before next move')
+                for a, pos in positions.items():
+                    if abs(self.get(a, '-PosAct')-pos) > self.profile['tolerance']:
+                        raise AssertionError(a + ': unexpected displacement before next move')
+                return master_stationary(self)
+            try:
+                self.wait(settled, 'retained MASTER settles before next move', 3)
+            except AssertionError as error:
+                raise AssertionError(str(error) + '\nPre-move snapshot:\n'
+                                     + json.dumps(self.snapshot(), indent=2)) from error
+        elif not self.idle():
             raise RuntimeError('axes must be stationary before a move')
         self.validate_target(axis, target)
         if axis not in self.saved_velocity:

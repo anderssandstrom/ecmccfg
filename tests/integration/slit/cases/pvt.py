@@ -268,8 +268,21 @@ class PVTTests(PVTInterruptions, SlitCase):
                 sample = {'positions': positions, 'axes': state,
                           'execute_state': client.get(prefix+'PVT-ExecuteState')}
                 samples.append(sample)
-                if all(v['busy'] == 1 and abs(v['velocity']) > .01
-                       for v in state.values()):
+                # Instantaneous encoder velocity can be zero between plant
+                # publications. Require measured displacement of both axes
+                # over the same short window while both remain busy.
+                window = samples[-5:]
+                concurrent = False
+                if len(window) == 5 and all(
+                        sample['execute_state'] == 2
+                        and all(sample['axes'][a]['busy'] == 1 for a in selected)
+                        for sample in window):
+                    dc = positions['CENTERY'] - window[0]['positions']['CENTERY']
+                    dg = positions['GAPY'] - window[0]['positions']['GAPY']
+                    concurrent = (abs(dc) > .003 and abs(dg) > .0018
+                                  and dc * dg < 0
+                                  and abs(dg + .6*dc) < .003)
+                if concurrent:
                     self.assertTrue(all(rig.get(a, '-TrjSrcTyp-RB') == 1
                                         for a in ('TR_LO', 'TR_HI')))
                     overlap = True

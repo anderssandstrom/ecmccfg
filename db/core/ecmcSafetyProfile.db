@@ -1,0 +1,46 @@
+# Optional special safety-plugin profiling; address 16 is reserved in ECMC.
+record(bo,"$(P)MCU-SafetyProfileEnable") {
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT=ecmcRTLog),16,1)RTLOG_PLUGIN_PROFILE_ENABLE")
+  field(ZNAM,"Off")
+  field(ONAM,"On")
+}
+record(bo,"$(P)MCU-SafetyProfileReset") {
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT=ecmcRTLog),16,1)RTLOG_PLUGIN_PROFILE_RESET")
+  field(ZNAM,"Idle")
+  field(ONAM,"Reset")
+}
+record(ai,"$(P)MCU-SafetyProfileCount") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),16,1)RTLOG_PLUGIN_PROFILE_COUNT")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+}
+record(ai,"$(P)MCU-SafetyExeAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),16,1)RTLOG_PLUGIN_PROFILE_EXE_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+  field(EGU,"ns")
+}
+record(ai,"$(P)MCU-SafetyExeMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),16,1)RTLOG_PLUGIN_PROFILE_EXE_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+  field(EGU,"ns")
+}
+record(ai,"$(P)MCU-SafetyExeMin") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),16,1)RTLOG_PLUGIN_PROFILE_EXE_MIN")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+  field(EGU,"ns")
+}

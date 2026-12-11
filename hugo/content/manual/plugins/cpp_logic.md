@@ -397,3 +397,7 @@ Current example families include:
 - [Script Reference]({{< relref "/manual/general_cfg/utilities/script_reference.md" >}})
 - [ecmc command reference]({{< relref "/manual/general_cfg/utilities/ecmc_command_ref.md" >}})
 - [Examples]({{< relref "/manual/examples.md" >}})
+
+### Built-in diagnostic publication
+
+With matching ECMC and ECMCCFG 11.2.4, read-only status, actual rates, execution divider/count, timing and debug text records use `ecmcRTLog` at the logic instance address. Existing PV names are retained; the four `*NsAct` timing records report nanoseconds. Writable control/rate settings and application exports remain on the dedicated CppLogic port. Legacy raw asyn diagnostic parameters are mirrored by the existing non-RT worker. Diagnostic publication is asynchronous and is not a synchronization interface.

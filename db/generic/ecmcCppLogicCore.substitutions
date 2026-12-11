@@ -4,10 +4,10 @@ file ecmcCppLogicLongOut.template {
 }
 
 file ecmcCppLogicLongIn.template {
-  pattern { REC, PARAM, DESC }
-  { "CPP$(CPP_ID_2_CHARS=00)-StatWord", "logic.stat.word", "Status bits 0..4" }
-  { "CPP$(CPP_ID_2_CHARS=00)-DivAct",   "logic.stat.div",  "Execute divider" }
-  { "CPP$(CPP_ID_2_CHARS=00)-CntAct",   "logic.stat.count","Execute count" }
+  pattern { REC, PARAM, DESC, DIAG_PORT, DIAG_ADDR, SCAN }
+  { "CPP$(CPP_ID_2_CHARS=00)-StatWord", "logic.stat.word", "Status bits 0..4", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-DivAct",   "logic.stat.div",  "Execute divider", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-CntAct",   "logic.stat.count","Execute count", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
 }
 
 file ecmcCppLogicAo.template {
@@ -17,27 +17,27 @@ file ecmcCppLogicAo.template {
 }
 
 file ecmcCppLogicAi.template {
-  pattern { REC, PARAM, DESC, PREC }
-  { "CPP$(CPP_ID_2_CHARS=00)-RateMsAct", "logic.stat.rate_ms", "Actual sample rate",    "3" }
-  { "CPP$(CPP_ID_2_CHARS=00)-UpdMsAct", "logic.stat.update_rate_ms", "Actual PV update rate",    "3" }
-  { "CPP$(CPP_ID_2_CHARS=00)-ExeMsAct",  "logic.stat.exec_ms", "Logic exec time",       "6" }
-  { "CPP$(CPP_ID_2_CHARS=00)-InMsAct",   "logic.stat.input_ms","Input copy time",       "6" }
-  { "CPP$(CPP_ID_2_CHARS=00)-OutMsAct",  "logic.stat.output_ms","Output copy time",     "6" }
-  { "CPP$(CPP_ID_2_CHARS=00)-TotMsAct",  "logic.stat.total_ms","Total logic time",      "6" }
+  pattern { REC, PARAM, DESC, PREC, DIAG_PORT, DIAG_ADDR, SCAN }
+  { "CPP$(CPP_ID_2_CHARS=00)-RateMsAct", "logic.stat.rate_ms", "Actual sample rate",    "3", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-UpdMsAct", "logic.stat.update_rate_ms", "Actual PV update rate",    "3", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-ExeMsAct",  "logic.stat.exec_ms", "Logic exec time",       "6", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-InMsAct",   "logic.stat.input_ms","Input copy time",       "6", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-OutMsAct",  "logic.stat.output_ms","Output copy time",     "6", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-TotMsAct",  "logic.stat.total_ms","Total logic time",      "6", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
 }
 
 # Same underlying timing parameters, scaled by the non-RT EPICS record processing.
 file ecmcCppLogicAi.template {
-  pattern { REC, PARAM, DESC, PREC, EGU, ASLO }
-  { "CPP$(CPP_ID_2_CHARS=00)-ExeNsAct", "logic.stat.exec_ms",   "Logic exec time",  "0", "ns", "1000000" }
-  { "CPP$(CPP_ID_2_CHARS=00)-InNsAct",  "logic.stat.input_ms",  "Input copy time",  "0", "ns", "1000000" }
-  { "CPP$(CPP_ID_2_CHARS=00)-OutNsAct", "logic.stat.output_ms", "Output copy time", "0", "ns", "1000000" }
-  { "CPP$(CPP_ID_2_CHARS=00)-TotNsAct", "logic.stat.total_ms",  "Total logic time", "0", "ns", "1000000" }
+  pattern { REC, PARAM, DESC, PREC, EGU, ASLO, DIAG_PORT, DIAG_ADDR, SCAN }
+  { "CPP$(CPP_ID_2_CHARS=00)-ExeNsAct", "logic.stat.exec_ms",   "Logic exec time",  "0", "ns", "1000000", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-InNsAct",  "logic.stat.input_ms",  "Input copy time",  "0", "ns", "1000000", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-OutNsAct", "logic.stat.output_ms", "Output copy time", "0", "ns", "1000000", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
+  { "CPP$(CPP_ID_2_CHARS=00)-TotNsAct", "logic.stat.total_ms",  "Total logic time", "0", "ns", "1000000", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
 }
 
 file ecmcCppLogicStringIn.template {
-  pattern { REC, PARAM, DESC }
-  { "CPP$(CPP_ID_2_CHARS=00)-DbgTxtAct", "logic.stat.dbg_txt", "Debug text" }
+  pattern { REC, PARAM, DESC, DIAG_PORT, DIAG_ADDR, SCAN }
+  { "CPP$(CPP_ID_2_CHARS=00)-DbgTxtAct", "logic.stat.dbg_txt", "Debug text", "ecmcRTLog", "$(CPP_ID=0)", "I/O Intr" }
 }
 
 file ecmcCppLogicStringVal.template {

@@ -5,5 +5,5 @@ record(ai, "$(P)$(REC)") {
   field(EGU, "$(EGU=)")
   field(ASLO, "$(ASLO=1)")
   field(SCAN, "$(SCAN=1 second)")
-  field(INP,  "@asyn($(PORT),0,1000)$(ASYN_OPT=)$(PARAM)")
+  field(INP,  "@asyn($(DIAG_PORT=$(PORT)),$(DIAG_ADDR=0),1000)$(ASYN_OPT=)$(PARAM)")
 }

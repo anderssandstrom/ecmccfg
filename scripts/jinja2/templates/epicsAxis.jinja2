@@ -42,7 +42,7 @@ dbLoadRecords("ecmcAxis.db","P=${ECMC_PREFIX},AXIS_NAME='{{ epicsName }}',EGU='{
 ecmcFileExist("ecmcRtLogAxis.db",1,1)
 dbLoadRecords("ecmcAsynGroup.db","P=${ECMC_PREFIX}{{ epicsName }}-,ASYN_GROUP={{ axis.asynGroup|default(-1) }}")
 dbLoadRecords("ecmcRtLogAxis.db","P=${ECMC_PREFIX},AXIS_NAME='{{ epicsName }}',AXIS_NO=${ECMC_AXIS_NO}")
-{%- if axis.type == 1 and axis.mode|default('CSV') == 'CSV' %}
+{%- if axis.type == 1 and axis.mode|default("CSV") == "CSV" %}
 #- Commissioning-only excitation, independent of axis YAML settings.
 ecmcEpicsEnvSetCalcTernary(ECMC_EXC_DB_CMD,"${ECMC_AX_EXCITE_ENABLE=0}==1","","#-")
 ${ECMC_EXC_DB_CMD} ecmcConfigOrDie "Cfg.SetAxisExcEnable(${ECMC_AXIS_NO},1)"

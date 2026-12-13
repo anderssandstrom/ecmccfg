@@ -38,6 +38,7 @@ class Schema:
             'encoder',
             'drive',
             'controller',
+            'excitation',
             'trajectory',
             'positionCompare',
             'touchProbe',
@@ -671,6 +672,19 @@ class Schema:
         }
     }
 
+    excitationSchema = {
+        'type': 'dict',
+        'required': False,
+        'schema': {
+            'enable': {'type': 'boolean', 'coerce': normalize_boolean, 'default': False},
+            'minPos': {'type': 'number'},
+            'maxPos': {'type': 'number'},
+            'maxVel': {'type': 'number', 'min': 0},
+            'maxAcc': {'type': 'number', 'min': 0},
+            'maxLag': {'type': 'number', 'min': 0},
+        }
+    }
+
     grandSchema = {
         'var': varSchema,
         'axis': axisSchema,
@@ -679,6 +693,7 @@ class Schema:
         'drive': driveSchema,
         'controller': controllerSchema,
         'trajectory': trajectorySchema,
+        'excitation': excitationSchema,
         'touchProbe': touchProbeSchema,
         'positionCompare': positionCompareSchema,
         'input': inputSchema,

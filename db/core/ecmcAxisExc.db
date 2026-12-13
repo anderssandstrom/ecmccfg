@@ -1,4 +1,4 @@
-# Optional excitation records. No command records until core execution is registered.
+# Optional commissioning excitation records. Commands are explicit momentary requests.
 
 record(ao,"${P}${AXIS_NAME}-Excite-MinPos"){
   info(asyn:READBACK,"1")
@@ -141,4 +141,24 @@ record(longin,"${P}${AXIS_NAME}-Excite-AbortReason"){
   field(DTYP,"asynInt32")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.abortreason?")
   field(SCAN,"I/O Intr")
+}
+
+record(longout,"${P}${AXIS_NAME}-Excite-Execute"){
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.execute?")
+  field(SCAN,"Passive")
+  field(PINI,"NO")
+  field(DRVL,"0")
+  field(DRVH,"1")
+}
+
+record(longout,"${P}${AXIS_NAME}-Excite-Stop"){
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.stop?")
+  field(SCAN,"Passive")
+  field(PINI,"NO")
+  field(DRVL,"0")
+  field(DRVH,"1")
 }

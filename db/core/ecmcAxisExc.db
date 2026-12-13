@@ -1,6 +1,6 @@
 # Optional excitation records. No command records until core execution is registered.
 
-record(ao,"${P}${AXIS_NAME}-Exc-MinPos"){
+record(ao,"${P}${AXIS_NAME}-Excite-MinPos"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc MinPos")
   field(DTYP,"asynFloat64")
@@ -11,7 +11,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-MinPos"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-MaxPos"){
+record(ao,"${P}${AXIS_NAME}-Excite-MaxPos"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc MaxPos")
   field(DTYP,"asynFloat64")
@@ -22,7 +22,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-MaxPos"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-MaxVel"){
+record(ao,"${P}${AXIS_NAME}-Excite-MaxVel"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc MaxVel")
   field(DTYP,"asynFloat64")
@@ -33,7 +33,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-MaxVel"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-MaxAcc"){
+record(ao,"${P}${AXIS_NAME}-Excite-MaxAcc"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc MaxAcc")
   field(DTYP,"asynFloat64")
@@ -44,7 +44,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-MaxAcc"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-MaxLag"){
+record(ao,"${P}${AXIS_NAME}-Excite-MaxLag"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc MaxLag")
   field(DTYP,"asynFloat64")
@@ -55,7 +55,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-MaxLag"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-Amp"){
+record(ao,"${P}${AXIS_NAME}-Excite-Amp"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc Amp")
   field(DTYP,"asynFloat64")
@@ -66,7 +66,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-Amp"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-Freq"){
+record(ao,"${P}${AXIS_NAME}-Excite-Freq"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc Freq")
   field(DTYP,"asynFloat64")
@@ -77,7 +77,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-Freq"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-Duration"){
+record(ao,"${P}${AXIS_NAME}-Excite-Duration"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc Duration")
   field(DTYP,"asynFloat64")
@@ -88,7 +88,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-Duration"){
   field(PINI,"NO")
 }
 
-record(ao,"${P}${AXIS_NAME}-Exc-RampTime"){
+record(ao,"${P}${AXIS_NAME}-Excite-RampTime"){
   info(asyn:READBACK,"1")
   field(DESC,"Exc RampTime")
   field(DTYP,"asynFloat64")
@@ -99,7 +99,7 @@ record(ao,"${P}${AXIS_NAME}-Exc-RampTime"){
   field(PINI,"NO")
 }
 
-record(ai,"${P}${AXIS_NAME}-Exc-Progress"){
+record(ai,"${P}${AXIS_NAME}-Excite-Progress"){
   field(DTYP,"asynFloat64")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.progress?")
   field(SCAN,"I/O Intr")
@@ -107,7 +107,7 @@ record(ai,"${P}${AXIS_NAME}-Exc-Progress"){
   field(EGU,"%")
 }
 
-record(ai,"${P}${AXIS_NAME}-Exc-Pos"){
+record(ai,"${P}${AXIS_NAME}-Excite-Pos"){
   field(DTYP,"asynFloat64")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.pos?")
   field(SCAN,"I/O Intr")
@@ -115,7 +115,7 @@ record(ai,"${P}${AXIS_NAME}-Exc-Pos"){
   field(EGU,"${EGU}")
 }
 
-record(ai,"${P}${AXIS_NAME}-Exc-Vel"){
+record(ai,"${P}${AXIS_NAME}-Excite-Vel"){
   field(DTYP,"asynFloat64")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.vel?")
   field(SCAN,"I/O Intr")
@@ -123,7 +123,7 @@ record(ai,"${P}${AXIS_NAME}-Exc-Vel"){
   field(EGU,"${EGU}/s")
 }
 
-record(ai,"${P}${AXIS_NAME}-Exc-Acc"){
+record(ai,"${P}${AXIS_NAME}-Excite-Acc"){
   field(DTYP,"asynFloat64")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.acc?")
   field(SCAN,"I/O Intr")
@@ -131,13 +131,13 @@ record(ai,"${P}${AXIS_NAME}-Exc-Acc"){
   field(EGU,"${EGU}/s/s")
 }
 
-record(longin,"${P}${AXIS_NAME}-Exc-State"){
+record(longin,"${P}${AXIS_NAME}-Excite-State"){
   field(DTYP,"asynInt32")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.state?")
   field(SCAN,"I/O Intr")
 }
 
-record(longin,"${P}${AXIS_NAME}-Exc-AbortReason"){
+record(longin,"${P}${AXIS_NAME}-Excite-AbortReason"){
   field(DTYP,"asynInt32")
   field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.abortreason?")
   field(SCAN,"I/O Intr")

@@ -173,3 +173,68 @@ record(longout,"${P}${AXIS_NAME}-Excite-Validate"){
   field(DRVL,"0")
   field(DRVH,"1")
 }
+
+# Cached preflight diagnostics (read-only).
+record(ai,"${P}${AXIS_NAME}-Excite-BoundVel"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.boundvel?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-BoundAcc"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.boundacc?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s/s")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-StopDec"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.stopdec?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s/s")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-StopJerk"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.stopjerk?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s/s/s")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-StopMargin"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.stopmargin?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-EffectiveLo"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.effectivelo?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-EffectiveHi"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.effectivehi?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+}
+
+record(ai,"${P}${AXIS_NAME}-Excite-Origin"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.origin?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+}

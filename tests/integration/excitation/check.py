@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Explicit live acceptance test for a dedicated CSV simulation axis."""
+import argparse
+import math
+import time
+import os
+
+ACTIVE = (1, 2, 3, 5, 7)
+TERMINAL = (0, 4, 6)
+
+def check(get, put, axis, cases, amplitude, duration):
+    def g(key): return get(axis + "-" + key)
+    def p(key, value): return put(axis + "-" + key, value)
+    def e(key): return g("Excite-" + key)
+    def w(key, value): return p("Excite-" + key, value)
+    def require(ok, message):
+        if not ok: raise AssertionError(message)
+    def wait(predicate, description, timeout=15):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if predicate(): return
+            time.sleep(.05)
+        raise AssertionError(f"{description}: state={e('State')}, reason={e('AbortReason')}, busy={g('Busy')}, error={g('ErrId')}")
+    require(get("MCU-Cfg-Sim-Mode") == 1, "Refusing motion outside simulation")
+    require(g("Busy") == 0 and g("ErrId") == 0 and e("State") in TERMINAL,
+            "Dedicated axis must be idle, error-free and not exciting")
+    keys = ("MinPos","MaxPos","MaxVel","MaxAcc","MaxLag","Amp","Freq","Duration","RampTime")
+    original = {key:e(key) for key in keys}
+    original_enable = g("EnaAct")
+    require(original_enable == 0, "Start with drive disabled")
+    require(original["MinPos"] < original["MaxPos"] and original["MaxVel"] > 0
+            and original["MaxAcc"] > 0 and original["MaxLag"] > 0,
+            "Configure and validate protection limits in GUI first")
+    origin = g("PosAct")
+    require(original["MinPos"] + amplitude < origin < original["MaxPos"] - amplitude,
+            "Insufficient configured position window")
+    settings = dict(original, Amp=amplitude, Freq=1., Duration=duration, RampTime=0.)
+    def configure(values):
+        for key,value in values.items(): w(key,value)
+    def validate(reason=0):
+        w("Validate",1)
+        # Explicitly process the diagnostic record, as the GUI does.
+        p("Excite-AbortReason.PROC",1)
+        require(e("AbortReason") == reason, f"Expected validation reason {reason}, got {e('AbortReason')}")
+        require(g("Busy") == 0, "Validation caused motion")
+    def start():
+        w("Execute",1)
+        wait(lambda:e("State") in ACTIVE,"excitation start")
+    def finish():
+        wait(lambda:e("State") == 4 and g("Busy") == 0,"published Complete state",duration+15)
+        require(e("AbortReason") == 0 and g("ErrId") == 0,"Unexpected fault at completion")
+        require(abs(e("Progress")-100)<.01,"Progress did not reach 100")
+        time.sleep(1.2)
+        require(e("State")==4,"Complete state did not persist")
+    def power_off():
+        p("EnaCmd",0)
+        wait(lambda:g("EnaAct")==0,"drive disabled")
+    def manual():
+        p("EnaCmd",1)
+        wait(lambda:g("EnaAct")==1,"manual enable")
+    try:
+        configure(settings)
+        if "repeat" in cases:
+            for index in range(5):
+                manual()
+                validate()
+                start()
+                finish()
+                power_off()
+                print(f"PASS consecutive excitation {index+1}/5",flush=True)
+        if "auto" in cases:
+            power_off()
+            validate()
+            start()
+            finish()
+            wait(lambda:g("EnaAct")==0,"automatic disable",90)
+            print("PASS auto-enable/disable",flush=True)
+        if "stop" in cases:
+            for phase in (1,2,3):
+                manual()
+                validate()
+                start()
+                wait(lambda:e("State")==phase,f"phase {phase}",duration+5)
+                w("Stop",1)
+                wait(lambda:e("State")==6 and g("Busy")==0,"published Aborted state")
+                require(g("ErrId")==0,"STOP raised axis error")
+                power_off()
+                print(f"PASS STOP phase {phase}",flush=True)
+        if "invalid" in cases:
+            manual()
+            # Keep the allowed protection limits unchanged.
+            w("Freq",0)
+            validate(24)
+            configure(settings)
+            power_off()
+            print("PASS invalid frequency rejected without motion",flush=True)
+    finally:
+        # Always request a stop and disable; restore settings only when idle.
+        try: w("Stop",1)
+        finally:
+            p("EnaCmd",0)
+        wait(lambda:g("Busy")==0 and g("EnaAct")==0,"cleanup idle and disabled")
+        configure(original)
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run",action="store_true")
+    parser.add_argument("--prefix",default="SIMIOC:")
+    parser.add_argument("--axis",default="M1")
+    parser.add_argument("--amplitude",type=float,default=.003)
+    parser.add_argument("--duration",type=int,default=10)
+    parser.add_argument("--case",choices=("repeat","auto","stop","invalid"),action="append")
+    args=parser.parse_args()
+    cases=args.case or ("repeat","auto","stop","invalid")
+    if not args.run:
+        print("Plan only:",args.prefix+args.axis,cases)
+        return
+    if not args.prefix.startswith("SIM") or not args.prefix.endswith(":"):
+        parser.error("A dedicated SIM prefix ending in ':' is required")
+    if not math.isfinite(args.amplitude) or not 0<args.amplitude<=.05 or not 6<=args.duration<=60:
+        parser.error("Use amplitude in (0,.05] and duration 6–60 seconds")
+    os.environ.setdefault("EPICS_CA_AUTO_ADDR_LIST","NO")
+    os.environ.setdefault("EPICS_CA_ADDR_LIST","127.0.0.1")
+    from epics import PV
+    pvs={}
+    def pv(key):
+        if key not in pvs: pvs[key]=PV(args.prefix+key,auto_monitor=False)
+        return pvs[key]
+    def get(key):
+        value=pv(key).get(use_monitor=False,timeout=2)
+        if value is None or not math.isfinite(value): raise RuntimeError("Cannot read "+key)
+        return value
+    def put(key,value):
+        if pv(key).put(value,wait=True,timeout=2)!=1: raise RuntimeError("Cannot write "+key)
+    check(get,put,args.axis,cases,args.amplitude,args.duration)
+
+if __name__=="__main__":
+    main()

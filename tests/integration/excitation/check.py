@@ -89,11 +89,11 @@ def check(get, put, axis, cases, amplitude, duration):
         if "invalid" in cases:
             manual()
             # Keep the allowed protection limits unchanged.
-            w("Freq",0)
+            w("Freq",1000)
             validate(24)
             configure(settings)
             power_off()
-            print("PASS invalid frequency rejected without motion",flush=True)
+            print("PASS excessive frequency rejected without motion",flush=True)
     finally:
         # Always request a stop and disable; restore settings only when idle.
         try: w("Stop",1)

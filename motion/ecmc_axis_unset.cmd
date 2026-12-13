@@ -97,10 +97,3 @@ epicsEnvUnset(ECMC_HOME_POS_MOVE_TARG_POS)
 epicsEnvUnset(ECMC_TRAJ_TYPE)
 epicsEnvUnset(ECMC_JERK)
 
-#- Excitation settings must not leak to the next axis.
-epicsEnvUnset(ECMC_EXC_ENABLE)
-epicsEnvUnset(ECMC_EXC_MIN_POS)
-epicsEnvUnset(ECMC_EXC_MAX_POS)
-epicsEnvUnset(ECMC_EXC_MAX_VEL)
-epicsEnvUnset(ECMC_EXC_MAX_ACC)
-epicsEnvUnset(ECMC_EXC_MAX_LAG)

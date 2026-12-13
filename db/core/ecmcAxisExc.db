@@ -162,3 +162,14 @@ record(longout,"${P}${AXIS_NAME}-Excite-Stop"){
   field(DRVL,"0")
   field(DRVH,"1")
 }
+
+
+record(longout,"${P}${AXIS_NAME}-Excite-Validate"){
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.validate?")
+  field(SCAN,"Passive")
+  field(PINI,"NO")
+  field(DRVL,"0")
+  field(DRVH,"1")
+}

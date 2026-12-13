@@ -114,8 +114,7 @@ ecmcConfigOrDie "Cfg.SetAxisSoftLimitPosFwd(${ECMC_AXIS_NO},${ECMC_SOFT_HIGH_LIM
 ecmcConfigOrDie "Cfg.SetAxisEnableSoftLimitFwd(${ECMC_AXIS_NO},${ECMC_DXLM_ENABLE})"
 
 #- Optional excitation (disabled by default; no calls to new ECMC commands on legacy axes)
-ecmcEpicsEnvSetCalcTernary(ECMC_EXC_CFG_CMD,"${ECMC_EXC_ENABLE=0}==1","","#-")
-${ECMC_EXC_CFG_CMD} ecmcConfigOrDie "Cfg.SetAxisExcLimits(${ECMC_AXIS_NO},${ECMC_EXC_MIN_POS=0},${ECMC_EXC_MAX_POS=0},${ECMC_EXC_MAX_VEL=0},${ECMC_EXC_MAX_ACC=0},${ECMC_EXC_MAX_LAG=0})"
+ecmcEpicsEnvSetCalcTernary(ECMC_EXC_CFG_CMD,"${ECMC_AX_EXCITE_ENABLE=0}==1","","#-")
 ${ECMC_EXC_CFG_CMD} ecmcConfigOrDie "Cfg.SetAxisExcEnable(${ECMC_AXIS_NO},1)"
 epicsEnvUnset(ECMC_EXC_CFG_CMD)
 

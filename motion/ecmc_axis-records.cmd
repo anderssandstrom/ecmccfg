@@ -25,7 +25,7 @@ epicsEnvUnset(V_DRVL)
 epicsEnvUnset(V_DRVH)
 
 #- Excitation records are only present on explicitly opted-in axes.
-ecmcEpicsEnvSetCalcTernary(ECMC_EXC_DB_CMD,"${ECMC_EXC_ENABLE=0}==1","","#-")
+ecmcEpicsEnvSetCalcTernary(ECMC_EXC_DB_CMD,"${ECMC_AX_EXCITE_ENABLE=0}==1","","#-")
 ${ECMC_EXC_DB_CMD} ecmcFileExist("ecmcAxisExc.db",1,1)
 ${ECMC_EXC_DB_CMD} dbLoadRecords("ecmcAxisExc.db","P=${ECMC_PREFIX},AXIS_NAME=${ECMC_MOTOR_NAME},AXIS_NO=${ECMC_AXIS_NO},PORT=${ECMC_ASYN_PORT},ADDR=0,TIMEOUT=1,T_SMP_MS=${ECMC_SAMPLE_RATE_MS},EGU=${ECMC_EGU},PREC=${ECMC_PREC}")
 epicsEnvUnset(ECMC_EXC_DB_CMD)

@@ -1,0 +1,144 @@
+# Optional excitation records. No command records until core execution is registered.
+
+record(ao,"${P}${AXIS_NAME}-Exc-MinPos"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MinPos")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.minpos?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-MaxPos"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxPos")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.maxpos?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-MaxVel"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxVel")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.maxvel?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-MaxAcc"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxAcc")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.maxacc?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s/s")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-MaxLag"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxLag")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.maxlag?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-Amp"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc Amp")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.amp?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-Freq"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc Freq")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.freq?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"Hz")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-Duration"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc Duration")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.duration?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"s")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}${AXIS_NAME}-Exc-RampTime"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc RampTime")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.ramptime?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"s")
+  field(PINI,"NO")
+}
+
+record(ai,"${P}${AXIS_NAME}-Exc-Progress"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.progress?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"%")
+}
+
+record(ai,"${P}${AXIS_NAME}-Exc-Pos"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.pos?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}")
+}
+
+record(ai,"${P}${AXIS_NAME}-Exc-Vel"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.vel?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s")
+}
+
+record(ai,"${P}${AXIS_NAME}-Exc-Acc"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/ax$(AXIS_NO).exc.acc?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU}/s/s")
+}
+
+record(longin,"${P}${AXIS_NAME}-Exc-State"){
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.state?")
+  field(SCAN,"I/O Intr")
+}
+
+record(longin,"${P}${AXIS_NAME}-Exc-AbortReason"){
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ax$(AXIS_NO).exc.abortreason?")
+  field(SCAN,"I/O Intr")
+}

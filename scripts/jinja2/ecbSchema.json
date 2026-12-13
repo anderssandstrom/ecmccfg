@@ -3,7 +3,7 @@
     "axis": {
       "axis.type=1": {
         "required": "axisSchema driveSchema encoderSchema trajectorySchema inputSchema",
-        "optional": "metaSchema homingSchema encoderHomingSchema encoderLutSchema encoderDelayCompSchema encoderLatchSchema encoderTouchProbeSchema touchProbeSchema positionCompareSchema varSchema epicsSchema controllerSchema controllerInnerSchema axisPlcSchema softlimitsSchema monitoringLagSchema monitoringTargetSchema monitoringVelocitySchema monitoringVelocityTimeSchema monitoringVelocityDifferenceSchema monitoringStallSchema driveBrakeSchema trajectoryModuloSchema epicsMotorRecordPvtSchema axisAutoEnableSchema encoderPowerSchema encoderPowerBackupSchema driveLutSchema monitoringVelocityDifferenceTimeSchema monitoringVelocityTimeMsSchema monitoringVelocityDifferenceTimeMsSchema excitationSchema"
+        "optional": "metaSchema homingSchema encoderHomingSchema encoderLutSchema encoderDelayCompSchema encoderLatchSchema encoderTouchProbeSchema touchProbeSchema positionCompareSchema varSchema epicsSchema controllerSchema controllerInnerSchema axisPlcSchema softlimitsSchema monitoringLagSchema monitoringTargetSchema monitoringVelocitySchema monitoringVelocityTimeSchema monitoringVelocityDifferenceSchema monitoringStallSchema driveBrakeSchema trajectoryModuloSchema epicsMotorRecordPvtSchema axisAutoEnableSchema encoderPowerSchema encoderPowerBackupSchema driveLutSchema monitoringVelocityDifferenceTimeSchema monitoringVelocityTimeMsSchema monitoringVelocityDifferenceTimeMsSchema"
       },
       "axis.type=2": {
         "required": "axisSchema encoderSchema trajectorySchema inputSchema",
@@ -1487,39 +1487,6 @@
         "type": "integer float",
         "min": 0,
         "required": false
-      }
-    }
-  },
-  "excitationSchema": {
-    "identifier": "excitation",
-    "schema": {
-      "excitation.enable": {
-        "type": "boolean",
-        "required": false,
-        "default": false
-      },
-      "excitation.minPos": {
-        "type": "float",
-        "required": false
-      },
-      "excitation.maxPos": {
-        "type": "float",
-        "required": false
-      },
-      "excitation.maxVel": {
-        "type": "float",
-        "required": false,
-        "min": 0
-      },
-      "excitation.maxAcc": {
-        "type": "float",
-        "required": false,
-        "min": 0
-      },
-      "excitation.maxLag": {
-        "type": "float",
-        "required": false,
-        "min": 0
       }
     }
   }

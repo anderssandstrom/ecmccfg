@@ -75,13 +75,14 @@ class DAQSession:
                 raise AssertionError(f'DAQ motion data mismatch: {motion[10:]} vs {expected}')
         raw = [int(self.client.get(r.prefix+'SIM:'+entry+'-RB')) for entry in RAW]
         for index, (actual, value) in enumerate(zip(hardware[10:], raw)):
-            # Internal counter PDOs may be represented as signed 16-bit.
+            # Independent CA reads may differ by one count even at standstill.
+            # Internal counter PDOs may be signed 16-bit; handle wraparound.
+            delta = int(actual) - value
             if index >= 2:
-                equal = int(actual) & 0xffff == value & 0xffff
-            else:
-                equal = int(actual) == value
-            if not equal:
-                raise AssertionError(f'DAQ hardware data mismatch: {hardware[10:]} vs {raw}')
+                delta = ((delta + 0x8000) & 0xffff) - 0x8000
+            if actual != int(actual) or abs(delta) > 1:
+                raise AssertionError(f'DAQ hardware data mismatch: {hardware[10:]} vs {raw}'
+                                     f' (channel {index}, delta={delta} counts)')
 
 
 class DAQTests(unittest.TestCase):

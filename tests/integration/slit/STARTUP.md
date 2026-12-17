@@ -16,3 +16,11 @@ PLC progress before starting the Python plant or issuing a reset, and then
 exercises both physical axes. It does not restart an IOC itself or run as
 part of the standard slit test suite. Startup markers report requested
 configuration, not independently measured startup event ordering.
+
+## Independent PVT online acceptance
+
+Restart the dedicated SIMSLIT IOC with the updated startup.cmd. The fixture loads the compact PVT records but no profiles. Run from repository root:
+
+    python3 tests/integration/slit/run.py --prefix SIMSLIT: --run --case independent_pvt --loop both
+
+The cases reserve profile IDs 30 and 31 in the dedicated simulation fixture, reuse TestSeq, check online loading/replacement, invalid input preservation, actual motion, trigger timestamps and acquisition dimensions. They do not modify hardware IOC startup files.

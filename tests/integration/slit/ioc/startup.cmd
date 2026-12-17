@@ -99,3 +99,6 @@ ecmcConfigOrDie "Cfg.SeqWaitTime(0,4,600)"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addMotionSequence.cmd "SEQ_ID=3,MAX_STEPS=8,RECORD_PREFIX=TestTrig-"
 ecmcConfigOrDie "Cfg.SeqArmTimeTrigger(3,0,0,soft,100,100,5,1,0)"
 ecmcConfigOrDie "Cfg.SeqWaitTriggerDone(3,1,0,3000)"
+
+# Independent PVT fixtures: compact default records, no predefined profile.
+${SCRIPTEXEC} ${ecmccfg_DIR}addPVTReadback.cmd "DB_PREFIX=${ECMC_PREFIX}"

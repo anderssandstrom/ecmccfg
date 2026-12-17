@@ -10,7 +10,7 @@ require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SI
 #epicsEnvSet(DAQ_TEST_VER,sandst_a)
 epicsEnvSet(ENABLE_SAFETY_PLUGIN,"${ENABLE_SAFETY_PLUGIN=1}")
 epicsEnvSet(ENABLE_DAQ_PLUGIN,"${ENABLE_DAQ_PLUGIN=1}")
-epicsEnvSet(ENABLE_GRBL_PLUGIN,"${ENABLE_GRBL_PLUGIN=0}")
+epicsEnvSet(ENABLE_GRBL_PLUGIN,"${ENABLE_GRBL_PLUGIN=1}")
 #epicsEnvSet(GRBL_TEST_VER,sandst_a)
 
 on error halt
@@ -87,8 +87,8 @@ ecmcIf("${ENABLE_FFT_PLUGIN=1}=1")
   ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_fft.cmd
 ecmcEndIf()
 
-# Experimental GRBL regression: opt in until full IOC validation is complete.
-ecmcIf("${ENABLE_GRBL_PLUGIN=0}=1")
+# GRBL regression enabled by default; set ENABLE_GRBL_PLUGIN=0 to opt out.
+ecmcIf("${ENABLE_GRBL_PLUGIN=1}=1")
   ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_grbl.cmd
 ecmcEndIf()
 

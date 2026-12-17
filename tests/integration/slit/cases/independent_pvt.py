@@ -1,26 +1,27 @@
 """Independent PVT online acceptance, dedicated simulation IOC only."""
 import math
 import unittest
-from slit_sequence import SequenceTests, row
+import slit_sequence
+from slit_sequence import row
 
 class IndependentPVTTests(unittest.TestCase):
     # Reuse the existing guarded sequence fixture without inheriting its tests.
-    pv = SequenceTests.pv
-    get = SequenceTests.get
-    put = SequenceTests.put
-    fresh = SequenceTests.fresh
-    read_step = SequenceTests.read_step
-    write_step = SequenceTests.write_step
-    wait = SequenceTests.wait
-    reset = SequenceTests.reset
-    restore = SequenceTests.restore
-    configure = SequenceTests.configure
-    start = SequenceTests.start
+    pv = slit_sequence.SequenceTests.pv
+    get = slit_sequence.SequenceTests.get
+    put = slit_sequence.SequenceTests.put
+    fresh = slit_sequence.SequenceTests.fresh
+    read_step = slit_sequence.SequenceTests.read_step
+    write_step = slit_sequence.SequenceTests.write_step
+    wait = slit_sequence.SequenceTests.wait
+    reset = slit_sequence.SequenceTests.reset
+    restore = slit_sequence.SequenceTests.restore
+    configure = slit_sequence.SequenceTests.configure
+    start = slit_sequence.SequenceTests.start
 
     def setUp(self):
         self.rig.guard()
         self.rig.prepare(self.loop)
-        SequenceTests.setUp(self)
+        slit_sequence.SequenceTests.setUp(self)
         # Stop sequence motion before the normal sequence restore cleanup.
         self.addCleanup(self.stop_motion)
 

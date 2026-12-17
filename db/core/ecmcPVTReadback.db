@@ -66,16 +66,16 @@ record(waveform,"$(P)PVT-DAQ-PosErr") {
 }
 
 
-# Complete profile upload is one atomic transaction.
-record(waveform,"$(P)PVT-Upload") {
+# Complete profile load is one atomic transaction.
+record(waveform,"$(P)PVT-Load") {
   field(DTYP,"asynFloat64ArrayOut")
-  field(INP,"@asyn(ecmcRTLog,0,5)PVT_UPLOAD")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_LOAD")
   field(FTVL,"DOUBLE")
-  field(NELM,"$(MAX_UPLOAD=196674)")
+  field(NELM,"$(MAX_LOAD=196674)")
 }
 
-record(longin,"$(P)PVT-UploadStatus") {
+record(longin,"$(P)PVT-LoadStatus") {
   field(DTYP,"asynInt32")
-  field(INP,"@asyn(ecmcRTLog,0,5)PVT_UPLOAD_STATUS")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_LOAD_STATUS")
   field(SCAN,"I/O Intr")
 }

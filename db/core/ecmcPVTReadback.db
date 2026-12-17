@@ -1,0 +1,67 @@
+# Optional PVT acquisition snapshot; no periodic processing.
+record(longout,"$(P)PVT-DAQ-Profile") {
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn(ecmcRTLog,0,5)PVT_DAQ_PROFILE")
+}
+
+record(longout,"$(P)PVT-DAQ-Read") {
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn(ecmcRTLog,0,5)PVT_DAQ_READ")
+}
+
+record(longin,"$(P)PVT-DAQ-Count") {
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_COUNT")
+  field(SCAN,"I/O Intr")
+}
+
+record(longin,"$(P)PVT-DAQ-AxisCount") {
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_AXIS_COUNT")
+  field(SCAN,"I/O Intr")
+}
+
+record(longin,"$(P)PVT-DAQ-Run") {
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_RUN")
+  field(SCAN,"I/O Intr")
+}
+
+record(longin,"$(P)PVT-DAQ-Valid") {
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_VALID")
+  field(SCAN,"I/O Intr")
+}
+
+record(waveform,"$(P)PVT-DAQ-Time") {
+  field(DTYP,"asynFloat64ArrayIn")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_TIME")
+  field(FTVL,"DOUBLE")
+  field(NELM,"$(MAX_SAMPLES=4096)")
+  field(SCAN,"I/O Intr")
+}
+
+record(waveform,"$(P)PVT-DAQ-Axes") {
+  field(DTYP,"asynInt32ArrayIn")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_AXES")
+  field(FTVL,"LONG")
+  field(NELM,"$(MAX_AXES=16)")
+  field(SCAN,"I/O Intr")
+}
+
+record(waveform,"$(P)PVT-DAQ-PosAct") {
+  field(DTYP,"asynFloat64ArrayIn")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_POSITION")
+  field(FTVL,"DOUBLE")
+  field(NELM,"$(MAX_VALUES=65536)")
+  field(SCAN,"I/O Intr")
+}
+
+record(waveform,"$(P)PVT-DAQ-PosErr") {
+  field(DTYP,"asynFloat64ArrayIn")
+  field(INP,"@asyn(ecmcRTLog,0,5)PVT_DAQ_ERROR")
+  field(FTVL,"DOUBLE")
+  field(NELM,"$(MAX_VALUES=65536)")
+  field(SCAN,"I/O Intr")
+}
+

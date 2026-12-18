@@ -24,6 +24,7 @@ class EL5072PositionRecords(unittest.TestCase):
                 self.assertIn('field(ASLO, "$(ASLO=$(ESLO=0.000001))")', body)
                 self.assertIn('field(AOFF, "$(AOFF=$(EOFF=-2147.483648))")', body)
                 self.assertIn('field(EGU,  "$(EGU=mm)")', body)
+                self.assertIn('field(PREC, "$(PREC=3)")', body)
                 scale_macro = re.search(r'field\(ASLO, "([^"]+)"\)', body)[1]
                 offset_macro = re.search(r'field\(AOFF, "([^"]+)"\)', body)[1]
                 scale = float(expand(scale_macro, {}))

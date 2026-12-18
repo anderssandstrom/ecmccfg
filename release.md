@@ -9,6 +9,8 @@
   The underlying S32_TO_U32 EtherCAT entries and motion encoder scaling
   are unchanged.
 - Add a Solartron AS/25/G LVDT channel-2 example and EL5072 setup notes.
+- EL5072 Qt position displays now follow the channel precision; position PVs
+  default to three decimal places in mm.
 
 # 11.2.4
 

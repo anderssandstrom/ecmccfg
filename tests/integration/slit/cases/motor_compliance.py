@@ -411,8 +411,31 @@ class MotorComplianceTests(SlitCase):
     def test_motor_compliance_runtime_resolution(self):
         # ECMC driver uses EGU, while the record's raw fields use MRES.
         # Only change record scaling, never the physical encoder config.
-        original = self.save_fields('.MRES')['.MRES']
+        original = self.save_fields('.MRES', '.RDBD', '.SPDB')['.MRES']
         self.assertGreater(original, 0)
+        # Allow the existing 15 um endpoint tolerance for this scaling test.
+        # Save/restore the native monitor separately from motor deadbands.
+        rig = self.rig
+        transport = rig.open_text_commands()
+        self.addCleanup(rig.close_text_commands, transport)
+        axis_id = rig.profile['axes'][self.axis]
+        key = 'MonAtTargetTol'
+        saved = rig.text_command(f'GetAxis{key}({axis_id})', query=True)
+
+        def restore_monitor():
+            errors = rig.stop_all()
+            rig.wait_drive_disabled(self.axis)
+            rig.text_command(f'Cfg.SetAxis{key}({axis_id},{saved:.17g})')
+            self.assertFalse(errors, str(errors))
+
+        self.addCleanup(restore_monitor)
+        self.assertEqual(rig.stop_all(), [])
+        rig.wait_drive_disabled(self.axis)
+        self.put('.RDBD', .015)
+        self.put('.SPDB', .015)
+        rig.text_command(f'Cfg.SetAxis{key}({axis_id},0.015)')
+        self.assertAlmostEqual(rig.text_command(f'GetAxis{key}({axis_id})', query=True),
+                               .015, delta=1e-7)
         self.rig.move(self.axis, 0)
         for resolution in (original*2, original):
             self.put('-EnaCmd', 0)
@@ -427,6 +450,10 @@ class MotorComplianceTests(SlitCase):
             for dial in (.2, -.2, 0):
                 raw = round(dial/resolution)
                 self.field_move('.RVAL', raw, raw*resolution)
+                self.assertAlmostEqual(self.get('-TgtPosCmd'), raw*resolution,
+                                       delta=1e-9)
+                self.assertAlmostEqual(self.get('.DVAL'), raw*resolution,
+                                       delta=1e-9)
                 self.assertAlmostEqual(self.get('.RRBV')*resolution,
                                        self.get('.DRBV'), delta=max(resolution,.002))
 

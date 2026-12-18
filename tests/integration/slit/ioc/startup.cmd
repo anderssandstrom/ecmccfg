@@ -6,6 +6,12 @@ epicsEnvSet("IOC", "${TEST_IOC=SIMSLIT}")
 require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SIM=1,ECMC_VER=sandst_a,PLC_WRITE=1"
 #require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=sandst_a,SIM=1"
 #require ecmccomp sandst_a
+#epicsEnvSet(SAFETY_TEST_VER,sandst_a)
+#epicsEnvSet(DAQ_TEST_VER,sandst_a)
+epicsEnvSet(ENABLE_SAFETY_PLUGIN,"${ENABLE_SAFETY_PLUGIN=1}")
+epicsEnvSet(ENABLE_DAQ_PLUGIN,"${ENABLE_DAQ_PLUGIN=1}")
+epicsEnvSet(ENABLE_GRBL_PLUGIN,"${ENABLE_GRBL_PLUGIN=1}")
+#epicsEnvSet(GRBL_TEST_VER,sandst_a)
 
 on error halt
 asynSetTraceMask(${ECMC_ASYN_PORT}, -1, 0x01)
@@ -67,3 +73,32 @@ dbLoadRecords("./dynamic-limits-plc.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/communication_test.plc,PLC_ID=2,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1,PLC_DIAG=1"
 dbLoadRecords("./communication-test.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
+
+# Include safety and DAQ by default; set ENABLE_*_PLUGIN=0 to opt out.
+ecmcIf("${ENABLE_SAFETY_PLUGIN=1}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_safety.cmd
+ecmcEndIf()
+ecmcIf("${ENABLE_DAQ_PLUGIN=1}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_daq.cmd
+ecmcEndIf()
+
+# Optional FFT acquisition; enabled by default, disabled with ENABLE_FFT_PLUGIN=0.
+ecmcIf("${ENABLE_FFT_PLUGIN=1}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_fft.cmd
+ecmcEndIf()
+
+# GRBL regression enabled by default; set ENABLE_GRBL_PLUGIN=0 to opt out.
+ecmcIf("${ENABLE_GRBL_PLUGIN=1}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_grbl.cmd
+ecmcEndIf()
+
+# Dedicated sequence acceptance fixtures: no automatic start, no hardware outputs.
+${SCRIPTEXEC} ${ecmccfg_DIR}addMotionSequence.cmd "SEQ_ID=0,MAX_STEPS=8,RECORD_PREFIX=TestSeq-"
+ecmcConfigOrDie "Cfg.SeqWaitTime(0,0,600)"
+ecmcConfigOrDie "Cfg.SeqWaitTime(0,4,600)"
+${SCRIPTEXEC} ${ecmccfg_DIR}addMotionSequence.cmd "SEQ_ID=3,MAX_STEPS=8,RECORD_PREFIX=TestTrig-"
+ecmcConfigOrDie "Cfg.SeqArmTimeTrigger(3,0,0,soft,100,100,5,1,0)"
+ecmcConfigOrDie "Cfg.SeqWaitTriggerDone(3,1,0,3000)"
+
+# Independent PVT fixtures: compact default records, no predefined profile.
+${SCRIPTEXEC} ${ecmccfg_DIR}addPVTReadback.cmd "DB_PREFIX=${ECMC_PREFIX}"

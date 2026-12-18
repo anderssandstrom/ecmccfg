@@ -1,0 +1,29 @@
+require ecmccfg sandst_a "MASTER_ID=0,ECMC_VER=sandst_a"
+
+# EL5072 - Solartron AS/25/G LVDT, channel 2
+# Four-wire connection: red=5, blue=13, white=6, green=14.
+# Leave the yellow center tap insulated and disconnected.
+
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd, "SLAVE_ID=7, HW_DESC=EL5072"
+
+# Connection type: 4-wire LVDT
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8011,0x12,4,U16)"
+
+# High input impedance
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8011,0x13,0,U16)"
+
+# Excitation frequency: 5000 Hz (common to both channels)
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8001,0x14,5000,U16)"
+
+# Excitation voltage: 3.0 Vrms (common to both channels)
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8001,0x15,3000,U16)"
+
+# Sensitivity: 21.99 mV/V/mm
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8011,0x16,21.99,F32)"
+
+# Initial overall sensor range: +/-25 mm
+# Increase if the actual mechanical travel is larger.
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8011,0x18,25.0,F32)"
+
+# Enable excitation
+ecmcConfigOrDie "Cfg.EcAddSdoDT(${ECMC_EC_SLAVE_NUM},0x8000,0x08,1,U8)"

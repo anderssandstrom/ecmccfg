@@ -22,6 +22,16 @@ This implementation is experimental. It is intended for workflows such as:
 Existing axis behavior is unchanged unless a sequence is explicitly created,
 compiled, armed, and started.
 
+## Default user sequence
+
+Unless a sequence already exists, startup creates one empty sequence (ID 0,
+32 step slots) with PV prefix `$(IOC):UserSequence-`. It is neither compiled,
+armed nor started automatically. It can be edited in ecmc_cfg_tool. To disable
+this commissioning feature, set `epicsEnvSet("ECMC_DEFAULT_SEQUENCE","0")`
+before switching to application mode. Older cores without the sequence-count
+query skip automatic creation. Explicit sequences, including those created
+through core commands, retain their IDs and configuration.
+
 ## Adding a Sequence
 
 Use `addMotionSequence.cmd` to create an empty sequence and its EPICS interface before defining steps:
@@ -206,6 +216,7 @@ wait_item item=<dataItem> op=<eq|ne|gt|gte|lt|lte> value=<value> timeout=<ms>
 exit_item item=<dataItem> op=<eq|ne|gt|gte|lt|lte> value=<value> timeout=<ms>
 branch_item item=<dataItem> op=<eq|ne|gt|gte|lt|lte> value=<value> true_step=<step> [false_step=<step>]
 goto_step target=<step>
+move_pvt timeout=<ms>
 ```
 
 ## Supported Actions
@@ -232,6 +243,7 @@ goto_step target=<step>
 | 17 | SetEncHomed |
 | 18 | BranchItem |
 | 19 | GotoStep |
+| 20 | MovePVT (bound profile, blocking) |
 
 Prefer the action-specific `Cfg.Seq*` commands when defining sequences in a
 startup script.
@@ -617,3 +629,13 @@ without an extra return move.
 - Soft triggers expose a shared counter and last trigger ID rather than an event
   FIFO.
 - Trigger timing resolution is one ecmc realtime cycle.
+
+## Bound PVT motion (v11.2.5 development)
+
+Action 20 (`move_pvt`) starts the currently bound PVT controller profile and waits for completion. It does not build a profile or select a named trajectory. Use only with a valid, previously bound profile on an idle controller. Independent profile storage and preparation are not yet supported by this action. A Stop, Reset, or timeout of the owning sequence requests abort of the entire PVT group. The existing asyn ProfileMove interface remains available; do not rebuild or replace profile bindings while the sequence is executing. Full integration and compatibility tests are required before production use.
+
+Example step definition (sequence 0, step 0, 10 s timeout):
+
+```iocsh
+ecmcConfigOrDie "Cfg.SetMotionSeqStep(0,0,1,20,-1,0,0,0,0,10000)"
+```

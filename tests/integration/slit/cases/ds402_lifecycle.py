@@ -104,3 +104,111 @@ class DS402LifecycleTests(ProbeCase):
                 r.assert_stays(lambda: self.stationary(stopped) and self.disabled(),
                                'reset alone must not replay old move', .5)
                 self.move(0)
+
+    def test_ds402_fault_during_auto_enable(self):
+        r, a = self.rig, self.axis
+        origin = self.pending_start()
+        r.plant.inject_probe(persistent_fault=True, hold_enable=True)
+        r.wait(lambda: r.get(a, '-ErrId') == 0x14655 and self.disabled(),
+               'fault takes precedence over pending switch-on', 5)
+        r.plant.inject_probe()
+        r.assert_stays(lambda: self.disabled() and self.stationary(origin)
+                       and r.get(a, '-ErrId') == 0x14655,
+                       'restoring feedback cannot resume the queued move', .6)
+        r.put(a, '-RstCmd', 1)
+        r.wait(lambda: not r.get(a, '-ErrId') and self.disabled(),
+               'reset clears DS402 fault without enabling', 5)
+        r.assert_stays(lambda: self.disabled() and self.stationary(origin),
+                       'no replay after fault reset', .6)
+        self.move(-.1)
+        self.move(0)
+
+
+    def communication_loss(self, pending):
+        """The simulation health flag affects the whole master, not one slave."""
+        r, a = self.rig, self.axis
+        def safe_without_motion():
+            # A lost master re-enters axis startup, which deliberately sets
+            # global Busy. Require disable and no execute even in that state.
+            return (r.get(a, '-EnaAct') == 0 and r.get(a, '-EnaCmd-RB') == 0
+                    and r.get(a, '-ExeCmd-RB') == 0
+                    and r.get(a, '-SeqState') == 0
+                    and (r.get(a, '-Busy') == 0 or r.get(a, '-InStartup') == 1))
+
+        transport = r.open_text_commands()
+        try:
+            if pending:
+                origin = self.pending_start()
+            else:
+                self.start(.3)
+                r.wait(lambda: r.plant.probe_snapshot()['position_mm'] > .035
+                       and r.get(a, '-Busy') == 1,
+                       'probe moving before master communication loss', 5)
+            try:
+                r.text_command('Cfg.SimSetHealthy(0,0)')
+                r.wait(lambda: r.get(a, '-ErrId') != 0 and safe_without_motion(),
+                       'master communication loss cancels probe motion and enable', 8)
+                # Invalid encoder data cannot establish physical standstill.
+                r.wait(lambda: r.plant.probe_snapshot()['drive_state'] == 'disabled',
+                       'independent plant observes disabled drive', 5)
+                stopped = r.plant.probe_snapshot()['position_mm']
+                if pending:
+                    self.assertAlmostEqual(stopped, origin, delta=.003)
+                self.assertLess(stopped, .25)
+                r.assert_stays(lambda: safe_without_motion()
+                               and r.plant.probe_snapshot()['drive_state'] == 'disabled'
+                               and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
+                               'no physical motion while communication is lost', .6)
+            except Exception as error:
+                # Capture the native axis before restoring bus health or
+                # releasing the simulated drive's held enable acknowledgement.
+                evidence = {}
+                for field in ('-ErrId', '-EnaAct', '-EnaCmd-RB', '-Busy',
+                              '-ExeCmd-RB', '-SeqState', '-Stat', '-PosAct',
+                              '-PosSet', '-VelAct', '-InStartup', '-StartupHeld'):
+                    try:
+                        evidence[field] = r.get(a, field)
+                    except Exception as read_error:
+                        evidence[field] = str(read_error)
+                evidence['plant'] = r.plant.probe_snapshot()
+                raise AssertionError(f'{error}\nPROBE before communication restoration: {evidence}') from error
+            finally:
+                r.text_command('Cfg.SimSetHealthy(0,1)')
+                r.plant.inject_probe()
+            # Do not STOP, disable or reset before observing recovery:
+            # those commands could conceal an unintended command replay.
+            def recovery_without_replay():
+                # Busy and InStartup can be published at different instants
+                # during startup exit. Neither alone indicates motion replay.
+                evidence = {field: r.get(a, field) for field in
+                            ('-EnaAct', '-EnaCmd-RB', '-ExeCmd-RB', '-SeqState')}
+                plant = r.plant.probe_snapshot()
+                if (any(evidence.values()) or plant['drive_state'] == 'enabled'
+                        or abs(plant['position_mm']-stopped) >= .003):
+                    raise AssertionError(
+                        f'PROBE replay during recovery: {evidence}, plant={plant}, stopped={stopped}')
+                return True
+
+            r.assert_stays(recovery_without_replay,
+                           'communication restoration must not replay motion', .8)
+            r.wait(lambda: r.get(a, '-InStartup') == 0 and self.disabled(),
+                   'startup recovery clears Busy without enabling', 8)
+            r.assert_stays(lambda: self.disabled() and self.stationary(stopped),
+                           'recovered axis remains idle before explicit reset', .5)
+            r.reset()
+            r.put(a, '-RstCmd', 1)
+            r.wait(lambda: r.get(a, '-ErrId') == 0
+                   and r.get(a, '-InStartup') == 0 and self.disabled(),
+                   'explicit reset restores probe readiness without enabling', 8)
+            r.assert_stays(lambda: self.disabled() and self.stationary(stopped),
+                           'reset must not replay interrupted motion', .6)
+            self.move(-.1)
+            self.move(0)
+        finally:
+            r.close_text_commands(transport)
+
+    def test_ds402_comm_loss_during_enable(self):
+        self.communication_loss(pending=True)
+
+    def test_ds402_comm_loss_during_motion(self):
+        self.communication_loss(pending=False)

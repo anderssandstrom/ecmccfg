@@ -1164,3 +1164,36 @@ To inspect the driver ordering, select one loop and enable the opt-in trace:
 The IOC log includes `move entry`, `stop entry`, and `poll entry`.
 A passing test checks completion and recovery. The trace is needed to
 establish whether that run sent STOP before the poller saw the move.
+
+### Pending commands and DS402 recovery
+
+Preview both loops without connecting to the IOC.
+
+```sh
+python3 tests/integration/slit/run.py --test pending_ --test ds402_lifecycle --test slave_drive_fault --test master_finite_auto_disable --test master_hold_and_single_disable
+```
+
+The independent EL7062 PROBE holds acknowledgement before introducing a
+drive fault. The coordinated blade fault uses the simulated TR_HI stepper.
+Startup fault isolation is covered separately by startup_check.py.
+The read-only observer also supports `--fixture sim --prefix SIMSLIT:`
+for PROBE events during enable or motion. A simulated drive fault does
+not invalidate the EtherCAT master. For true master loss use the offline
+ecmc drive harness. See the hardware slit README for observation criteria.
+
+### Default plugin regression
+
+Both Safety and DAQ are loaded by default by `startup.cmd` and `startup_profiles.cmd`. The IOC uses unversioned `require` commands (the normal module resolver chooses the installed version). The default `run.py` suite includes Safety, DAQ and coexistence in both loop modes. For a plugin-free run, set `ENABLE_SAFETY_PLUGIN=0` and `ENABLE_DAQ_PLUGIN=0` before IOC startup and pass `--no-safety --no-daq` to `run.py`. To disable just one, use the corresponding environment variable and runner flag. Explicit `--case` selections still work.
+
+### Experimental GRBL regression
+
+Set `ENABLE_GRBL_PLUGIN=1` before starting SIMSLIT (either startup file).
+The case uses independent virtual axes 14/15 and checks linear and circular
+G-code endpoints via ECMC external setpoints. It is opt-in until full IOC
+validation is complete. Run from the ecmccfg root:
+
+```sh
+python3 tests/integration/slit/run.py --prefix SIMSLIT: --run --case grbl --loop both
+```
+
+Use `--grbl` to include it in the complete suite. No hardware IOC changes.

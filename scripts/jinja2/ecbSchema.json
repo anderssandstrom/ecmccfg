@@ -848,8 +848,7 @@
       },
       "controller.notch.enabled": {
         "type": "boolean",
-        "required": false,
-        "default": false
+        "required": false
       },
       "controller.notch.frequency": {
         "type": "integer float",

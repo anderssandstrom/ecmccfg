@@ -323,9 +323,9 @@ class YamlParityTests(unittest.TestCase):
         cases = (
             (None, None),
             (dict(enabled=True, frequency=50.0, Q=5.0),
-             'Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},50,5,1)'),
+             'ecmcConfigOrDie "Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},50,5,1)"'),
             (dict(enabled=False, frequency=50.0, Q=5.0),
-             'Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},50,5,0)'),
+             'ecmcConfigOrDie "Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},50,5,0)"'),
         )
         for notch, expected in cases:
             document = copy.deepcopy(base)

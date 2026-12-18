@@ -1,3 +1,14 @@
+# 11.2.5
+
+- EL5072 position PVs now default to signed mm instead of unsigned raw
+  counts (scale 1e-6, offset -2147.483648 mm). This applies to actual,
+  latched and commanded position and command readback on both channels.
+  Existing clients needing raw counts can use
+  `MACROS='ESLO=1,EOFF=0,EGU=Counts'` when adding the slave.
+  The underlying S32_TO_U32 EtherCAT entries and motion encoder scaling
+  are unchanged.
+- Add a Solartron AS/25/G LVDT channel-2 example and EL5072 setup notes.
+
 # 11.2.4
 
 Changes since 11.2.3:

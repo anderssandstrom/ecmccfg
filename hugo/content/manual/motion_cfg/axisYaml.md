@@ -533,6 +533,10 @@ optional
 - `TiMs`: integral time in milliseconds; 0 disables integral action
 - `TdMs`: derivative time in milliseconds; 0 disables derivative action
 - `Kff`: feed forward; default 1
+- `notch`: optional PID-feedback notch; omitted means disabled
+  - `enabled`: enable the notch; default false
+  - `frequency`: center frequency in Hz, greater than zero and below Nyquist
+  - `Q`: positive quality factor; higher values produce a narrower notch
 - `resetIAtRmp`: Reset the integral part to zero while the internal trajectory is busy; default false
 - `freezeIAtRmp`: Keep the current integral part unchanged while the internal trajectory is busy; default false
 - `deadband`:
@@ -619,6 +623,13 @@ The ramp settings apply only when the trajectory source is internal and the loca
 trajectory is busy. Outside that state, the controller integrates normally. If
 both `resetIAtRmp` and `freezeIAtRmp` are enabled, reset takes precedence.
 
+The optional notch filters the combined P+I+D feedback correction. Feedforward
+is added after the filter and is therefore unchanged. Configure the three notch
+values together; ECMC rejects an enabled notch with a non-positive frequency or
+Q, or a frequency at or above half the real-time sample rate. Enabling/resetting
+initializes the filter state for a stationary-axis bumpless transition. Treat
+the analysis-tool result as a candidate, then verify stability on hardware.
+
 ```yaml
 controller:
   Kp:  90
@@ -627,6 +638,10 @@ controller:
   #Ki:  0.1   # Alternative direct gain (do not combine with TiMs)
   #Kd:  0     # Alternative direct gain (do not combine with TdMs)
   #Kff: 1
+  #notch:
+  #  enabled: false
+  #  frequency: 50  # Hz
+  #  Q: 5
   #resetIAtRmp: false
   #freezeIAtRmp: false
   #deadband:

@@ -205,6 +205,10 @@ encoder:
 #  Ki: 0.001                                                    # Direct integral gain; default 0; do not combine with TiMs
 #  Kd: 0                                                        # Direct derivative gain; default 0; do not combine with TdMs
 #  Kff: 1                                                       # Feed forward gain; default: 1
+#  notch:                                                       # Optional notch on combined PID feedback; feedforward bypasses it
+#    enabled: false                                             # Disabled by default
+#    frequency: 50                                              # Center frequency [Hz], below Nyquist
+#    Q: 5                                                       # Positive quality factor; higher is narrower
 #  resetIAtRmp: false                                           # Reset I-part while an internal trajectory is busy; default: no command if omitted
 #  freezeIAtRmp: false                                          # Freeze I-part while an internal trajectory is busy; default: no command if omitted
 #  deadband:

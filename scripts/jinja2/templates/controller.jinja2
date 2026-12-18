@@ -49,6 +49,10 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlKp(${ECMC_AXIS_NO},{{ controllerKp }})"
 {%- endif %}
 ecmcConfigOrDie "Cfg.SetAxisCntrlKff(${ECMC_AXIS_NO},{{ controllerKff }})"
 
+{%- if (controller is defined) and (controller.notch is defined) %}
+ecmcConfigOrDie "Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},{{ controller.notch.frequency|default(0) }},{{ controller.notch.Q|default(0) }},{{ controller.notch.enabled|default(false)|int }})"
+{%- endif %}
+
 {%- if (controller is defined) and (controller.resetIAtRmp is defined) %}
 ecmcConfigOrDie "Cfg.SetAxisCntrlResetIAtRmp(${ECMC_AXIS_NO},{{ controller.resetIAtRmp|int }})"
 {%- endif %}

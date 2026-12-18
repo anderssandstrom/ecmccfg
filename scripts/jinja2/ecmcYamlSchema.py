@@ -420,6 +420,15 @@ class Schema:
             'Kff': {'type': 'float', 'default': 1., 'min': 0},
             'resetIAtRmp': {'type': 'boolean', 'coerce': normalize_boolean, 'required': False},
             'freezeIAtRmp': {'type': 'boolean', 'coerce': normalize_boolean, 'required': False},
+            'notch': {
+                'type': 'dict',
+                'required': False,
+                'schema': {
+                    'enabled': {'type': 'boolean', 'coerce': normalize_boolean, 'default': False},
+                    'frequency': {'type': 'float', 'min': 0},
+                    'Q': {'type': 'float', 'min': 0},
+                }
+            },
             'inner': {
                 'type': 'dict',
                 'required': False,

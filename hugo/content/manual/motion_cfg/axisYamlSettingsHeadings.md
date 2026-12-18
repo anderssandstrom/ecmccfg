@@ -201,6 +201,7 @@ Profile selectors are Jinja-only; see [Hardware profiles]({{< relref "/manual/mo
 - `controller.Kff` (optional) — Feed-forward gain. Defaults: `controller.Kff`: 1.
 - `controller.resetIAtRmp` (optional) — Reset the integral part to zero while an internal trajectory is busy. Defaults: `controller.resetIAtRmp`: no command if omitted.
 - `controller.freezeIAtRmp` (optional) — Freeze the integral part at its current value while an internal trajectory is busy. Defaults: `controller.freezeIAtRmp`: no command if omitted.
+- `controller.notch.enabled` / `controller.notch.frequency` / `controller.notch.Q` (optional) — Optional biquad notch on combined P+I+D feedback; feedforward bypasses it. Disabled by default; enabled frequency must be below Nyquist and Q must be positive.
 - `controller.deadband.tol` (optional) — Deadband tolerance in engineering units; supply together with time.
 - `controller.deadband.time` / `controller.deadband.timeMs` (optional) — Deadband time in EtherCAT cycles; supply together with tol. Millisecond alternatives are preferred; do not specify both forms of the same parameter.
 - `controller.limits.minOutput` / `controller.limits.maxOutput` (optional) — Output clamps. Active only when `maxOutput > minOutput`; both `0` disables the limits.

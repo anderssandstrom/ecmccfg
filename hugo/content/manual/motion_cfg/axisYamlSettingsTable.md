@@ -192,6 +192,9 @@ Profile selectors are Jinja-only; see [Hardware profiles]({{< relref "/manual/mo
 | `controller.Kff` | integer / float | Feed forward gain — Feed-forward gain. | optional | 1 |
 | `controller.resetIAtRmp` | boolean | Reset the integral part to zero while an internal trajectory is busy. | optional | no command if omitted |
 | `controller.freezeIAtRmp` | boolean | Freeze the integral part at its current value while an internal trajectory is busy. | optional | no command if omitted |
+| `controller.notch.enabled` | boolean | Enable the optional biquad notch on combined P+I+D feedback; feedforward bypasses it. | optional | false |
+| `controller.notch.frequency` | integer / float | Notch center frequency in Hz; must be positive and below Nyquist when enabled. | optional | — |
+| `controller.notch.Q` | integer / float | Positive notch quality factor; higher values make the notch narrower. | optional | — |
 | `controller.deadband.tol` | integer / float | Deadband tolerance in engineering units; supply together with time. | optional | — |
 | `controller.deadband.time` | integer / float | Legacy cycle/sample value; prefer controller.deadband.timeMs. — Deadband time in EtherCAT cycles; supply together with tol. Millisecond alternatives are preferred; do not specify both forms of the same parameter. | optional | — |
 | `controller.deadband.timeMs` | integer / float | Preferred duration in milliseconds; alternative to controller.deadband.time. Converted using ECMC real-time sample rate at IOC startup. Rounded up to whole cycles. | optional | — |

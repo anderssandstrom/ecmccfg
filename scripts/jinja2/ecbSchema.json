@@ -846,6 +846,21 @@
         "type": "boolean",
         "required": false
       },
+      "controller.notch.enabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "controller.notch.frequency": {
+        "type": "integer float",
+        "required": false,
+        "min": 0
+      },
+      "controller.notch.Q": {
+        "type": "integer float",
+        "required": false,
+        "min": 0
+      },
       "controller.limits.minOutput": {
         "type": "integer float"
       },

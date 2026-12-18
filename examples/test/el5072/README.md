@@ -70,8 +70,12 @@ scaling is independent of the motion encoder YAML configuration.
 To restore the previous unsigned raw-count PV convention:
 
 ```bash
-${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd, "SLAVE_ID=7,HW_DESC=EL5072,MACROS='ESLO=1,EOFF=0,EGU=Counts'"
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd, "SLAVE_ID=7,HW_DESC=EL5072,MACROS='ASLO=1,AOFF=0,EGU=Counts'"
 ```
+
+These records use `asynFloat64`, which applies `ASLO` and `AOFF`
+(not the record fields `ESLO` and `EOFF`). The old ESLO/EOFF
+startup macro names are supported as aliases.
 
 If a client writes a position command or uses alarm thresholds in
 raw counts, update it for mm or restore the previous scaling.

@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import unittest
+from test_ex72xx_opt import expand
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "db/Beckhoff_5XXX/ecmcEL5072-chX.template"
@@ -17,11 +18,21 @@ class EL5072PositionRecords(unittest.TestCase):
             with self.subTest(record=name):
                 body = records[name]
                 self.assertIn('CMD=UINT32TOFLOAT64', body)
-                self.assertIn('field(ESLO, "$(ESLO=0.000001)")', body)
-                self.assertIn('field(EOFF, "$(EOFF=-2147.483648)")', body)
+                self.assertIn('field(DTYP, "asynFloat64")', body)
+                self.assertNotIn('field(ESLO,', body)
+                self.assertNotIn('field(EOFF,', body)
+                self.assertIn('field(ASLO, "$(ASLO=$(ESLO=0.000001))")', body)
+                self.assertIn('field(AOFF, "$(AOFF=$(EOFF=-2147.483648))")', body)
                 self.assertIn('field(EGU,  "$(EGU=mm)")', body)
-                scale = float(re.search(r'\$\(ESLO=([^)]*)\)', body)[1])
-                offset = float(re.search(r'\$\(EOFF=([^)]*)\)', body)[1])
+                scale_macro = re.search(r'field\(ASLO, "([^"]+)"\)', body)[1]
+                offset_macro = re.search(r'field\(AOFF, "([^"]+)"\)', body)[1]
+                scale = float(expand(scale_macro, {}))
+                offset = float(expand(offset_macro, {}))
+                for macros in ({'ASLO': '1', 'AOFF': '0'},
+                               {'ESLO': '1', 'EOFF': '0'}):
+                    self.assertEqual(float(expand(scale_macro, macros)), 1)
+                    self.assertEqual(float(expand(offset_macro, macros)), 0)
+                self.assertEqual(float(expand(scale_macro, {'ASLO': '2', 'ESLO': '1'})), 2)
                 for signed in (-25_000_000, 0, 25_000_000):
                     raw = signed + 2**31
                     value = raw * scale + offset

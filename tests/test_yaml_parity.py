@@ -318,6 +318,29 @@ class YamlParityTests(unittest.TestCase):
                     if controller.get('TdMs') == 0:
                         self.assertIn('Cfg.SetAxisCntrlKd(${ECMC_AXIS_NO},0)', generated)
 
+    def test_controller_notch_parity_and_omission(self):
+        base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
+        cases = (
+            (None, None),
+            (dict(enabled=True, frequency=50.0, Q=5.0),
+             'Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},50,5,1)'),
+            (dict(enabled=False, frequency=50.0, Q=5.0),
+             'Cfg.SetAxisCntrlNotch(${ECMC_AXIS_NO},50,5,0)'),
+        )
+        for notch, expected in cases:
+            document = copy.deepcopy(base)
+            if notch is None:
+                document.get('controller', {}).pop('notch', None)
+            else:
+                document.setdefault('controller', {})['notch'] = notch
+            with self.subTest(notch=notch), tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / 'notch.yaml'
+                source.write_text(self.yaml.safe_dump(document))
+                generated = self.compare(source)
+                notch_commands = [line for line in generated
+                                  if 'Cfg.SetAxisCntrlNotch(' in line]
+                self.assertEqual(notch_commands, [] if expected is None else [expected])
+
     def test_pid_time_constant_conflicts(self):
         for controller in (dict(Ki=0, TiMs=100), dict(Kd=0, TdMs=5),
                            dict(inner=dict(tol=.1, Ki=0, TiMs=100))):

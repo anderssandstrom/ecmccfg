@@ -83,9 +83,20 @@ def _axis(a, p, dt):
     _object(d, p+".drive", ("mode", "effort_max", *required))
     for k in ("effort_max", *required):
         num(d, "drive", k, positive=True)
-    m = obj("mechanics", ("equivalent_inertia", "friction", "backlash_width"))
+    m = obj("mechanics", ("equivalent_inertia", "friction", "backlash_width"), ("flexible",))
     inertia = num(m, "mechanics", "equivalent_inertia", positive=True)
     width = num(m, "mechanics", "backlash_width", minimum=0)
+    if "flexible" in m:
+        flex = _object(m["flexible"], p+".mechanics.flexible",
+                       ("load_inertia", "stiffness", "damping"))
+        load = num(flex, "mechanics.flexible", "load_inertia", positive=True)
+        stiffness = num(flex, "mechanics.flexible", "stiffness", positive=True)
+        damping = num(flex, "mechanics.flexible", "damping", minimum=0)
+        if width:
+            _fail(p+".mechanics.backlash_width", "flexible model requires zero backlash")
+        inverse_mass = 1/inertia + 1/load
+        if dt*math.sqrt(stiffness*inverse_mass) > .25 or dt*damping*inverse_mass > .1:
+            _fail(p+".mechanics.flexible", "reduce step_s for flexible dynamics")
     f = _object(m["friction"], p+".mechanics.friction",
                 ("viscous", "coulomb_effort", "static_effort"))
     for k in f:

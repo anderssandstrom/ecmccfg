@@ -8,6 +8,7 @@ class State:
     drive_velocity: float
     load_position: float
     step_index: int = 0
+    load_velocity: float = 0.
 
     @property
     def gap(self):

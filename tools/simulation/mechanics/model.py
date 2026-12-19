@@ -49,20 +49,33 @@ class Model:
         # additional static/Coulomb friction, not a persistent signed force.
         brake = abs(effort) if quick_stop else 0.
         u = external_effort + (0. if quick_stop else effort)
-        q, v = advance(s.drive_position, s.drive_velocity, u,
+        flex = m.get("flexible")
+        coupling = 0.
+        if flex:
+            coupling = (flex["stiffness"]*(s.drive_position-s.load_position)
+                        + flex["damping"]*(s.drive_velocity-s.load_velocity))
+        q, v = advance(s.drive_position, s.drive_velocity, u-coupling,
                        m["equivalent_inertia"], f["viscous"],
                        f["coulomb_effort"]+brake, f["static_effort"]+brake, dt)
-        load = play(q, s.load_position, m["backlash_width"])
+        lv = 0.
+        if flex:
+            # Equal/opposite coupling force, with semi-implicit position updates.
+            lv = s.load_velocity + dt*coupling/flex["load_inertia"]
+            load = s.load_position + dt*lv
+            # Symplectic position update for the motor as well.
+            q = s.drive_position + dt*v
+        else:
+            load = play(q, s.load_position, m["backlash_width"])
         b = a["bounds"]
         candidate = (q, v, load)
         reason = None
-        if not all(map(math.isfinite, candidate)):
+        if not all(map(math.isfinite, (*candidate, lv))):
             reason = "nonfinite state"
         elif not all(b["position_min"] <= x <= b["position_max"] for x in (q, load)):
             reason = "travel bound"
-        elif abs(v) > b["velocity_abs"]:
+        elif max(abs(v), abs(lv)) > b["velocity_abs"]:
             reason = "velocity bound"
-        elif abs(v-s.drive_velocity)/dt > b["acceleration_abs"]:
+        elif max(abs(v-s.drive_velocity), abs(lv-s.load_velocity))/dt > b["acceleration_abs"]:
             reason = "step-average acceleration bound"
         if reason:
             self.fault = LimitEvent(reason, (s.drive_position, s.drive_velocity,
@@ -74,7 +87,8 @@ class Model:
         # Motor-side counts are explicitly referred to output units.
         raw = encode(pos, e, self.sensor.sample(e["noise"], step))
         result = Snapshot(step, q, v, load, raw, effort, saturated,
-                          engagement(q, load, m["backlash_width"]))
+                          "flexible" if flex else engagement(q, load, m["backlash_width"]))
         s.drive_position, s.drive_velocity, s.load_position = candidate
+        s.load_velocity = lv
         s.step_index = step
         return result

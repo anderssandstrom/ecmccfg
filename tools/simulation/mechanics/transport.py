@@ -62,6 +62,7 @@ def plan(config, slaves, settings):
 class Mailbox:
     lock: object = field(default_factory=threading.Lock)
     ready: object = field(default_factory=threading.Event)
+    running_ready: object = field(default_factory=threading.Event)
     command: object = None
     feedback: object = None
     ack: int = 0
@@ -119,6 +120,7 @@ def run_mechanics(config, slaves, prefix, settings, pv_factory, thread_factory,
                     io.publish(pending[1])
                     with box.lock:
                         box.ack, box.ack_time = pending[0], time.monotonic()
+                box.running_ready.set()
                 stop.wait(min(period/4, .01))
         except Exception as exc:
             with box.lock:
@@ -153,6 +155,11 @@ def run_mechanics(config, slaves, prefix, settings, pv_factory, thread_factory,
             logging.info("Mechanical plant active: %d axis/axes; waiting for IOC drive commands", len(targets))
             # Refresh commands after the complete read-only preflight.
             start.set()
+            deadline = time.monotonic() + max(2., 40*timeout)
+            for key, box in boxes.items():
+                while not box.running_ready.wait(.01):
+                    if stop.is_set() or time.monotonic() >= deadline:
+                        raise RuntimeError(f"{key}: initial cyclic command refresh failed")
             epoch = time.monotonic()
             step, published = 0, 0
             every = round(period/dt)
@@ -164,7 +171,7 @@ def run_mechanics(config, slaves, prefix, settings, pv_factory, thread_factory,
                     break
                 due = math.floor((now-epoch)/dt+1e-9)-step
                 if due > max_steps:
-                    raise RuntimeError("mechanical catch-up limit exceeded")
+                    raise RuntimeError(f"mechanical catch-up limit exceeded: due={due}, limit={max_steps}, dt={dt:.6f}s, elapsed={now-epoch:.6f}s, completed={step}")
                 commands = {}
                 for key, box in boxes.items():
                     with box.lock:

@@ -225,6 +225,13 @@ dbLoadRecords("ecmcMcuInfo.db","P=${SM_PREFIX},ECMC_VER=${ECMC_VER}, M_ID=${ECMC
 #- Optional sampler: detect the registered independent asyn port.
 ${ECMC_FAST_SAMPLER_LOAD=#-}dbLoadRecords("ecmcFastSampler.db","P=${SM_PREFIX}")
 
+#- Experimental commissioning: explicit IOC opt-in, disabled on older IOCs by default.
+#- Configure first; an unsupported core fails before any central asyn records load.
+ecmcEpicsEnvSetCalcTernary(ECMC_EXC_CFG_CMD,"${ECMC_EXCITE_ENABLE=0}==1","","#-")
+${ECMC_EXC_CFG_CMD} ecmcConfigOrDie "Cfg.SetExcEnable(1)"
+${ECMC_EXC_CFG_CMD} dbLoadRecords("ecmcExc.db","P=${SM_PREFIX},PORT=${ECMC_ASYN_PORT},ADDR=0,TIMEOUT=1,T_SMP_MS=${ECMC_SAMPLE_RATE_MS}")
+epicsEnvUnset(ECMC_EXC_CFG_CMD)
+
 #- Initialize links to first objects to -1
 ecmcFileExist(ecmcAxFirstAxis.db,1,1)
 dbLoadRecords(ecmcAxFirstAxis.db,"P=${ECMC_PREFIX}")

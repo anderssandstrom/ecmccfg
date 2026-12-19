@@ -1,0 +1,276 @@
+# One commissioning manager per IOC. Execute/Stop/Validate take the expected
+# axis ID, not a boolean. A mismatched selection is rejected atomically.
+record(longout,"${P}MCU-Excite-Axis") {
+  info(asyn:READBACK,"1")
+  field(DESC,"Selected excitation axis")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))TYPE=asynInt32/mcu.exc.axis?")
+  field(PINI,"NO")
+  field(DRVL,"1")
+  field(DRVH,"127")
+}
+
+# Optional commissioning excitation records. Commands are explicit momentary requests.
+
+record(ao,"${P}MCU-Excite-MinPos"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MinPos")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.minpos?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-MaxPos"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxPos")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.maxpos?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-MaxVel"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxVel")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.maxvel?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-MaxAcc"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxAcc")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.maxacc?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s/s")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-MaxLag"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc MaxLag")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.maxlag?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-Amp"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc Amp")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.amp?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-Freq"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc Freq")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.freq?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"Hz")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-Duration"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc Duration")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.duration?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"s")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-RampTime"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc RampTime")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.ramptime?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"s")
+  field(PINI,"NO")
+}
+
+record(ai,"${P}MCU-Excite-Progress"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.progress?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"%")
+}
+
+record(ai,"${P}MCU-Excite-Pos"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.pos?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+}
+
+record(ai,"${P}MCU-Excite-Vel"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.vel?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s")
+}
+
+record(ai,"${P}MCU-Excite-Acc"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.acc?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s/s")
+}
+
+record(longin,"${P}MCU-Excite-State"){
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/mcu.exc.state?")
+  field(SCAN,"I/O Intr")
+}
+
+record(longin,"${P}MCU-Excite-AbortReason"){
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/mcu.exc.abortreason?")
+  field(SCAN,"I/O Intr")
+}
+
+record(longout,"${P}MCU-Excite-Execute"){
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/mcu.exc.execute?")
+  field(SCAN,"Passive")
+  field(PINI,"NO")
+  field(DRVL,"0")
+  field(DRVH,"127")
+}
+
+record(longout,"${P}MCU-Excite-Stop"){
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/mcu.exc.stop?")
+  field(SCAN,"Passive")
+  field(PINI,"NO")
+  field(DRVL,"0")
+  field(DRVH,"127")
+}
+
+
+record(longout,"${P}MCU-Excite-Validate"){
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/mcu.exc.validate?")
+  field(SCAN,"Passive")
+  field(PINI,"NO")
+  field(DRVL,"0")
+  field(DRVH,"127")
+}
+
+# Cached preflight diagnostics (read-only).
+record(ai,"${P}MCU-Excite-BoundVel"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.boundvel?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s")
+}
+
+record(ai,"${P}MCU-Excite-BoundAcc"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.boundacc?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s/s")
+}
+
+record(ai,"${P}MCU-Excite-StopDec"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.stopdec?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s/s")
+}
+
+record(ai,"${P}MCU-Excite-StopJerk"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.stopjerk?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}/s/s/s")
+}
+
+record(ai,"${P}MCU-Excite-StopMargin"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.stopmargin?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+}
+
+record(ai,"${P}MCU-Excite-EffectiveLo"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.effectivelo?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+}
+
+record(ai,"${P}MCU-Excite-EffectiveHi"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.effectivehi?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+}
+
+record(ai,"${P}MCU-Excite-Origin"){
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.origin?")
+  field(SCAN,"I/O Intr")
+  field(PREC,"${PREC=7}")
+  field(EGU,"${EGU=EGU}")
+}
+
+# Optional step and chirp settings (mode defaults to sine in ECMC).
+record(ao,"${P}MCU-Excite-Mode"){
+  info(asyn:READBACK,"1")
+  field(DESC,"0 sine, 1 step, 2 chirp")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.mode?")
+  field(SCAN,"Passive")
+  field(PREC,"0")
+  field(DRVL,"0")
+  field(DRVH,"2")
+  field(PINI,"NO")
+}
+
+record(ao,"${P}MCU-Excite-EndFreq"){
+  info(asyn:READBACK,"1")
+  field(DESC,"Exc chirp end frequency")
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.endfreq?")
+  field(SCAN,"Passive")
+  field(PREC,"${PREC=7}")
+  field(EGU,"Hz")
+  field(PINI,"NO")
+}

@@ -111,15 +111,45 @@ def run_mechanics(config, slaves, prefix, settings, pv_factory, thread_factory,
             if stop.is_set():
                 return
             active = True
+            stats_start = time.monotonic()
+            last_pub = None
+            count = intervals = late = 0
+            total = squares = max_interval = read_total = write_total = 0.
+            reads = 0
             while not stop.is_set():
+                read_start = time.monotonic()
                 command = io.read()
+                read_total += time.monotonic() - read_start
+                reads += 1
                 with box.lock:
                     box.command = (time.monotonic(), command)
                     pending, ack = box.feedback, box.ack
                 if pending is not None and pending[0] > ack and not stop.is_set():
+                    write_start = time.monotonic()
                     io.publish(pending[1])
+                    stamp = time.monotonic()
+                    write_total += stamp - write_start
+                    count += 1
+                    if last_pub is not None:
+                        interval = stamp - last_pub
+                        intervals += 1
+                        total += interval
+                        squares += (interval-period)**2
+                        max_interval = max(max_interval, interval)
+                        late += int(interval > 1.5*period)
+                    last_pub = stamp
                     with box.lock:
                         box.ack, box.ack_time = pending[0], time.monotonic()
+                stamp = time.monotonic()
+                if stamp-stats_start >= 5.:
+                    logging.info("%s: feedback %.1f Hz (target %.1f), interval mean/max %.2f/%.2f ms, RMS deviation from target %.2f ms, late intervals %d/%d, CA read/write mean %.2f/%.2f ms",
+                                 key, count/(stamp-stats_start), 1/period,
+                                 1000*total/max(1,intervals), 1000*max_interval,
+                                 1000*math.sqrt(squares/max(1,intervals)), late, intervals,
+                                 1000*read_total/max(1,reads), 1000*write_total/max(1,count))
+                    stats_start = stamp
+                    count = intervals = late = reads = 0
+                    total = squares = max_interval = read_total = write_total = 0.
                 box.running_ready.set()
                 stop.wait(min(period/4, .01))
         except Exception as exc:

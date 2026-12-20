@@ -6,7 +6,8 @@ prefix. Axis loading never creates excitation records. A core without
 `Cfg.SetExcEnable` is supported with excitation disabled; explicit opt-in on
 an incompatible core fails before loading central records.
 
-Use matching autotune branches. The legacy `ECMC_AX_EXCITE_ENABLE` macro and
+Use matching ECMC, ECMCCFG and configuration GUI versions (v11.2.5_RC2 or
+later versions supporting this interface). The legacy `ECMC_AX_EXCITE_ENABLE` macro and
 per-axis excitation interface are superseded. No YAML or ECB schema changes
 are required. Existing non-excitation axis configurations are unchanged.
 

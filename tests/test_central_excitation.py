@@ -10,6 +10,12 @@ class CentralExcitationTests(unittest.TestCase):
         self.assertEqual(text.count('dbLoadRecords("ecmcExc.db"'),1)
         self.assertLess(text.index('Cfg.SetExcEnable(1)'),text.index('dbLoadRecords("ecmcExc.db"'))
         self.assertNotIn('ecmcAxisExc.db',(ROOT/'motion/ecmc_axis-records.cmd').read_text())
+    def test_no_legacy_per_axis_excitation_in_templates(self):
+        for path in (ROOT/'scripts/jinja2/templates').rglob('*.jinja2'):
+            with self.subTest(template=path.name):
+                text=path.read_text()
+                for obsolete in ('ecmcAxisExc.db', 'Cfg.SetAxisExcEnable(', 'ECMC_AX_EXCITE_ENABLE'):
+                    self.assertNotIn(obsolete,text)
     def test_interface(self):
         text=(ROOT/'db/core/ecmcExc.db').read_text()
         names=re.findall(r'record\([^,]+,"\$\{P\}MCU-Excite-([^"]+)"',text)

@@ -18,3 +18,10 @@ class CentralExcitationTests(unittest.TestCase):
         self.assertEqual(len(names),len(set(names)))
         self.assertNotIn('ax$(AXIS_NO)',text)
         self.assertNotIn('field(PINI,"YES")',text)
+
+    def test_reference_step_mode_range(self):
+        text=(ROOT/'db/core/ecmcExc.db').read_text()
+        mode=text[text.index('record(ao,"${P}MCU-Excite-Mode")'):]
+        mode=mode[mode.index('field(DESC'):mode.index('\n}')]
+        self.assertIn('field(DRVH,"3")',mode)
+        self.assertIn('3 step',mode)

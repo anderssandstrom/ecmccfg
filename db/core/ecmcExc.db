@@ -254,13 +254,13 @@ record(ai,"${P}MCU-Excite-Origin"){
 # Optional step and chirp settings (mode defaults to sine in ECMC).
 record(ao,"${P}MCU-Excite-Mode"){
   info(asyn:READBACK,"1")
-  field(DESC,"0 sine, 1 step, 2 chirp")
+  field(DESC,"0 sine 1 smooth 2 chirp 3 step")
   field(DTYP,"asynFloat64")
   field(OUT,"@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64/mcu.exc.mode?")
   field(SCAN,"Passive")
   field(PREC,"0")
   field(DRVL,"0")
-  field(DRVH,"2")
+  field(DRVH,"3")
   field(PINI,"NO")
 }
 

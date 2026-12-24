@@ -11,8 +11,8 @@ TERMINAL = (0, 4, 6)
 def check(get, put, axis, cases, amplitude, duration):
     def g(key): return get(axis + "-" + key)
     def p(key, value): return put(axis + "-" + key, value)
-    def e(key): return g("Excite-" + key)
-    def w(key, value): return p("Excite-" + key, value)
+    def e(key): return get("MCU-Excite-" + key)
+    def w(key, value): return put("MCU-Excite-" + key, value)
     def require(ok, message):
         if not ok: raise AssertionError(message)
     def wait(predicate, description, timeout=15):
@@ -24,7 +24,10 @@ def check(get, put, axis, cases, amplitude, duration):
     require(get("MCU-Cfg-Sim-Mode") == 1, "Refusing motion outside simulation")
     require(g("Busy") == 0 and g("ErrId") == 0 and e("State") in TERMINAL,
             "Dedicated axis must be idle, error-free and not exciting")
-    keys = ("MinPos","MaxPos","MaxVel","MaxAcc","MaxLag","Amp","Freq","Duration","RampTime")
+    axis_id = int(g("Id"))
+    require(axis_id > 0 and e("Axis") == axis_id,
+            "Select the dedicated axis and configure its envelope in the GUI first")
+    keys = ("Mode","MinPos","MaxPos","MaxVel","MaxAcc","MaxLag","Amp","Freq","Duration","RampTime")
     original = {key:e(key) for key in keys}
     original_enable = g("EnaAct")
     require(original_enable == 0, "Start with drive disabled")
@@ -34,17 +37,17 @@ def check(get, put, axis, cases, amplitude, duration):
     origin = g("PosAct")
     require(original["MinPos"] + amplitude < origin < original["MaxPos"] - amplitude,
             "Insufficient configured position window")
-    settings = dict(original, Amp=amplitude, Freq=1., Duration=duration, RampTime=0.)
+    settings = dict(original, Mode=0, Amp=amplitude, Freq=1., Duration=duration, RampTime=0.)
     def configure(values):
         for key,value in values.items(): w(key,value)
     def validate(reason=0):
-        w("Validate",1)
+        w("Validate",axis_id)
         # Explicitly process the diagnostic record, as the GUI does.
-        p("Excite-AbortReason.PROC",1)
+        w("AbortReason.PROC",1)
         require(e("AbortReason") == reason, f"Expected validation reason {reason}, got {e('AbortReason')}")
         require(g("Busy") == 0, "Validation caused motion")
     def start():
-        w("Execute",1)
+        w("Execute",axis_id)
         wait(lambda:e("State") in ACTIVE,"excitation start")
     def finish():
         wait(lambda:e("State") == 4 and g("Busy") == 0,"published Complete state",duration+15)
@@ -81,7 +84,7 @@ def check(get, put, axis, cases, amplitude, duration):
                 validate()
                 start()
                 wait(lambda:e("State")==phase,f"phase {phase}",duration+5)
-                w("Stop",1)
+                w("Stop",axis_id)
                 wait(lambda:e("State")==6 and g("Busy")==0,"published Aborted state")
                 require(g("ErrId")==0,"STOP raised axis error")
                 power_off()
@@ -96,7 +99,7 @@ def check(get, put, axis, cases, amplitude, duration):
             print("PASS excessive frequency rejected without motion",flush=True)
     finally:
         # Always request a stop and disable; restore settings only when idle.
-        try: w("Stop",1)
+        try: w("Stop",axis_id)
         finally:
             p("EnaCmd",0)
         wait(lambda:g("Busy")==0 and g("EnaAct")==0,"cleanup idle and disabled")

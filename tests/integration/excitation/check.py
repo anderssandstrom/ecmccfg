@@ -8,7 +8,7 @@ import os
 ACTIVE = (1, 2, 3, 5, 7)
 TERMINAL = (0, 4, 6)
 
-def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurrent_move=None):
+def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurrent_move=None, protective_stop=None):
     def g(key): return get(axis + "-" + key)
     def p(key, value): return put(axis + "-" + key, value)
     def e(key): return get("MCU-Excite-" + key)
@@ -95,6 +95,15 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
             wait(lambda:e("Axis") == axis_id, "restore original selection")
             configure(settings)
             print("PASS central ownership and envelope reset",flush=True)
+        if "protective_stop" in cases:
+            require(protective_stop is not None, "Protective stop callback required")
+            manual()
+            validate()
+            start()
+            protective_stop()
+            wait(lambda:e("State")==6 and g("Busy")==0 and g("EnaAct")==0,
+                 "protective stop aborts excitation")
+            print("PASS protective stop during excitation",flush=True)
         if "concurrent" in cases:
             require(concurrent_move is not None, "Concurrent motion callback required")
             manual()

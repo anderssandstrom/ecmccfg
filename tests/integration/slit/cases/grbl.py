@@ -190,3 +190,36 @@ class GRBLTests(unittest.TestCase):
             self.put('resume', 0)
         self.assertTrue(self.at(0, .2), 'resume must reach the final endpoint')
         self.assertEqual(self.get('result'), 0)
+
+    def test_program_during_excitation(self):
+        from excitation.check import check
+        r = self.rig
+        r.guard()
+        r.prepare(self.loop)
+        self.assertEqual(r.stop_all(), [])
+        self.prepare()
+        self.enable_axes()
+        axis = 'TR_LO'
+        axis_id = int(r.get(axis, '-Id'))
+        def get(key): return r.client.get(r.prefix + key)
+        def put(key, value): return r.client.put(r.prefix + key, value)
+        put('MCU-Excite-Axis', axis_id)
+        r.wait(lambda: get('MCU-Excite-Axis') == axis_id,
+               'excitation selection')
+        origin = r.get(axis, '-PosAct')
+        self.assertLess(abs(origin), .02)
+        for key, value in dict(MinPos=origin-.1, MaxPos=origin+.1,
+                               MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
+            put('MCU-Excite-' + key, value)
+
+        def concurrent_program():
+            self.start_program()
+            self.assertIn(get('MCU-Excite-State'), (1, 2, 3))
+            self.wait_endpoint(lambda: self.at(.2, 0), 'concurrent linear endpoint', 10)
+            self.assertIn(get('MCU-Excite-State'), (1, 2, 3))
+            self.wait_endpoint(lambda: not self.get('busy') and self.at(0, .2),
+                               'concurrent GRBL completion', 15)
+            self.assertEqual(self.get('result'), 0)
+
+        check(get, put, axis, ('concurrent',), .003, 30,
+              concurrent_move=concurrent_program)

@@ -155,6 +155,25 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
                 require(g("ErrId")==0,"STOP raised axis error")
                 power_off()
                 print(f"PASS STOP phase {phase}",flush=True)
+        if "disable" in cases:
+            manual()
+            validate()
+            start()
+            wait(lambda:e("State")==2,"active waveform")
+            power_off()
+            wait(lambda:e("State")==6 and g("Busy")==0,
+                 "disable abort and idle")
+            require(g("ErrId")==0,"Disable raised axis error")
+            manual()
+            for _ in range(20):
+                require(e("State") not in ACTIVE and g("Busy")==0,
+                        "Re-enable restarted excitation")
+                time.sleep(.05)
+            validate()
+            start()
+            finish()
+            power_off()
+            print("PASS disable abort and explicit restart",flush=True)
         if "invalid" in cases:
             manual()
             # Keep the allowed protection limits unchanged.

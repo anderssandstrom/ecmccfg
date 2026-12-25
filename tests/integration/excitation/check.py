@@ -8,7 +8,7 @@ import os
 ACTIVE = (1, 2, 3, 5, 7)
 TERMINAL = (0, 4, 6)
 
-def check(get, put, axis, cases, amplitude, duration, other_axis=None):
+def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurrent_move=None):
     def g(key): return get(axis + "-" + key)
     def p(key, value): return put(axis + "-" + key, value)
     def e(key): return get("MCU-Excite-" + key)
@@ -95,6 +95,16 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None):
             wait(lambda:e("Axis") == axis_id, "restore original selection")
             configure(settings)
             print("PASS central ownership and envelope reset",flush=True)
+        if "concurrent" in cases:
+            require(concurrent_move is not None, "Concurrent motion callback required")
+            manual()
+            validate()
+            start()
+            concurrent_move()
+            require(e("State") in ACTIVE, "Excitation interrupted by other axis")
+            finish()
+            power_off()
+            print("PASS concurrent ordinary axis motion",flush=True)
         if "disable" in cases:
             manual()
             validate()

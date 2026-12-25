@@ -46,3 +46,47 @@ class PluginCoexistenceTests(unittest.TestCase):
         r.reset()
         r.move('TR_LO', origin)
         d.stationary()
+
+    def test_daq_continues_during_excitation_safety_trip(self):
+        from excitation.check import check
+        r = self.rig
+        r.guard()
+        d = DAQSession(r)
+        command = r.prefix+'SIM:ec0:s23:binaryInput01'
+        feedback = r.prefix+'SIM:ec0:s24:binaryOutput01'
+        r.client.get(feedback)
+        def cleanup():
+            try:
+                r.client.put(command, 0)
+                self.assertEqual(r.stop_all(), [])
+            finally:
+                d.stop()
+                r.client.put(command, 1)
+        self.addCleanup(cleanup)
+        r.client.put(command, 1)
+        r.prepare(self.loop)
+        self.assertEqual(r.stop_all(), [])
+        def get(key): return r.client.get(r.prefix+key)
+        def put(key, value): return r.client.put(r.prefix+key, value)
+        axis = 'TR_LO'
+        axis_id = int(r.get(axis, '-Id'))
+        put('MCU-Excite-Axis', axis_id)
+        r.wait(lambda: get('MCU-Excite-Axis') == axis_id, 'excitation selection')
+        origin = r.get(axis, '-PosAct')
+        self.assertLess(abs(origin), .02)
+        for key, value in dict(MinPos=origin-.1, MaxPos=origin+.1,
+                               MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
+            put('MCU-Excite-'+key, value)
+        d.start()
+        def trip():
+            before = d.frame('Motion')
+            r.client.put(command, 0)
+            r.wait(lambda: r.get(axis, '-EnaAct') == 0
+                   and r.get('TR_HI', '-EnaAct') == 0
+                   and r.client.get(feedback) == 1,
+                   'Safety disables axes during excitation', 10)
+            d.fresh('Motion', before)
+            d.fresh('Hardware', d.frame('Hardware'))
+            d.stationary()
+        check(get, put, axis, ('protective_stop',), .003, 10,
+              protective_stop=trip)

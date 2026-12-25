@@ -62,3 +62,32 @@ class FFTTests(unittest.TestCase):
         time.sleep(.4)
         self.put('Trigg', 0)
         self.acquire()
+
+    def test_spectrum_during_excitation(self):
+        from excitation.check import check
+        r = self.rig
+        self.addCleanup(lambda: self.assertEqual(r.stop_all(), []))
+        r.prepare(self.loop)
+        self.assertEqual(r.stop_all(), [])
+        axis = 'TR_LO'
+        def get(key): return r.client.get(r.prefix+key)
+        def put(key, value): return r.client.put(r.prefix+key, value)
+        axis_id = int(r.get(axis, '-Id'))
+        put('MCU-Excite-Axis', axis_id)
+        r.wait(lambda: get('MCU-Excite-Axis') == axis_id, 'excitation selection')
+        origin = r.get(axis, '-PosAct')
+        self.assertLess(abs(origin), .02)
+        for key, value in dict(MinPos=origin-.1, MaxPos=origin+.1,
+                               MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
+            put('MCU-Excite-'+key, value)
+        def acquire_during_motion():
+            spectrum = self.acquire()
+            self.assertTrue(all(math.isfinite(v) for v in spectrum))
+            self.assertAlmostEqual(spectrum[8], .5, delta=.02)
+            self.assertLess(max(v for k, v in enumerate(spectrum) if k != 8), .03)
+            self.assertIn(get('MCU-Excite-State'), (1, 2, 3))
+        check(get, put, axis, ('concurrent',), .003, 10,
+              concurrent_move=acquire_during_motion)
+        self.stop()
+        spectrum = self.acquire()
+        self.assertAlmostEqual(spectrum[8], .5, delta=.02)

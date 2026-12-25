@@ -27,4 +27,4 @@ class ExcitationTests(unittest.TestCase):
         for key, value in dict(MinPos=origin-.1, MaxPos=origin+.1,
                                MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
             put('MCU-Excite-' + key, value)
-        check(get, put, axis, ('ownership',), .003, 10, other)
+        check(get, put, axis, ('ownership', 'disable'), .003, 10, other)

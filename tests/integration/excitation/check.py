@@ -95,6 +95,21 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None):
             wait(lambda:e("Axis") == axis_id, "restore original selection")
             configure(settings)
             print("PASS central ownership and envelope reset",flush=True)
+        if "disable" in cases:
+            manual()
+            validate()
+            start()
+            power_off()
+            wait(lambda:e("State")==6 and g("Busy")==0,
+                 "disable abort and release")
+            require(abs(e("Vel"))<1e-9 and abs(e("Acc"))<1e-9,
+                    "Stale excitation derivatives after disable")
+            manual()
+            validate()
+            start()
+            finish()
+            power_off()
+            print("PASS disable during excitation and restart",flush=True)
         if "repeat" in cases:
             for index in range(5):
                 manual()
@@ -149,7 +164,7 @@ def main():
     parser.add_argument("--other-axis",help="Second idle, disabled simulation axis for ownership test")
     parser.add_argument("--amplitude",type=float,default=.003)
     parser.add_argument("--duration",type=int,default=10)
-    parser.add_argument("--case",choices=("repeat","auto","stop","invalid","ownership"),action="append")
+    parser.add_argument("--case",choices=("repeat","auto","stop","invalid","ownership","disable"),action="append")
     args=parser.parse_args()
     cases=args.case or ("repeat","auto","stop","invalid")
     if "ownership" in cases and not args.other_axis:

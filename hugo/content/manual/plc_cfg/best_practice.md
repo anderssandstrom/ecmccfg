@@ -287,6 +287,30 @@ will be converted to:
 if(global.test+ 1 > 10+static.test+${M}.s${DRV_SID}.positionActual01) {
 ```
 
+### Prefer persistent storage in real-time PLCs
+
+Avoid native ExprTk `var` declarations in cyclic RT paths, especially
+vector declarations: repeated initialization and potential allocation
+increase execution time and jitter. Use configuration-time initialized
+static/global variables and fixed-size vectors instead:
+
+```text
+VAR
+  gain : static.gain := 2;
+  scratch : static.scratch[256];
+  weights : static.weights := {1,2,3};
+END_VAR
+
+scratch[0] := gain * sum(weights);
+```
+
+Use static storage for private scratch values and global storage only when
+sharing is required. Assign scratch values before reading them if they
+must behave like temporary variables. Keep vectors reasonably small and
+avoid unnecessary waveform subscriptions. See
+[variables]({{< relref "/manual/plc_cfg/variables.md" >}}) for syntax,
+initialization rules and benchmark context.
+
 ### Link static and global variables to EPICS PVs
 
 PLC variables are exposed on the ecmc asyn port and can then be wrapped by normal

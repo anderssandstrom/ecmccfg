@@ -34,6 +34,61 @@ PLC systems where the normal variable view is scan-based.
 are shared between PLCs. Both can also be exposed as EPICS PVs; see
 [best practice]({{< relref "/manual/plc_cfg/best_practice.md" >}}).
 
+## Persistent vectors and initialization
+
+Requires an ecmc version containing persistent PLC vector support (currently
+the development branch `plc_vectors`). Existing PLC files remain valid.
+
+```text
+VAR
+  N : 4;
+  gain : static.gain := 2.5;
+  offset : global.offset := 10;
+  history : static.history[N];
+  weights : static.weights := {1,2,3,4};
+  samples : global.samples[N] := 5;
+END_VAR
+
+history[0] := gain * sum(weights) + offset;
+samples[0] := history[0];
+```
+
+Scalar initializers are finite numeric literals. Vector sizes are fixed at
+configuration time (1 to 1000000 elements), with zero-based indexing.
+Omitted initializers zero-fill new storage; a scalar initializer fills all
+elements; a brace list must match the specified size or can infer the size
+when brackets are omitted. Do not mix scalar and vector types under one name.
+
+Initialize shared global storage once, before other PLCs reference it.
+A second PLC can use `samples : global.samples;` or
+`samples : global.samples[4];` without initializing it again.
+Duplicate global initializers and incompatible vector sizes are rejected.
+Values persist between scans and are not intended to reset on disable/re-enable.
+They are not nonvolatile across IOC restart.
+
+Leading direct declarations such as `static.history[100];` and
+`static.weights := {1,2,3};` are also supported. Prefer VAR declarations
+for scalar-fill initialization. Ordinary executable scalar assignments and
+element assignments remain cyclic.
+
+Vectors use asynFloat64Array with the same static/global parameter naming
+convention as scalars. Use waveform input or aao output records with DOUBLE
+elements and matching NELM.
+
+### Real-time performance
+
+**Avoid native ExprTk `var` declarations in cyclic RT code, especially
+vectors.** Native local declarations are evaluated when reached, which can
+repeat initialization and incur allocation overhead. Prefer persistent
+`static` or `global` storage allocated during configuration. For temporary
+values, use static scratch storage and explicitly assign it before use.
+
+An offline expression benchmark with equivalent work measured approximately
+1.65x, 6.21x and 11.65x higher mean scan time for native vectors of 16, 256
+and 4096 elements respectively. These are illustrative CI measurements,
+not guaranteed speedups or full IOC worst-case latency bounds.
+Native syntax remains supported for backward compatibility.
+
 ### EtherCAT
 ```text
   1.  ec<ecid>.s<sid>.<alias>      EtherCAT data               (rw)

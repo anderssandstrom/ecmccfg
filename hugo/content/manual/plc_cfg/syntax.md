@@ -36,7 +36,9 @@ PLCs do _not_ delay the bus!
 Statements are terminated by a semicolon `;`
 
 ### variables
-All variables are initialized to `0`.
+New static/global scalars default to `0` unless explicitly initialized.
+Persistent vectors and optional configuration-time initializers are described
+in [variables]({{< relref "/manual/plc_cfg/variables.md" >}}).
 
 #### declaration
 Variables can be declared in the beginning of the PLC code by defining a `VAR..END_VAR` block:
@@ -77,6 +79,25 @@ The following "addresses" are supported:
 
 `static.<name>` variables are private to one PLC, while `global.<name>` variables are shared between PLCs.
 Both can also be exposed as EPICS PVs; see [best practice]({{< relref "/manual/plc_cfg/best_practice.md" >}}).
+
+#### Optional initialization and vectors
+
+```text
+VAR
+  N : 3;
+  gain : static.gain := 2;
+  offset : global.offset := 10;
+  weights : static.weights := {1,2,3};
+  buffer : global.buffer[N] := 5;
+END_VAR
+
+buffer[0] := gain * sum(weights) + offset;
+```
+
+The initializer is applied at configuration time, not each PLC scan.
+Existing alias and constant syntax is unchanged. Native ExprTk `var`
+syntax remains supported but should be avoided in cyclic RT code,
+particularly for vectors. See the [variables reference]({{< relref "/manual/plc_cfg/variables.md" >}}).
 
 ### comments
 The hash character `#` is reserved for comments.

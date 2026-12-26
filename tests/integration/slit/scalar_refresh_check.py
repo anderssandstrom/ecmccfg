@@ -8,7 +8,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--prefix", default="SIMSLIT:")
 parser.add_argument("--idle", type=float, default=3.0)
 args = parser.parse_args()
-base = args.prefix + "SIM:SlitTest:PLC:"
+base = args.prefix + "PlcTest-"
 if not args.prefix.startswith("SIMSLIT"):
     parser.error("Use the dedicated SIMSLIT simulation namespace")
 
@@ -28,14 +28,14 @@ def wait_for(predicate, timeout=3):
 
 # Do not create CA channels before the initial idle interval.
 time.sleep(args.idle)
-first = read("counter")
+first = read("Counter")
 assert first > 0
-internal = read("internalEcho")
+internal = read("InternalEcho")
 assert internal > 0
-wait_for(lambda: read("counter") > first and read("internalEcho") > internal)
+wait_for(lambda: read("Counter") > first and read("InternalEcho") > internal)
 # Verify asynchronous monitor delivery, not just explicit reads.
 samples = []
-pv = epics.PV(base + "counter", auto_monitor=True)
+pv = epics.PV(base + "Counter", auto_monitor=True)
 callback = pv.add_callback(lambda value=None, **kw: samples.append(value))
 try:
     wait_for(lambda: len(set(v for v in samples if v is not None)) >= 3)
@@ -43,11 +43,11 @@ finally:
     pv.remove_callback(callback)
     pv.disconnect()
 
-original = read("refreshInput")
+original = read("Input")
 try:
     for value in (5, -3, 0):
-        assert epics.caput(base + "refreshInput", value, wait=True, timeout=3) == 1
-        wait_for(lambda: abs(read("refreshOutput") - 2 * value) < 1e-9)
+        assert epics.caput(base + "Input", value, wait=True, timeout=3) == 1
+        wait_for(lambda: abs(read("Output") - 2 * value) < 1e-9)
 finally:
-    epics.caput(base + "refreshInput", original, wait=True, timeout=3)
+    epics.caput(base + "Input", original, wait=True, timeout=3)
 print("PASS: scalar readback, monitor, internal counter and write/read")

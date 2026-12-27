@@ -13,6 +13,10 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
     def p(key, value): return put(axis + "-" + key, value)
     def e(key): return get("MCU-Excite-" + key)
     def w(key, value): return put("MCU-Excite-" + key, value)
+    def selected():
+        # Process the input record to read the actual driver backing value.
+        w("Axis-RB.PROC", 1)
+        return e("Axis-RB")
     def require(ok, message):
         if not ok: raise AssertionError(message)
     def wait(predicate, description, timeout=15):
@@ -25,7 +29,7 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
     require(g("Busy") == 0 and g("ErrId") == 0 and e("State") in TERMINAL,
             "Dedicated axis must be idle, error-free and not exciting")
     axis_id = int(g("Id"))
-    require(axis_id > 0 and e("Axis") == axis_id,
+    require(axis_id > 0 and selected() == axis_id,
             "Select the dedicated axis and configure its envelope in the GUI first")
     keys = ("Mode","MinPos","MaxPos","MaxVel","MaxAcc","MaxLag","Amp","Freq","Duration","RampTime")
     original = {key:e(key) for key in keys}
@@ -101,10 +105,12 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
             rejected("Axis", other_id)
             rejected("Stop", other_id)
             require(e("State") in ACTIVE, "Wrong-axis command interrupted excitation")
+            require(get(other_axis + "-Busy") == 0 and get(other_axis + "-EnaAct") == 0,
+                    "Rejected ownership request activated second axis")
             finish()
             power_off()
             w("Axis", other_id)
-            wait(lambda:e("Axis") == other_id, "idle ownership transfer")
+            wait(lambda:selected() == other_id, "idle ownership transfer")
             require(all(e(key) == 0 for key in ("MinPos","MaxPos","MaxVel","MaxAcc","MaxLag")),
                     "Axis selection inherited protection limits")
             w("Axis", axis_id)
@@ -192,7 +198,7 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
         finally:
             p("EnaCmd",0)
         wait(lambda:g("Busy")==0 and g("EnaAct")==0,"cleanup idle and disabled")
-        if e("Axis") != axis_id:
+        if selected() != axis_id:
             w("Axis",axis_id)
             wait(lambda:e("Axis") == axis_id,"restore original selection")
         configure(original)

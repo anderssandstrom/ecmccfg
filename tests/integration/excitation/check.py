@@ -93,7 +93,8 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
         if key == "Axis":
             print(f"Rejected axis request {value}: accepted={actual}, "
                   f"command record={e('Axis')}", flush=True)
-            wait(lambda:e("Axis") == axis_id, "restore axis command readback", 2)
+            # Output VAL is the request, not the accepted driver selection.
+            # The explicit input readback above is authoritative.
 
     try:
         configure(settings)

@@ -43,14 +43,19 @@ class PLCVectorTests(SlitCase):
         diagnostics('after processing')
         for name in ('Static', 'Global'):
             r.wait(lambda: len(read(name)) == 3, name+' initial three-element waveform', 5)
+            self.assertEqual(client.get(root+name+'.NORD'), 3)
         saved = {name: read(name) for name in ('Static', 'Global')}
         self.assertEqual(len(saved['Static']), 3)
         self.assertEqual(len(saved['Global']), 3)
         events = {name: queue.Queue() for name in ('Echo','SharedEcho','Static','Global')}
+        from epics import PV
+        monitors = {}
         callbacks = {}
         try:
             for name, q in events.items():
-                callbacks[name] = pv(name).add_callback(
+                monitors[name] = PV(root+name, auto_monitor=True)
+                self.assertTrue(monitors[name].wait_for_connection(timeout=5))
+                callbacks[name] = monitors[name].add_callback(
                     lambda value=None, q=q, **kw: q.put(value))
             initial = read('InternalEcho')
             r.wait(lambda: read('InternalEcho') > initial, 'unlinked vector advances', 3)
@@ -62,6 +67,7 @@ class PLCVectorTests(SlitCase):
                         try: q.get_nowait()
                         except queue.Empty: break
                 write('Input', value)
+                r.wait(lambda: read('Echo') == value, 'scalar input reaches PLC echo', 5)
                 expected = dict(Echo=value, SharedEcho=value+1,
                                 Static=(saved['Static'][0],value,saved['Static'][2]),
                                 Global=(saved['Global'][0],value+1,saved['Global'][2]))
@@ -71,7 +77,7 @@ class PLCVectorTests(SlitCase):
                         try:
                             observed = events[name].get(timeout=max(0,deadline-time.monotonic()))
                         except queue.Empty:
-                            self.fail('Missing monitor: '+name)
+                            self.fail(f'Missing monitor: {name}, fresh read={read(name)!r}, expected={target!r}')
                         if name in ('Static','Global') and observed is not None:
                             observed = tuple(observed)
                         if observed is not None and observed == target:
@@ -87,7 +93,8 @@ class PLCVectorTests(SlitCase):
                 self.assertEqual(read(name), expected)
         finally:
             for name, index in callbacks.items():
-                pv(name).remove_callback(index)
+                monitors[name].remove_callback(index)
+                monitors[name].disconnect()
             try:
                 for name, values in saved.items():
                     write(name+'Write', list(values))

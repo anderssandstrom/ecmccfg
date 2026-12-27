@@ -1,8 +1,14 @@
 static.testVec[3] := {1,2,3};
 global.testVec[3] := {4,5,6};
 static.internalVec[3] := {0,0,0};
+static.rateFast[1] := {0};
+static.rateSlow[1] := {0};
 static.echo := static.input;
 static.testVec[1] := static.input;
 global.testVec[1] := static.input + 1;
 static.internalVec[0] := static.internalVec[0] + 1;
 static.internalEcho := static.internalVec[0];
+static.rateFast[0] := static.internalEcho;
+static.rateSlow[0] := static.internalEcho;
+static.scalarFast := static.internalEcho;
+static.scalarSlow := static.internalEcho;

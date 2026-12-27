@@ -64,7 +64,21 @@ class PluginCoexistenceTests(unittest.TestCase):
                 r.client.put(command, 1)
         self.addCleanup(cleanup)
         r.client.put(command, 1)
+        axis = 'TR_LO'
+        axis_id = int(r.get(axis, '-Id'))
+        def dec_trace(stage):
+            transport = r.open_text_commands()
+            try:
+                values = {key: r.text_command(f'GetAxis{key}({axis_id})', query=True)
+                          for key in ('Dec', 'EmergDeceleration')}
+                values.update({key: r.get(axis, key) for key in
+                               ('.VELO', '.ACCL', '-PosAct', '-Homed')})
+                print(f'\n{self.loop} {stage}: {values}', flush=True)
+            finally:
+                r.close_text_commands(transport)
+        dec_trace('before prepare')
         r.prepare(self.loop)
+        dec_trace('after prepare')
         self.assertEqual(r.stop_all(), [])
         def get(key): return r.client.get(r.prefix+key)
         def put(key, value): return r.client.put(r.prefix+key, value)
@@ -102,8 +116,10 @@ class PluginCoexistenceTests(unittest.TestCase):
         for key, value in dict(MinPos=origin-.25, MaxPos=origin+.25,
                                MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
             put('MCU-Excite-'+key, value)
+        dec_trace('after reference and envelope')
         d.start()
         def trip():
+            dec_trace('before safety trip')
             before = d.frame('Motion')
             r.client.put(command, 0)
             r.wait(lambda: r.get(axis, '-EnaAct') == 0
@@ -113,5 +129,6 @@ class PluginCoexistenceTests(unittest.TestCase):
             d.fresh('Motion', before)
             d.fresh('Hardware', d.frame('Hardware'))
             d.stationary()
+            dec_trace('after safety trip')
         check(get, put, axis, ('protective_stop',), .003, 10,
               protective_stop=trip)

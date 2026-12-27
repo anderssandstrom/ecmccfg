@@ -254,3 +254,14 @@ blocks most `Cfg.` commands after ecmc has entered runtime.
  6.  ds<id>.clear                 Data buffer clear (set to zero)  (ro)
  7.  ds<id>.full                  True if data storage is full     (ro)
 ```
+
+### Exposing PLC vectors to EPICS
+
+Use `addPlcVarVector.cmd` after loading the PLC, with `NELM` matching the declared vector length. For example:
+
+```bash
+${SCRIPTEXEC} ${ecmccfg_DIR}addPlcVarVector.cmd "NAME=Positions,PLC_VAR=static.positions,NELM=10"
+${SCRIPTEXEC} ${ecmccfg_DIR}addPlcVarVector.cmd "NAME=Offsets,PLC_VAR=global.offsets,NELM=10"
+```
+
+The script creates `DEV:NAME` (writable double array) and `DEV:NAME-RB` (monitored waveform). `DEV` defaults to the IOC name, `PLC_VAR_PLC_ID` to the current PLC, and `T_SMP_MS` to 1000 ms. PLC logic may overwrite elements after an EPICS write; use the readback to observe the actual vector. The scalar `addPlcVarAnalog.cmd` remains unchanged.

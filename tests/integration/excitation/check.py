@@ -86,7 +86,14 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
         # an asyn alarm. Verify the observable state in either case.
         try: w(key, value)
         except RuntimeError: pass
-        require(e("Axis") == axis_id, "Unexpected axis selection")
+        actual = selected()
+        require(actual == axis_id,
+                f"Unexpected axis selection: requested={value}, accepted={actual}, "
+                f"command record={e('Axis')}, state={e('State')}")
+        if key == "Axis":
+            print(f"Rejected axis request {value}: accepted={actual}, "
+                  f"command record={e('Axis')}", flush=True)
+            wait(lambda:e("Axis") == axis_id, "restore axis command readback", 2)
 
     try:
         configure(settings)
@@ -114,7 +121,7 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
             require(all(e(key) == 0 for key in ("MinPos","MaxPos","MaxVel","MaxAcc","MaxLag")),
                     "Axis selection inherited protection limits")
             w("Axis", axis_id)
-            wait(lambda:e("Axis") == axis_id, "restore original selection")
+            wait(lambda:selected() == axis_id, "restore original selection")
             configure(settings)
             print("PASS central ownership and envelope reset",flush=True)
         if "protective_stop" in cases:
@@ -194,13 +201,13 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
     finally:
         # Always request a stop and disable; restore settings only when idle.
         try:
-            if e("Axis") == axis_id: w("Stop",axis_id)
+            if selected() == axis_id: w("Stop",axis_id)
         finally:
             p("EnaCmd",0)
         wait(lambda:g("Busy")==0 and g("EnaAct")==0,"cleanup idle and disabled")
         if selected() != axis_id:
             w("Axis",axis_id)
-            wait(lambda:e("Axis") == axis_id,"restore original selection")
+            wait(lambda:selected() == axis_id,"restore original selection")
         configure(original)
 
 def main():

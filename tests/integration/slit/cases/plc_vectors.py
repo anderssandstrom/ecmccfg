@@ -93,3 +93,56 @@ class PLCVectorTests(SlitCase):
                     write(name+'Write', list(values))
             finally:
                 write('Input', original)
+
+    def test_sampling_interval(self):
+        """Check producer scan increments, not host callback arrival jitter."""
+        r = self.rig
+        client = r.client
+        root = r.prefix + 'PLCVectorTest:'
+        self.assertEqual(client.get(r.prefix+'MCU-Cfg-Sim-Mode'), 1)
+        self.assertEqual(client.get(root+'Schema'), 1)
+        names = ('ScalarFast', 'ScalarSlow', 'VectorFast', 'VectorSlow')
+        events = {name: queue.Queue() for name in names}
+        monitors = {}
+        callbacks = {}
+        try:
+            for name in names:
+                pv = monitors[name] = client.pv(root+name)
+                pv.auto_monitor = True
+                self.assertTrue(pv.wait_for_connection(timeout=5), name)
+                callbacks[name] = pv.add_callback(
+                    lambda value=None, q=events[name], **kw: q.put(value))
+            time.sleep(.5)
+            for q in events.values():
+                while True:
+                    try: q.get_nowait()
+                    except queue.Empty: break
+            time.sleep(4)
+            for name, q in events.items():
+                values = []
+                while True:
+                    try: value = q.get_nowait()
+                    except queue.Empty: break
+                    if value is None:
+                        continue
+                    if name.startswith('Vector') and hasattr(value, '__len__'):
+                        value = value[0]
+                    value = float(value)
+                    if not values or value != values[-1]:
+                        values.append(value)
+                expected = 2 if name.endswith('Fast') else 20
+                self.assertGreaterEqual(len(values), 8, (name, values))
+                steps = [b-a for a,b in zip(values, values[1:])]
+                self.assertTrue(all(step >= expected for step in steps),
+                                (name, expected, steps))
+                # Allow dropped CA events, but require most intervals to
+                # match the requested cadence exactly (10 ms producer).
+                matching = sum(step == expected for step in steps)
+                self.assertGreaterEqual(matching/len(steps), .7,
+                                        (name, expected, steps))
+                print(f'{name}: {len(values)} events, {matching}/{len(steps)} '
+                      f'intervals of {expected*10} ms')
+        finally:
+            for name, index in callbacks.items():
+                monitors[name].remove_callback(index)
+                monitors[name].auto_monitor = False

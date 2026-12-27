@@ -1,0 +1,2 @@
+global.testVec[3];
+static.echo := global.testVec[1];

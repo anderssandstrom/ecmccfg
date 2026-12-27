@@ -69,6 +69,31 @@ class PluginCoexistenceTests(unittest.TestCase):
         def get(key): return r.client.get(r.prefix+key)
         def put(key, value): return r.client.put(r.prefix+key, value)
         axis = 'TR_LO'
+        # Encoder selection in prepare() can invalidate the home reference.
+        # Establish a stationary reference before excitation preflight.
+        if not r.get(axis, '-Homed'):
+            position = r.get(axis, '-PosAct')
+            saved = {key: r.get(axis, key) for key in
+                     ('-HomPos', '-MtnCmd_.DISA', '-MtnCmd_.DISV')}
+            try:
+                r.put(axis, '-MtnCmd_.DISV', 1)
+                r.put(axis, '-MtnCmd_.DISA', 1)
+                r.put(axis, '-EnaCmd', 1)
+                r.wait(lambda: r.get(axis, '-EnaAct') == 1, 'enable for reference', 6)
+                r.put(axis, '-HomPos', position)
+                r.put(axis, '-ExeCmd', 0)
+                r.put(axis, '-MtnCmd', 10)
+                r.put(axis, '-MtnCmdData', 15)
+                r.put(axis, '-ExeCmd', 1)
+                r.wait(lambda: r.get(axis, '-Homed') == 1
+                       and r.get(axis, '-Busy') == 0, 'stationary reference', 10)
+                self.assertAlmostEqual(r.get(axis, '-PosAct'), position, delta=.003)
+            finally:
+                r.put(axis, '-ExeCmd', 0)
+                r.put(axis, '-EnaCmd', 0)
+                for key, value in saved.items():
+                    r.put(axis, key, value)
+            r.wait(lambda: r.get(axis, '-EnaAct') == 0, 'disable after reference', 10)
         axis_id = int(r.get(axis, '-Id'))
         put('MCU-Excite-Axis', axis_id)
         r.wait(lambda: get('MCU-Excite-Axis') == axis_id, 'excitation selection')

@@ -44,7 +44,23 @@ def check(get, put, axis, cases, amplitude, duration, other_axis=None, concurren
         w("Validate",axis_id)
         # Explicitly process the diagnostic record, as the GUI does.
         w("AbortReason.PROC",1)
-        require(e("AbortReason") == reason, f"Expected validation reason {reason}, got {e('AbortReason')}")
+        actual = e("AbortReason")
+        if actual != reason:
+            diagnostics = {}
+            for key in ("BoundVel", "BoundAcc", "StopDec", "StopJerk", "StopMargin",
+                        "EffectiveLo", "EffectiveHi", "Origin", "MinPos", "MaxPos",
+                        "Amp", "Freq", "RampTime", "MaxLag"):
+                try:
+                    diagnostics[key] = e(key)
+                except Exception as error:
+                    diagnostics[key] = str(error)
+            for key in ("PosAct", "PosSet", "Homed", "CfgDLLM-RB", "CfgDHLM-RB"):
+                try:
+                    diagnostics[axis + "-" + key] = g(key)
+                except Exception as error:
+                    diagnostics[axis + "-" + key] = str(error)
+            raise AssertionError(f"Expected validation reason {reason}, got {actual}; "
+                                 f"diagnostics={diagnostics}")
         require(g("Busy") == 0, "Validation caused motion")
     def start():
         w("Execute",axis_id)

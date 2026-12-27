@@ -12,7 +12,12 @@ class PLCVectorTests(SlitCase):
         self.assertEqual(client.get(r.prefix+'MCU-Cfg-Sim-Mode'), 1)
         self.assertEqual(client.get(root+'Schema'), 1)
         def pv(name):
-            return client.pv(root+name)
+            base, sep, field = name.partition('.')
+            if base in ('Static', 'Global'):
+                base += '-RB'
+            elif base in ('StaticWrite', 'GlobalWrite'):
+                base = base[:-5]
+            return client.pv(root+base+sep+field)
         def read(name):
             value = None
             for _ in range(2):
@@ -26,10 +31,10 @@ class PLCVectorTests(SlitCase):
         original = read('Input')
         # Exercise explicit reads as well as interrupt-driven array updates.
         for name in ('Static', 'Global'):
-            client.put(root+name+'.PROC', 1)
+            client.put(root+name+'-RB.PROC', 1)
         for name in ('Static', 'Global'):
             r.wait(lambda: len(read(name)) == 3, name+' initial three-element waveform', 5)
-            self.assertEqual(client.get(root+name+'.NORD'), 3)
+            self.assertEqual(client.get(root+name+'-RB.NORD'), 3)
         saved = {name: read(name) for name in ('Static', 'Global')}
         self.assertEqual(len(saved['Static']), 3)
         self.assertEqual(len(saved['Global']), 3)

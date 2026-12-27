@@ -20,7 +20,13 @@ class PLCVectorTests(SlitCase):
         def write(name, value):
             self.assertEqual(pv(name).put(value, wait=True, timeout=client.timeout), 1, name)
         original = read('Input')
+        for name in ('Static', 'Global'):
+            client.put(root+name+'.PROC', 1)
+            print(f'{name}: NELM={client.get(root+name+".NELM")} NORD={client.get(root+name+".NORD")} value={read(name)}', flush=True)
+            r.wait(lambda: len(read(name)) == 3, name+' initial three-element waveform', 5)
         saved = {name: read(name) for name in ('Static', 'Global')}
+        self.assertEqual(len(saved['Static']), 3)
+        self.assertEqual(len(saved['Global']), 3)
         events = {name: queue.Queue() for name in ('Echo','SharedEcho','Static','Global')}
         callbacks = {}
         try:

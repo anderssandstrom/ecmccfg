@@ -99,7 +99,7 @@ class PluginCoexistenceTests(unittest.TestCase):
         r.wait(lambda: get('MCU-Excite-Axis') == axis_id, 'excitation selection')
         origin = r.get(axis, '-PosAct')
         self.assertLess(abs(origin), .02)
-        for key, value in dict(MinPos=origin-.1, MaxPos=origin+.1,
+        for key, value in dict(MinPos=origin-.25, MaxPos=origin+.25,
                                MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
             put('MCU-Excite-'+key, value)
         d.start()

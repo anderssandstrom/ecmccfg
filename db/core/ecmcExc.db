@@ -10,6 +10,14 @@ record(longout,"${P}MCU-Excite-Axis") {
   field(DRVH,"127")
 }
 
+# Authoritative accepted selection, independent of the output record VAL.
+record(longin,"${P}MCU-Excite-Axis-RB") {
+  field(DESC,"Accepted excitation axis")
+  field(DTYP,"asynInt32")
+  field(INP,"@asyn($(PORT),$(ADDR),$(TIMEOUT))TYPE=asynInt32/mcu.exc.axis?")
+  field(SCAN,"Passive")
+}
+
 # Optional commissioning excitation records. Commands are explicit momentary requests.
 
 record(ao,"${P}MCU-Excite-MinPos"){

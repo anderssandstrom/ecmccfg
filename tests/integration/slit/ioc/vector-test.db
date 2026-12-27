@@ -21,3 +21,29 @@ record(ai,"$(P)PLCVectorTest:InternalEcho") {
   field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc$(WRITER).static.internalEcho?")
   field(SCAN,"I/O Intr")
 }
+
+record(ai,"$(P)PLCVectorTest:ScalarFast") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc$(WRITER).static.scalarFast?")
+  field(SCAN,"I/O Intr")
+}
+record(waveform,"$(P)PLCVectorTest:VectorFast") {
+  field(DTYP,"asynFloat64ArrayIn")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64ArrayIn/plcs.plc$(WRITER).static.rateFast?")
+  field(FTVL,"DOUBLE")
+  field(NELM,"1")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)PLCVectorTest:ScalarSlow") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=200/TYPE=asynFloat64/plcs.plc$(WRITER).static.scalarSlow?")
+  field(SCAN,"I/O Intr")
+}
+record(waveform,"$(P)PLCVectorTest:VectorSlow") {
+  field(DTYP,"asynFloat64ArrayIn")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=200/TYPE=asynFloat64ArrayIn/plcs.plc$(WRITER).static.rateSlow?")
+  field(FTVL,"DOUBLE")
+  field(NELM,"1")
+  field(SCAN,"I/O Intr")
+}

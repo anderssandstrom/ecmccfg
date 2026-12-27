@@ -1,0 +1,19 @@
+record(aao,"$(DEV):$(NAME)") {
+    field(DESC,"$(DESC=)")
+    field(DTYP,"asynFloat64ArrayOut")
+    field(OUT,"@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))TYPE=asynFloat64ArrayOut/$(PLC_VAR)?")
+    field(FTVL,"DOUBLE")
+    field(NELM,"$(NELM)")
+    field(PREC,"$(PREC=3)")
+    field(EGU,"$(EGU=)")
+}
+record(waveform,"$(DEV):$(NAME)-RB") {
+    field(DESC,"$(DESC=)")
+    field(DTYP,"asynFloat64ArrayIn")
+    field(INP,"@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynFloat64ArrayIn/$(PLC_VAR)?")
+    field(FTVL,"DOUBLE")
+    field(NELM,"$(NELM)")
+    field(PREC,"$(PREC=3)")
+    field(EGU,"$(EGU=)")
+    field(SCAN,"I/O Intr")
+}

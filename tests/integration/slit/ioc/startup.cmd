@@ -76,6 +76,10 @@ dbLoadRecords("./dynamic-limits-plc.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/communication_test.plc,PLC_ID=2,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1,PLC_DIAG=1"
 dbLoadRecords("./communication-test.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
 
+${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/vector_writer.plc,PLC_ID=30,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1"
+${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/vector_reader.plc,PLC_ID=31,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1"
+dbLoadRecords("./vector-test.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT},WRITER=30,READER=31")
+
 # Include safety and DAQ by default; set ENABLE_*_PLUGIN=0 to opt out.
 ecmcIf("${ENABLE_SAFETY_PLUGIN=1}=1")
   ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_safety.cmd

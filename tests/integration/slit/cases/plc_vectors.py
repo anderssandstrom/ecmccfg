@@ -20,9 +20,28 @@ class PLCVectorTests(SlitCase):
         def write(name, value):
             self.assertEqual(pv(name).put(value, wait=True, timeout=client.timeout), 1, name)
         original = read('Input')
+        def diagnostics(stage):
+            print('PLC vector diagnostics: '+stage, flush=True)
+            for name in ('Static','Global','StaticWrite','GlobalWrite',
+                         'Input','Echo','SharedEcho','InternalEcho'):
+                fields = ('','NELM','NORD','STAT','SEVR','DTYP','INP','OUT') if name in (
+                    'Static','Global','StaticWrite','GlobalWrite') else ('','STAT','SEVR')
+                for field in fields:
+                    suffix = name + ('.'+field if field else '')
+                    try:
+                        obj = pv(suffix)
+                        val = obj.get(use_monitor=False, timeout=1)
+                        print(f'  {suffix}: {val!r}', flush=True)
+                    except Exception as exc:
+                        print(f'  {suffix}: {exc!r}', flush=True)
+        diagnostics('before processing')
         for name in ('Static', 'Global'):
-            client.put(root+name+'.PROC', 1)
-            print(f'{name}: NELM={client.get(root+name+".NELM")} NORD={client.get(root+name+".NORD")} value={read(name)}', flush=True)
+            try:
+                client.put(root+name+'.PROC', 1)
+            except Exception as exc:
+                print(f'{name}.PROC failed: {exc!r}', flush=True)
+        diagnostics('after processing')
+        for name in ('Static', 'Global'):
             r.wait(lambda: len(read(name)) == 3, name+' initial three-element waveform', 5)
         saved = {name: read(name) for name in ('Static', 'Global')}
         self.assertEqual(len(saved['Static']), 3)

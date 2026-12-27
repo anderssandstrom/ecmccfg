@@ -14,7 +14,11 @@ class PLCVectorTests(SlitCase):
         def pv(name):
             return client.pv(root+name)
         def read(name):
-            value = pv(name).get(use_monitor=False, timeout=client.timeout)
+            value = None
+            for _ in range(2):
+                value = pv(name).get(use_monitor=False, timeout=client.timeout)
+                if value is not None:
+                    break
             self.assertIsNotNone(value, name)
             return tuple(value) if name in ('Static', 'Global') else value
         def write(name, value):
@@ -48,12 +52,12 @@ class PLCVectorTests(SlitCase):
         self.assertEqual(len(saved['Static']), 3)
         self.assertEqual(len(saved['Global']), 3)
         events = {name: queue.Queue() for name in ('Echo','SharedEcho','Static','Global')}
-        from epics import PV
         monitors = {}
         callbacks = {}
         try:
             for name, q in events.items():
-                monitors[name] = PV(root+name, auto_monitor=True)
+                monitors[name] = pv(name)
+                monitors[name].auto_monitor = True
                 self.assertTrue(monitors[name].wait_for_connection(timeout=5))
                 callbacks[name] = monitors[name].add_callback(
                     lambda value=None, q=q, **kw: q.put(value))
@@ -94,7 +98,7 @@ class PLCVectorTests(SlitCase):
         finally:
             for name, index in callbacks.items():
                 monitors[name].remove_callback(index)
-                monitors[name].disconnect()
+                monitors[name].auto_monitor = False
             try:
                 for name, values in saved.items():
                     write(name+'Write', list(values))

@@ -74,6 +74,7 @@ class PluginCoexistenceTests(unittest.TestCase):
                 values.update({key: r.get(axis, key) for key in
                                ('.VELO', '.ACCL', '-PosAct', '-Homed')})
                 print(f'\n{self.loop} {stage}: {values}', flush=True)
+                return values
             finally:
                 r.close_text_commands(transport)
         dec_trace('before prepare')
@@ -118,6 +119,7 @@ class PluginCoexistenceTests(unittest.TestCase):
             put('MCU-Excite-'+key, value)
         dec_trace('after reference and envelope')
         d.start()
+        original = dec_trace('before excitation')['EmergDeceleration']
         def trip():
             dec_trace('before safety trip')
             before = d.frame('Motion')
@@ -132,3 +134,7 @@ class PluginCoexistenceTests(unittest.TestCase):
             dec_trace('after safety trip')
         check(get, put, axis, ('protective_stop',), .003, 10,
               protective_stop=trip)
+        r.client.put(command, 1)
+        r.wait(lambda: abs(dec_trace('recovery')['EmergDeceleration'] - original)
+               <= 1e-8 * max(1., abs(original)),
+               'restore original emergency deceleration', 5)

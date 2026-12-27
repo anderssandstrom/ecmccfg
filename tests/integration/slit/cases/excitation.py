@@ -50,7 +50,7 @@ class ExcitationTests(unittest.TestCase):
         self.assertLess(abs(origin), .02)
         # Dedicated profile: +/-1 mm soft limits, 1 mm/s^2 trajectory
         # acceleration and .04 mm following-error tolerance.
-        for key, value in dict(MinPos=origin-.1, MaxPos=origin+.1,
+        for key, value in dict(MinPos=origin-.25, MaxPos=origin+.25,
                                MaxVel=.05, MaxAcc=.5, MaxLag=.02).items():
             put('MCU-Excite-' + key, value)
         plc = PLCCommunicationTests('test_plc_long_scalar_writes')

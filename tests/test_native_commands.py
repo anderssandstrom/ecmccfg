@@ -28,6 +28,24 @@ class NativeCommandsTests(unittest.TestCase):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, 'line 1:'):
                 convert_fragment(line, {'AX': 5})
 
+    def test_local_variables(self):
+        source = '\n'.join([
+            'epicsEnvSet(AX,5)',
+            'epicsEnvSet("VEL","2.5")',
+            'ecmcConfigOrDie "Cfg.SetAxisVel(${AX},${VEL})"',
+            'epicsEnvUnset(VEL)',
+            'ecmcConfigOrDie "Cfg.SetAxisVel(${AX},${VEL=1})"',
+        ])
+        initial = {'AX': 9}
+        self.assertEqual(convert_fragment(source, initial),
+                         ['Cfg.SetAxisVel(5,2.5)', 'Cfg.SetAxisVel(5,1)'])
+        self.assertEqual(initial, {'AX': 9})
+
+    def test_reject_complex_assignment(self):
+        for line in ('epicsEnvSet(AX,1,2)', 'epicsEnvSet(AX,calc(1))'):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                convert_fragment(line)
+
     def test_reject_multiline_macro(self):
         with self.assertRaises(ValueError):
             convert_fragment('ecmcConfigOrDie "Cfg.CreateAxis(${AX},2)"',

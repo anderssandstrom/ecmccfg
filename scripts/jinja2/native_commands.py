@@ -8,6 +8,9 @@ import re
 MACRO = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)(?:=([^{}]*))?\}')
 CONFIG = re.compile(r'ecmcConfigOrDie\s+"(Cfg\.[^\r\n]+)"\s*')
 
+ENV_SET = re.compile(r'epicsEnvSet\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*,\s*(.*?)\s*\)')
+ENV_UNSET = re.compile(r'epicsEnvUnset\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*\)')
+
 
 def expand(line, macros):
     def replace(match):
@@ -35,6 +38,21 @@ def convert_fragment(text, macros=None):
             continue
         try:
             line = expand(line, macros)
+            match = ENV_SET.fullmatch(line)
+            if match:
+                name, value = match.groups()
+                if value.startswith(('"', "'")):
+                    if len(value) < 2 or value[-1] != value[0] or value[0] in value[1:-1]:
+                        raise ValueError('unsupported quoted variable value')
+                    value = value[1:-1]
+                elif any(char in value for char in ',()"\''):
+                    raise ValueError('unsupported unquoted variable value')
+                macros[name] = value
+                continue
+            match = ENV_UNSET.fullmatch(line)
+            if match:
+                macros.pop(match.group(1), None)
+                continue
             match = CONFIG.fullmatch(line)
             if not match:
                 raise ValueError('unsupported statement: ' + line)

@@ -1,0 +1,22 @@
+version: 1
+type: EL7041
+vendor: 0x2
+product: 0x1b813052
+requiresSdoSettings: true
+syncManagers:
+  - id: 2
+    direction: output
+    entries:
+      - {name: encoderControl01, pdo: 0x1600, index: 0x7000, subindex: 0x1, type: U16}
+      - {name: encoderValue01, pdo: 0x1600, index: 0x7000, subindex: 0x11, type: U16}
+      - {name: driveControl01, pdo: 0x1602, index: 0x7010, subindex: 0x1, type: U16}
+      - {name: velocitySetpoint01, pdo: 0x1604, index: 0x7010, subindex: 0x21, type: S16}
+  - id: 3
+    direction: input
+    entries:
+      - {name: encoderStatus01, pdo: 0x1a00, index: 0x6000, subindex: 0x0, type: U16}
+      - {name: positionActual01, pdo: 0x1a00, index: 0x6000, subindex: 0x11, type: U16}
+      - {name: encoderLatchPostion01, pdo: 0x1a00, index: 0x6000, subindex: 0x12, type: U16, aliases: [encoderLatchPosition01]}
+      - {name: driveStatus01, pdo: 0x1a03, index: 0x6010, subindex: 0x1, type: U16}
+      - {name: infoData1, pdo: 0x1a04, index: 0x6010, subindex: 0x11, type: S16}
+      - {name: infoData2, pdo: 0x1a04, index: 0x6010, subindex: 0x12, type: S16}

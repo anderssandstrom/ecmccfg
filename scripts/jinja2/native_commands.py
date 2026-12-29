@@ -9,6 +9,7 @@ import operator
 import re
 
 MACRO = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)(?:=([^{}]*))?\}')
+CALC_MACRO = re.compile(r'\$\{([^{}]+)\}')
 CONFIG = re.compile(r'ecmcConfigOrDie\s+"(Cfg\.[^\r\n]+)"\s*')
 
 ENV_SET = re.compile(r'epicsEnvSet\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*,\s*(.*?)\s*\)')
@@ -65,7 +66,15 @@ def expand(line, macros):
     for _ in range(32):
         expanded = MACRO.sub(replace, result)
         if expanded == result:
-            break
+            # Only numeric expressions are allowed in non-name macro bodies.
+            def replace_calculation(match):
+                expression = match.group(1)
+                if MACRO.fullmatch(match.group(0)):
+                    return match.group(0)
+                return format(calculate(expression), '.17g')
+            expanded = CALC_MACRO.sub(replace_calculation, result)
+            if expanded == result:
+                break
         result = expanded
         if len(result) > 65536:
             raise ValueError('macro expansion too large')

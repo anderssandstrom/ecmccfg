@@ -22,7 +22,6 @@ class NativeCommandsTests(unittest.TestCase):
     def test_reject_unsupported(self):
         for line in ('ecmcIf("1")', 'dbLoadRecords("a.db")',
                      'ecmcConfigOrDie "Cfg.CreateAxis(${MISSING},2)"',
-                     'ecmcConfigOrDie "Cfg.CreateAxis(${${AX}+1},2)"',
                      'ecmcConfigOrDie "Cfg.CreateAxis($(AX),2)"',
                      '@start', 'ecmcConfig "Cfg.CreateAxis(5,2)"'):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, 'line 1:'):
@@ -32,6 +31,18 @@ class NativeCommandsTests(unittest.TestCase):
         source = 'ecmcConfigOrDie "Cfg.SetAxisVel(5,${VEL_${AX}})"'
         self.assertEqual(convert_fragment(source, {'AX': 5, 'VEL_5': 2}),
                          ['Cfg.SetAxisVel(5,2)'])
+
+    def test_calculated_nested_macro(self):
+        source = '\n'.join([
+            'epicsEnvSet(AX,${${AX=-1}+1})',
+            'ecmcConfigOrDie "Cfg.CreateAxis(${AX},2)"',
+            'epicsEnvSet(AX,${${AX}+1})',
+            'ecmcConfigOrDie "Cfg.CreateAxis(${AX},2)"',
+        ])
+        self.assertEqual(convert_fragment(source),
+                         ['Cfg.CreateAxis(0,2)', 'Cfg.CreateAxis(1,2)'])
+        self.assertEqual(convert_fragment(source, {'AX': 4}),
+                         ['Cfg.CreateAxis(5,2)', 'Cfg.CreateAxis(6,2)'])
 
     def test_recursive_macro_rejected(self):
         source = 'ecmcConfigOrDie "Cfg.CreateAxis(${AX},2)"'

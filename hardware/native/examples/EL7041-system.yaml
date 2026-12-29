@@ -1,0 +1,27 @@
+# Offline planning example; physical execution is not yet supported.
+version: 1
+ethercat:
+  masters:
+    - id: 0
+      slaves:
+        - type: EK1100
+        - type: EL7041
+          count: 2
+          motorProfile: EL7041-Leadshine-57HS09-series
+axes:
+  - id: 1
+    type: physical
+    name: rotation
+    device: 1
+    drive: {numerator: 3600, denominator: 32768}
+    encoder: {numerator: 360, denominator: 12800}
+    controller: {Kp: 10, Ki: 0.2, Kd: 0}
+    trajectory: {velocity: 500, acceleration: 2000, deceleration: 2000}
+  - id: 2
+    type: physical
+    name: translation
+    device: 2
+    drive: {numerator: 3600, denominator: 32768}
+    encoder: {numerator: 360, denominator: 12800}
+    controller: {Kp: 10, Ki: 0.2, Kd: 0}
+    trajectory: {velocity: 500, acceleration: 2000, deceleration: 2000}

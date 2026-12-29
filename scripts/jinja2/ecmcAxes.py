@@ -36,13 +36,16 @@ class EcmcAxis:
         self.v.document = self.yamlHandler.yamlData
         self.axisType = self.v.get_axis_type()  # obtain axis type from data, this pre-validates the 'axis' key
 
-    def make(self):
+    def make(self, template=None):
         """
         wrapper around all steps needed to render an axis-script from a yaml-config
         """
         self.yamlHandler.yamlData = self.v.validate_axis()
         self.yamlHandler.checkForVariables()
-        self.setAxisTemplate()
+        if template is None:
+            self.setAxisTemplate()
+        else:
+            self.axisTemplate.read(template)
         if self.yamlHandler.hasVariables:
             self.axisTemplate.setTemplate(self.axisTemplate.render(self.yamlHandler.yamlData))
         self.axisTemplate.render(self.yamlHandler.yamlData)

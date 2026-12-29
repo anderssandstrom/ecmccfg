@@ -48,10 +48,14 @@ class YamlParityTests(unittest.TestCase):
         import yaml
         cls.yaml = yaml
 
-    def render(self, source, directory, schema='axis'):
+    def render(self, source, directory, schema='axis', native=False):
         script, template = {'axis': ('axisYamlJinja2.py', 'axis_main.jinja2'),
                             'encoder': ('encYamlJinja2.py', 'add_encoder.jinja2'),
                             'plc': ('plcYamlJinja2.py', 'plc.jinja2')}[schema]
+        if native:
+            if schema != 'axis':
+                raise ValueError('native rendering currently supports axes only')
+            template = 'axis_native.jinja2'
         outputs = []
         for name, argv in [
             ('python', [sys.executable, str(SCRIPTS / script), '-D', str(source),
@@ -61,6 +65,8 @@ class YamlParityTests(unittest.TestCase):
                      '--template', str(SCRIPTS / 'templates' / template),
                      '--templatedir', str(SCRIPTS / 'templates'), '--output']),
         ]:
+            if native and name == 'python':
+                argv[-1:-1] = ['-t', template]
             output = directory / (name + '.cmd')
             process = subprocess.run(argv + [str(output)], cwd=directory,
                                      capture_output=True, text=True, timeout=30)
@@ -90,6 +96,17 @@ class YamlParityTests(unittest.TestCase):
                 self.assertTrue(any('dbLoadRecords("ecmcAxis.db",' in line
                                     for line in generated))
                 self.assertTrue(any('Cfg.CreateAxis(' in line for line in generated))
+
+    def test_native_axis_template_parity(self):
+        for source in sorted(FIXTURES.glob('*.yaml')):
+            with self.subTest(fixture=source.name), tempfile.TemporaryDirectory() as tmp:
+                outputs = self.render(source, Path(tmp), native=True)
+                for name, process, output in outputs:
+                    self.assertEqual(process.returncode, 0, name + process.stdout + process.stderr)
+                    self.assertIn('Cfg.CreateAxis(', output)
+                    self.assertNotIn('dbLoadRecords("ecmcAxis.db",', output)
+                    self.assertNotIn('dbLoadRecords(ecmcMotorRecord.template,', output)
+                self.assertEqual(commands(outputs[0][2]), commands(outputs[1][2]))
 
     def test_asyn_publication_groups(self):
         base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())

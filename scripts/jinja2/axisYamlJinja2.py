@@ -12,7 +12,7 @@ def main():
 
     axis = ecmcAxes.EcmcAxis(cli.cfgFile, cli.templatedir)
     axis.create()
-    axis.make()
+    axis.make(template=cli.template)
     axis.axisTemplate.writeProduct(cli.outFile)
 
 if __name__ == '__main__':

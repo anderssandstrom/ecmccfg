@@ -1,3 +1,6 @@
+## Catalog parity and native CI repair
+Added engineering-only catalog-to-canonical-script command parity tests for EK1100/EL2008 at positions 0,1,17 (ecmccfg 7f0bee5, 1978efe). ECMC full CI 52578697270: EPICS passed, native and OPC UA failed solely native_yaml_lifecycle due missing virtual monitor link (0x14c02); hardware-free 52578697274 passed. Applied virtual-only PLC monitor overrides and external encoder source in native configuration (35d25de), matching existing OPC UA fixture setup; retest required, standalone simulated feedback behavior still needs qualification. Physical bus execution remains disabled. Next confirm CI and catalog parity, then implement bus execution.
+
 ## Native topology YAML and catalog increment
 ECMC parses optional ethercat.masters/slaves with named profiles, validates topology, rejects physical startup explicitly until execution exists (ca8ad98, d86bd4e, 9297a9a). ecmccfg adds experimental hardware/native/profiles.yaml with EK1100 and EL2008 declarative mappings copied from existing scripts (71f951e). No legacy changes. Catalog parity test and loader still needed; avoid maintaining duplicate mappings long-term. Next verify actual core APIs and master bounds, implement catalog validation and mapping parity, then bus execution with verification. CI not checked for these commits.
 

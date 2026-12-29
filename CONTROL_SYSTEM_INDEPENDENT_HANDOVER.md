@@ -9,7 +9,8 @@ Generic configuration interpreter usable by native ECMC, OPC UA installations an
 - Shared slit transport extracted; optional OPC UA adapter and mapping tests added. Mapping/rig compatibility still needs verification.
 - Native axis template selection and Python/ECB parity tests added; default legacy output comparison enabled on branch.
 - scripts/jinja2/native_commands.py handles strict Cfg fragments, simple macros/defaults, local env set/unset and restricted arithmetic.
-- Latest implementation commit: 4ce69b8fa0e586f64f852a0c1c0ba6a428063f02. CI not yet verified.
+- Arithmetic commit 4ce69b8fa0e586f64f852a0c1c0ba6a428063f02: Jinja workflow passed; hardware-free workflow cancelled. Explicit interpreter/ECB parity CI step added; pending verification.
+- Inspected pinned ECB source (79a9ef6): yj_render.cc preprocesses Jinja syntax and renders via Inja; ecb.cc provides YAML build/read/update, not IOC command execution. Reuse ECB for rendering; keep post-render interpreter separate. ECB default/defined transformations operate on flattened YAML, so template-local flags require parity tests.
 - Converter is not a complete IOC interpreter and cannot yet configure full SIMSLIT.
 
 ## Next

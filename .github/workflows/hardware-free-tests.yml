@@ -57,6 +57,12 @@ jobs:
           command -v softIoc
           command -v ecb
           /usr/lib/qt5/bin/uic -version
+      - name: Verify generic interpreter and standalone ECB parity
+        shell: micromamba-shell {0}
+        run: |
+          command -v ecb
+          python3 -m unittest discover -s tests -p test_native_commands.py -v
+          python3 -m unittest discover -s tests -p test_yaml_parity.py -v
       - name: Run hardware-free tests (no skipped checks)
         shell: micromamba-shell {0}
         env:

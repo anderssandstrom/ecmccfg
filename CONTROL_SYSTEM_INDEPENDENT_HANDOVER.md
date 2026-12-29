@@ -36,3 +36,5 @@ User explicitly requires no new Python in production. Preserve existing Python Y
 - CI 52504776061: native physical CSV/CSP parity assertions caught remaining drive panel-name script. Guarded only drive metadata commands in native mode, retaining drive links. Jinja tests passed. Re-run pending.
 
 - Actual ECB/native execution reached axis creation and initial position, failed on empty optional health link (0x20033). Native axis template now omits empty health link only; legacy rendering unchanged. Explicit health links retained. CI pending.
+
+- CI 52506130925 failed ECB parser on single-quoted empty string in new health guard. Replaced with double-quoted string literals, consistent with existing ECB template syntax. No ECB changes. Re-run pending.

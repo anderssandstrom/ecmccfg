@@ -27,3 +27,16 @@ class OfflineHardwareTests(unittest.TestCase):
         for profile, position in [("EL7041", 1), ("EK1100", -1), ("EK1100", True)]:
             with self.assertRaises(ValueError):
                 module.resolve_hardware(profile, position)
+
+    def test_bus(self):
+        commands = module.resolve_bus(["EK1100", "EL2008"])
+        self.assertEqual(commands, ["Cfg.EcSetMaster(0)"] +
+                         module.resolve_hardware("EK1100", 0) +
+                         module.resolve_hardware("EL2008", 1) +
+                         ["Cfg.EcApplyConfig(1)"])
+        self.assertEqual(len(commands), 22)
+        self.assertFalse(any("$" in command for command in commands))
+        with self.assertRaises(ValueError):
+            module.resolve_bus([])
+        with self.assertRaises(ValueError):
+            module.resolve_bus(["EK1100", "unsupported"])

@@ -1,3 +1,6 @@
+## Bus generation increment
+Previous offline resolver CI 52525683775, Jinja 52525683656 and hardware-free 52525683668 all passed. Added engineering-only generate_bus.py for master 0, contiguous physical positions, ordered hardware commands and final EcApplyConfig. No axis or runtime execution yet; new CI pending. Next: ECB axis integration and native runtime qualification.
+
 ## Offline prototype increment
 Engineering-only Python resolver for EK1100/EL2008, reads canonical hardware scripts, shared EX2008 mapping and default slave verification command. Explicit allowlist, rejects unsupported statements. No reset or firmware-read options; not a general shell interpreter. Unit tests and dedicated CI added; CI and native execution not yet qualified. Next: verify CI, combine master and hardware commands with rendered axis and test native execution.
 

@@ -64,6 +64,16 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT):
     read(PROFILES[profile])
     return commands
 
+def resolve_bus(slaves, *, verify=True, root=ROOT):
+    """Resolve one master (0), in physical bus order, before applying configuration."""
+    if not slaves:
+        raise ValueError("At least one slave is required")
+    commands = ["Cfg.EcSetMaster(0)"]
+    for position, profile in enumerate(slaves):
+        commands.extend(resolve_hardware(profile, position, verify=verify, root=root))
+    commands.append("Cfg.EcApplyConfig(1)")
+    return commands
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=PROFILES)

@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import re
 import yaml
-from resolve_hardware import ROOT, PROFILES, resolve_hardware
+from resolve_hardware import ROOT, CONVERSION_PROFILES, resolve_hardware
 
 class HexInt(int):
     """Integer rendered as a YAML hexadecimal scalar."""
@@ -17,7 +17,8 @@ HardwareDumper.add_representer(
         "tag:yaml.org,2002:int", f"0x{value:x}"))
 
 def convert(profile, root=ROOT):
-    commands = resolve_hardware(profile, 0, root=root)
+    metadata = {}
+    commands = resolve_hardware(profile, 0, root=root, conversion_metadata=metadata)
     result = {"syncManagers": []}
     groups = {}
     entries = {}
@@ -30,15 +31,26 @@ def convert(profile, root=ROOT):
             result.update(vendor=HexInt(args[2], 0), product=HexInt(args[3], 0))
         elif op == "EcSetSlavePortWiringCheckEnable":
             result["portWiringCheck"] = bool(int(args[1], 0))
-        elif op == "EcAddEntryDT":
+        elif op in ("EcAddEntryDT", "EcAddEntryComplete"):
             _, vendor, product, direction, sm, pdo, index, subindex, dtype, name, *options = args
-            if options:
+            if op == "EcAddEntryComplete":
+                if dtype != "16":
+                    raise ValueError("Unsupported legacy bit width: " + command)
+                if options:
+                    if name != "1" or len(options) != 1:
+                        raise ValueError("Unsupported legacy signed entry: " + command)
+                    dtype, name, options = "S16", options[0], []
+                else:
+                    dtype = "U16"
+            if options not in ([], ["0"], ["1"]):
                 raise ValueError("Unsupported entry options: " + command)
             result.update(vendor=HexInt(vendor, 0), product=HexInt(product, 0))
             key = int(sm, 0), {"1": "output", "2": "input"}[direction]
             group = groups.setdefault(key, {"id": key[0], "direction": key[1], "entries": []})
             entry = dict(name=name, pdo=HexInt(pdo, 0), index=HexInt(index, 0),
                          subindex=HexInt(subindex, 0), type=dtype)
+            if options == ["0"]:
+                entry["updateInRealtime"] = False
             if name in entries:
                 raise ValueError("Duplicate entry: " + name)
             entries[name] = entry
@@ -46,19 +58,23 @@ def convert(profile, root=ROOT):
         elif op == "EcAddEntryAlias":
             _, name, alias = args
             entries[name].setdefault("aliases", []).append(alias)
+        elif op == "EcSetSlaveNeedSDOSettings" and args == ["0", "1", "1"]:
+            result["requiresSdoSettings"] = True
         else:
             raise ValueError("Unsupported command: " + command)
     if "vendor" not in result or "product" not in result:
         raise ValueError("Missing hardware identity")
+    if metadata.get("legacyResetRequested") and not result.get("requiresSdoSettings"):
+        raise ValueError("Legacy reset requires mandatory SDO protection")
     result["syncManagers"] = list(groups.values())
     return {"version": 1, "type": profile, **result}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("profiles", nargs="*", choices=list(PROFILES))
+    parser.add_argument("profiles", nargs="*")
     args = parser.parse_args()
-    descriptions = {name: convert(name) for name in args.profiles or PROFILES}
+    descriptions = {name: convert(name) for name in args.profiles or CONVERSION_PROFILES}
     args.output.mkdir(parents=True, exist_ok=True)
     for name, description in descriptions.items():
         (args.output / (name + ".yaml")).write_text(yaml.dump(description, Dumper=HardwareDumper, sort_keys=False))

@@ -83,6 +83,14 @@ class YamlParityTests(unittest.TestCase):
             with self.subTest(fixture=source.name):
                 self.compare(source)
 
+    def test_default_axis_backend_retains_epics_records(self):
+        for source in sorted(FIXTURES.glob('*.yaml')):
+            with self.subTest(fixture=source.name):
+                generated = self.compare(source)
+                self.assertTrue(any('dbLoadRecords("ecmcAxis.db",' in line
+                                    for line in generated))
+                self.assertTrue(any('Cfg.CreateAxis(' in line for line in generated))
+
     def test_asyn_publication_groups(self):
         base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
         for group in (None, -1, 0, 1000, 2147483647):

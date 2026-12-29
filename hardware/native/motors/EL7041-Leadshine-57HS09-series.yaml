@@ -1,0 +1,9 @@
+version: 1
+name: EL7041-Leadshine-57HS09-series
+hardwareType: EL7041
+sdo:
+  - {index: 0x8010, subindex: 0x1, type: U16, value: 2000}
+  - {index: 0x8010, subindex: 0x2, type: U16, value: 500}
+  - {index: 0x8010, subindex: 0x3, type: U16, value: 48000}
+  - {index: 0x8010, subindex: 0x4, type: U16, value: 160}
+  - {index: 0x8010, subindex: 0x6, type: U16, value: 200}

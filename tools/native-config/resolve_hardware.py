@@ -6,7 +6,6 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = {
-    "EL7041": "hardware/Beckhoff_7XXX/EL/ecmcEL7041.cmd",
     "EK1100": "hardware/Beckhoff_couplers/ecmcEK1100.cmd",
     "EL2008": "hardware/Beckhoff_2XXX/EL/ecmcEL2008.cmd",
 }

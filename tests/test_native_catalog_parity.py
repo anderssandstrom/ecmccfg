@@ -41,3 +41,30 @@ class NativeCatalogParity(unittest.TestCase):
                 with self.subTest(profile=name, position=position):
                     self.assertEqual(catalog_commands(profile, position),
                                      [normalize(c) for c in resolve_hardware(name, position)])
+
+    def test_generated_yaml(self):
+        from generate_hardware_yaml import convert, HardwareDumper
+        catalog = yaml.safe_load((ROOT / "hardware/native/profiles.yaml").read_text())
+        for name, old in catalog["profiles"].items():
+            with self.subTest(profile=name):
+                serialized = yaml.dump(convert(name), Dumper=HardwareDumper, sort_keys=False)
+                self.assertIn("vendor: 0x", serialized)
+                self.assertIn("product: 0x", serialized)
+                generated = yaml.safe_load(serialized)
+                self.assertEqual(generated["version"], 1)
+                self.assertEqual(generated["type"], name)
+                self.assertEqual(generated["vendor"], old["vendor"])
+                self.assertEqual(generated["product"], old["product"])
+                self.assertEqual(generated.get("portWiringCheck", False),
+                                 old.get("portWiringCheck", False))
+                flattened = []
+                for group in generated["syncManagers"]:
+                    self.assertEqual(group["id"], old["syncManager"])
+                    self.assertEqual(group["direction"], old["direction"])
+                    for entry in group["entries"]:
+                        entry = dict(entry)
+                        aliases = entry.pop("aliases")
+                        self.assertEqual(len(aliases), 1)
+                        entry["alias"] = aliases[0]
+                        flattened.append(entry)
+                self.assertEqual(flattened, old["entries"])

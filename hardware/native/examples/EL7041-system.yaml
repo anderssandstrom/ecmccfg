@@ -13,7 +13,7 @@ axes:
     type: physical
     name: rotation
     device: 1
-    drive: {numerator: 3600, denominator: 32768}
+    drive: {numerator: 3600}
     encoder: {numerator: 360, denominator: 12800}
     controller: {Kp: 10, Ki: 0.2, Kd: 0}
     trajectory: {velocity: 500, acceleration: 2000, deceleration: 2000}
@@ -21,7 +21,7 @@ axes:
     type: physical
     name: translation
     device: 2
-    drive: {numerator: 3600, denominator: 32768}
+    drive: {numerator: 3600}
     encoder: {numerator: 360, denominator: 12800}
     controller: {Kp: 10, Ki: 0.2, Kd: 0}
     trajectory: {velocity: 500, acceleration: 2000, deceleration: 2000}

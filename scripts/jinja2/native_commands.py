@@ -16,6 +16,10 @@ ENV_SET = re.compile(r'epicsEnvSet\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*,\s*(.*?)\
 ENV_UNSET = re.compile(r'epicsEnvUnset\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*\)')
 
 CALC = re.compile(r'ecmcEpicsEnvSetCalc\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*,\s*([\'"])(.*?)\2\s*\)')
+IF = re.compile(r'ecmcIf\(\s*"([^"]+)"\s*(?:,\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*)?\)')
+END_IF = re.compile(r'ecmcEndIf\(\s*(?:([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*)?\)')
+COMPARE = {ast.Lt: operator.lt, ast.LtE: operator.le, ast.Gt: operator.gt,
+           ast.GtE: operator.ge, ast.Eq: operator.eq, ast.NotEq: operator.ne}
 BINARY = {ast.Add: operator.add, ast.Sub: operator.sub,
           ast.Mult: operator.mul, ast.Div: operator.truediv,
           ast.Mod: operator.mod}
@@ -34,6 +38,9 @@ def calculate(expression):
             value = node.value
         elif isinstance(node, ast.BinOp) and type(node.op) in BINARY:
             value = BINARY[type(node.op)](visit(node.left), visit(node.right))
+        elif (isinstance(node, ast.Compare) and len(node.ops) == 1
+              and type(node.ops[0]) in COMPARE):
+            value = int(COMPARE[type(node.ops[0])](visit(node.left), visit(node.comparators[0])))
         elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
             value = visit(node.operand)
             if isinstance(node.op, ast.USub):
@@ -91,12 +98,43 @@ def convert_fragment(text, macros=None):
     """Return parser commands in original order, without starting runtime."""
     macros = dict(macros or {})
     commands = []
+    conditions = []
     for number, line in enumerate(text.splitlines(), 1):
         line = line.strip()
         if not line or line.startswith('#'):
             continue
         try:
+            # Skip inactive prefixed statements before expanding their arguments.
+            for names, selected in reversed(conditions):
+                for index, name in enumerate(names):
+                    prefix = '${' + name + '}'
+                    if line.startswith(prefix):
+                        line = line[len(prefix):].lstrip() if index == selected else ''
+                        break
+                if not line:
+                    break
+            if not line:
+                continue
             line = expand(line, macros)
+            match = IF.fullmatch(line)
+            if match:
+                expression, yes, no = match.groups()
+                names = (yes or 'IF_TRUE', no or 'IF_FALSE')
+                if names[0] == names[1] or any(n in macros for n in names) or any(
+                        n in active for active, _ in conditions for n in names):
+                    raise ValueError('conditional flag collision')
+                conditions.append((names, 0 if calculate(expression) else 1))
+                continue
+            match = END_IF.fullmatch(line)
+            if match:
+                yes, no = match.groups()
+                names = (yes or 'IF_TRUE', no or 'IF_FALSE')
+                if not conditions or conditions[-1][0] != names:
+                    raise ValueError('unmatched ecmcEndIf')
+                conditions.pop()
+                continue
+            if line.startswith('ecmcExit'):
+                raise ValueError('configuration requested exit')
             match = CALC.fullmatch(line)
             if match:
                 name, _, expression = match.groups()
@@ -123,4 +161,6 @@ def convert_fragment(text, macros=None):
             commands.append(match.group(1))
         except ValueError as error:
             raise ValueError(f'line {number}: {error}') from error
+    if conditions:
+        raise ValueError('unterminated ecmcIf')
     return commands

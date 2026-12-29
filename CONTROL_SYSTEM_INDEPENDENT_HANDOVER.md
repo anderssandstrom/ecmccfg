@@ -23,3 +23,5 @@ Generic configuration interpreter usable by native ECMC, OPC UA installations an
 6. No RT overhead, no unnecessary dependencies or parallel configuration engines.
 
 Update this file after meaningful changes, including actual CI status and next tasks. Keep it short.
+
+- Numeric ecmcIf/ecmcEndIf prefix selection added, including default/custom flags and skipped inactive arguments. Runtime query results, string matching, and conditional script inclusion still need implementation. CI pending.

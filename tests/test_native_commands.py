@@ -50,6 +50,26 @@ class NativeCommandsTests(unittest.TestCase):
             with self.subTest(macros=macros), self.assertRaises(ValueError):
                 convert_fragment(source, macros)
 
+    def test_conditional_prefixes(self):
+        source = '\n'.join([
+            'ecmcIf("${AX}>0",YES,NO)',
+            '${YES}ecmcConfigOrDie "Cfg.CreateAxis(${AX},2)"',
+            '${NO}ecmcConfigOrDie "Cfg.CreateAxis(${MISSING},2)"',
+            'ecmcEndIf(YES,NO)',
+            'ecmcConfigOrDie "Cfg.SetAxisVel(${AX},1)"',
+        ])
+        self.assertEqual(convert_fragment(source, {'AX': 5}),
+                         ['Cfg.CreateAxis(5,2)', 'Cfg.SetAxisVel(5,1)'])
+
+    def test_default_conditional_flags(self):
+        source = '\n'.join(['ecmcIf("0")', '${IF_TRUE}ecmcExit : error',
+                            '${IF_FALSE}ecmcConfigOrDie "Cfg.CreateAxis(0,2)"',
+                            'ecmcEndIf()'])
+        self.assertEqual(convert_fragment(source), ['Cfg.CreateAxis(0,2)'])
+        for bad in ('ecmcEndIf()', 'ecmcIf("1")', 'ecmcExit : error'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                convert_fragment(bad)
+
     def test_local_variables(self):
         source = '\n'.join([
             'epicsEnvSet(AX,5)',

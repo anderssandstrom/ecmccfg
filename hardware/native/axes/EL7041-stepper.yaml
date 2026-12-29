@@ -4,6 +4,7 @@ name: EL7041-stepper
 hardwareType: EL7041
 drive:
   type: stepper
+  denominator: 32768
   control: driveControl01
   status: driveStatus01
   setpoint: velocitySetpoint01

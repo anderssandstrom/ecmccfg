@@ -1,0 +1,43 @@
+"""Engineering-only mapping parity regression; no production Python dependency."""
+import re
+import sys
+import unittest
+from pathlib import Path
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools/native-config"))
+from resolve_hardware import resolve_hardware, PROFILES
+
+
+def normalize(command):
+    return re.sub(r"0x[0-9a-fA-F]+", lambda m: str(int(m[0], 16)), command)
+
+
+def catalog_commands(profile, position):
+    vendor, product = profile["vendor"], profile["product"]
+    commands = [f"Cfg.EcSlaveVerify(0,{position},{vendor},{product})"]
+    if not profile["entries"]:
+        commands.append(f"Cfg.EcAddSlave(0,{position},{vendor},{product})")
+    if profile.get("portWiringCheck"):
+        commands.append(f"Cfg.EcSetSlavePortWiringCheckEnable({position},1)")
+    for entry in profile["entries"]:
+        direction = {"output": 1, "input": 2}[profile["direction"]]
+        commands.append(
+            f"Cfg.EcAddEntryDT({position},{vendor},{product},{direction},"
+            f"{profile['syncManager']},{entry['pdo']},{entry['index']},"
+            f"{entry['subindex']},{entry['type']},{entry['name']})")
+        commands.append(f"Cfg.EcAddEntryAlias({position},{entry['name']},{entry['alias']})")
+    return commands
+
+
+class NativeCatalogParity(unittest.TestCase):
+    def test_canonical_mapping(self):
+        catalog = yaml.safe_load((ROOT / "hardware/native/profiles.yaml").read_text())
+        self.assertEqual(catalog["version"], 1)
+        self.assertEqual(set(catalog["profiles"]), set(PROFILES))
+        for name, profile in catalog["profiles"].items():
+            for position in (0, 1, 17):
+                with self.subTest(profile=name, position=position):
+                    self.assertEqual(catalog_commands(profile, position),
+                                     [normalize(c) for c in resolve_hardware(name, position)])

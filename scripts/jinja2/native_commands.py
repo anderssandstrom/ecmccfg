@@ -3,6 +3,9 @@
 This is not an IOC shell interpreter. Unsupported statements must be handled
 explicitly before conversion; never silently drop configuration.
 """
+import ast
+import math
+import operator
 import re
 
 MACRO = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)(?:=([^{}]*))?\}')
@@ -10,6 +13,43 @@ CONFIG = re.compile(r'ecmcConfigOrDie\s+"(Cfg\.[^\r\n]+)"\s*')
 
 ENV_SET = re.compile(r'epicsEnvSet\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*,\s*(.*?)\s*\)')
 ENV_UNSET = re.compile(r'epicsEnvUnset\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*\)')
+
+CALC = re.compile(r'ecmcEpicsEnvSetCalc\(\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*,\s*([\'"])(.*?)\2\s*\)')
+BINARY = {ast.Add: operator.add, ast.Sub: operator.sub,
+          ast.Mult: operator.mul, ast.Div: operator.truediv,
+          ast.Mod: operator.mod}
+FUNCTIONS = {'ceil': math.ceil, 'floor': math.floor, 'abs': abs,
+             'min': min, 'max': max,
+             'clamp': lambda x, lo, hi: min(max(x, lo), hi)}
+
+
+def calculate(expression):
+    """Evaluate only finite numeric arithmetic and explicitly allowed functions."""
+    if len(expression) > 1024:
+        raise ValueError('calculation too long')
+
+    def visit(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            value = node.value
+        elif isinstance(node, ast.BinOp) and type(node.op) in BINARY:
+            value = BINARY[type(node.op)](visit(node.left), visit(node.right))
+        elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
+            value = visit(node.operand)
+            if isinstance(node.op, ast.USub):
+                value = -value
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+              and node.func.id in FUNCTIONS and not node.keywords):
+            value = FUNCTIONS[node.func.id](*(visit(arg) for arg in node.args))
+        else:
+            raise ValueError('unsupported calculation syntax')
+        if not math.isfinite(value):
+            raise ValueError('non-finite calculation')
+        return value
+
+    try:
+        return visit(ast.parse(expression, mode='eval').body)
+    except (SyntaxError, ArithmeticError, TypeError, RecursionError) as error:
+        raise ValueError('invalid calculation: ' + expression) from error
 
 
 def expand(line, macros):
@@ -38,6 +78,11 @@ def convert_fragment(text, macros=None):
             continue
         try:
             line = expand(line, macros)
+            match = CALC.fullmatch(line)
+            if match:
+                name, _, expression = match.groups()
+                macros[name] = format(calculate(expression), '.17g')
+                continue
             match = ENV_SET.fullmatch(line)
             if match:
                 name, value = match.groups()

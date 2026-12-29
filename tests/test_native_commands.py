@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/jinja2'))
-from native_commands import convert_fragment
+from native_commands import calculate, convert_fragment
 
 
 class NativeCommandsTests(unittest.TestCase):
@@ -45,6 +45,25 @@ class NativeCommandsTests(unittest.TestCase):
         for line in ('epicsEnvSet(AX,1,2)', 'epicsEnvSet(AX,calc(1))'):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 convert_fragment(line)
+
+    def test_calculated_variables(self):
+        source = '\n'.join([
+            "ecmcEpicsEnvSetCalc(KI,'10*1000/(200*${RATE})')",
+            "ecmcEpicsEnvSetCalc(CYCLES,'ceil(1.5*${RATE}/1000)')",
+            'ecmcConfigOrDie "Cfg.SetAxisCntrlKi(5,${KI})"',
+            'ecmcConfigOrDie "Cfg.SetAxisMonPosLagTime(5,${CYCLES})"',
+        ])
+        result = convert_fragment(source, {'RATE': 1000})
+        self.assertAlmostEqual(float(result[0].split(',')[1][:-1]), .05)
+        self.assertEqual(result[1], 'Cfg.SetAxisMonPosLagTime(5,2)')
+
+    def test_restricted_calculations(self):
+        self.assertEqual(calculate('clamp(-1,0,1)'), 0)
+        self.assertEqual(calculate('floor(3.9)'), 3)
+        for expression in ('1/0', '1e999', '2**100', 'True',
+                           '__import__("os")', 'x.y', '[1,2]', 'ceil()'):
+            with self.subTest(expression=expression), self.assertRaises(ValueError):
+                calculate(expression)
 
     def test_reject_multiline_macro(self):
         with self.assertRaises(ValueError):

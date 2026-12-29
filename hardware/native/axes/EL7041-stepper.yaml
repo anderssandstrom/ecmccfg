@@ -1,0 +1,20 @@
+# Initial offline mapping profile; not yet consumed by native runtime.
+version: 1
+name: EL7041-stepper
+hardwareType: EL7041
+drive:
+  type: stepper
+  control: driveControl01
+  status: driveStatus01
+  setpoint: velocitySetpoint01
+  enableBit: 0
+  enabledBit: 1
+  reduceTorqueBit: 2
+encoder:
+  position: positionActual01
+  control: encoderControl01
+  status: encoderStatus01
+  bits: 16
+limits:
+  forward: {entry: driveStatus01, bit: 12}
+  backward: {entry: driveStatus01, bit: 11}

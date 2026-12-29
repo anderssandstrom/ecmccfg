@@ -80,3 +80,20 @@ class NativeCatalogParity(unittest.TestCase):
         self.assertEqual([g["id"] for g in generated["syncManagers"]], [2, 3])
         with self.assertRaises(ValueError):
             resolve_hardware("EL7041", 0)
+
+    def test_motor_profile(self):
+        name = "EL7041-Leadshine-57HS09-series"
+        source = ROOT / "hardware/Motors" / ("ecmcEL7041-Motor-Leadshine-57HS09-series.cmd")
+        profile = yaml.safe_load((ROOT / "hardware/native/motors" / (name + ".yaml")).read_text())
+        self.assertEqual(profile["hardwareType"], "EL7041")
+        self.assertEqual(profile["name"], name)
+        expected = []
+        for line in source.read_text().splitlines():
+            if not line.startswith("ecmcConfigOrDie"):
+                continue
+            match = re.fullmatch(r'ecmcConfigOrDie "Cfg\.EcAddSdo\(\$\{ECMC_EC_SLAVE_NUM\},(0x[0-9a-fA-F]+),(0x[0-9a-fA-F]+),(\d+),2\)"', line)
+            self.assertIsNotNone(match)
+            expected.append(dict(index=int(match[1], 16), subindex=int(match[2], 16),
+                                 type="U16", value=int(match[3])))
+        self.assertEqual(len(expected), 5)
+        self.assertEqual(profile["sdo"], expected)

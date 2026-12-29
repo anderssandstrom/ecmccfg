@@ -1,3 +1,6 @@
+## Offline prototype increment
+Engineering-only Python resolver for EK1100/EL2008, reads canonical hardware scripts, shared EX2008 mapping and default slave verification command. Explicit allowlist, rejects unsupported statements. No reset or firmware-read options; not a general shell interpreter. Unit tests and dedicated CI added; CI and native execution not yet qualified. Next: verify CI, combine master and hardware commands with rendered axis and test native execution.
+
 # Architecture decision — 2026-12-29 (supersedes earlier configuration roadmap)
 
 User approved moving from IOC shell emulation to ahead-of-startup configuration generation. Keep native core, OPC UA, shared functional tests and trusted C++ command execution. Stop extending IOC shell emulation (nested SCRIPTEXEC, IOC macro scope, etc.) as a production runtime requirement. Retain existing experimental interpreter for qualification until replacement is proven.

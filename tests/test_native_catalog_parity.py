@@ -97,3 +97,25 @@ class NativeCatalogParity(unittest.TestCase):
                                  type="U16", value=int(match[3])))
         self.assertEqual(len(expected), 5)
         self.assertEqual(profile["sdo"], expected)
+
+    def test_axis_profile(self):
+        profile = yaml.safe_load((ROOT / "hardware/native/axes/EL7041-stepper.yaml").read_text())
+        legacy = yaml.safe_load((ROOT / "examples/test/ecmccomp/cfg/axis_el7041_no_plc.yaml").read_text())
+        hardware = yaml.safe_load((ROOT / "hardware/native/beckhoff/EL7041.yaml").read_text())
+        entries = {e["name"]: (g["direction"], e["type"])
+                   for g in hardware["syncManagers"] for e in g["entries"]}
+        self.assertEqual(profile["hardwareType"], hardware["type"])
+        for section, keys in (("drive", ("control", "status", "setpoint")),
+                              ("encoder", ("position", "control", "status"))):
+            for key in keys:
+                name = profile[section][key]
+                self.assertEqual(name, legacy[section][key].split(".")[-1])
+                direction = "output" if key in ("control", "setpoint") else "input"
+                self.assertEqual(entries[name][0], direction)
+        for key in ("enable", "enabled", "reduceTorque"):
+            self.assertEqual(profile["drive"][key + "Bit"], legacy["drive"][key])
+        self.assertEqual(profile["encoder"]["bits"], legacy["encoder"]["bits"])
+        for key in ("forward", "backward"):
+            entry, bit = legacy["input"]["limit"][key].split(".")[-2:]
+            self.assertEqual(profile["limits"][key], dict(entry=entry, bit=int(bit)))
+            self.assertEqual(entries[entry], ("input", "U16"))

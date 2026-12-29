@@ -16,7 +16,9 @@
     ecmcConfigOrDie "Cfg.SetAxisTrajStartPos(${ECMC_AXIS_NO},0)"
 {%- endif %}
 #- health output
+{%- if (not native_backend|default(false)) or (axis.healthOutput|default('') != '') %}
 ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.healthOutput|default("") }}","ax${ECMC_AXIS_NO}.health")"
+{%- endif %}
 
 {%- if (axis is defined) and (axis.autoMode is defined) %}
     {%- if axis.autoMode.modeSet is defined %}

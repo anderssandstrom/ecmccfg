@@ -34,3 +34,5 @@ User explicitly requires no new Python in production. Preserve existing Python Y
 - Actual template inspection found EPICS-only hardware panel links still emitted in native axis rendering. Guarded axisHWLinks and encoder panel-name script only in native mode; retained actual EtherCAT/PLC links. Added parity assertions. CI pending. No production Python changes.
 
 - CI 52504776061: native physical CSV/CSP parity assertions caught remaining drive panel-name script. Guarded only drive metadata commands in native mode, retaining drive links. Jinja tests passed. Re-run pending.
+
+- Actual ECB/native execution reached axis creation and initial position, failed on empty optional health link (0x20033). Native axis template now omits empty health link only; legacy rendering unchanged. Explicit health links retained. CI pending.

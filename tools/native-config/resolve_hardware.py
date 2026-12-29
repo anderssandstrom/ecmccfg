@@ -9,11 +9,13 @@ PROFILES = {
     "EK1100": "hardware/Beckhoff_couplers/ecmcEK1100.cmd",
     "EL2008": "hardware/Beckhoff_2XXX/EL/ecmcEL2008.cmd",
 }
+CONVERSION_PROFILES = {**PROFILES, "EL7041": "hardware/Beckhoff_7XXX/EL/ecmcEL7041.cmd"}
 SHARED = {"ecmcEX70XX.cmd": "hardware/Beckhoff_7XXX/ecmcEX70XX.cmd", "ecmcEX2008.cmd": "hardware/Beckhoff_2XXX/ecmcEX2008.cmd"}
 MACRO = re.compile(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}")
 
-def resolve_hardware(profile, position, *, verify=True, root=ROOT):
-    if profile not in PROFILES or type(position) is not int or not 0 <= position <= 65535:
+def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_metadata=None):
+    profiles = PROFILES if conversion_metadata is None else CONVERSION_PROFILES
+    if profile not in profiles or type(position) is not int or not 0 <= position <= 65535:
         raise ValueError("Unsupported profile or slave position")
     env = {"ECMC_EC_SLAVE_NUM": str(position)}
     commands = []
@@ -47,7 +49,9 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT):
                         raise ValueError("Unsupported include options")
                     if name == "slaveVerify.cmd":
                         if match[2]:
-                            raise ValueError("Reset requires explicit engineering policy")
+                            if conversion_metadata is None:
+                                raise ValueError("Reset requires explicit engineering policy")
+                            conversion_metadata["legacyResetRequested"] = True
                         # Only the default verification path is supported.
                         # Read the canonical command, not a duplicated mapping.
                         source = (root / "scripts/slaveVerify.cmd").read_text()
@@ -65,7 +69,7 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT):
             except (ValueError, KeyError) as exc:
                 raise ValueError(f"{relative}:{number}: {exc}") from exc
 
-    read(PROFILES[profile])
+    read(profiles[profile])
     return commands
 
 def resolve_bus(slaves, *, verify=True, root=ROOT):

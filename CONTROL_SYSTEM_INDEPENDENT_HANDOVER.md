@@ -28,3 +28,5 @@ Update this file after meaningful changes, including actual CI status and next t
 
 ## Production language constraint (2026-12-29)
 User explicitly requires no new Python in production. Preserve existing Python YAML/Jinja parsing as-is. ECB remains the production renderer. The new Python native_commands.py is a development/test prototype only; do not extend it as a production engine. Implement the shared configuration execution layer in C++ (exact placement/API to be decided), usable from native runtime and EPICS, reusing existing ECMC expression evaluation and command parser wherever possible. Keep EPICS record loading separate. Next: review existing C++ IOC helpers and identify reusable code before porting functionality.
+
+- CI 52501382054 Jinja passed; hardware-free 52501382108 failed solely on stale prototype assertion expecting unsupported ecmcIf. Native and EPICS template parity tests passed in that run. Corrected test to require unterminated conditional diagnostic; no production Python changes. Re-run pending.

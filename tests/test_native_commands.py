@@ -20,7 +20,7 @@ class NativeCommandsTests(unittest.TestCase):
             ['Cfg.LinkEcEntryToObject("ec0.s1.x","ax5.health")'])
 
     def test_reject_unsupported(self):
-        for line in ('ecmcIf("1")', 'dbLoadRecords("a.db")',
+        for line in ('dbLoadRecords("a.db")',
                      'ecmcConfigOrDie "Cfg.CreateAxis(${MISSING},2)"',
                      'ecmcConfigOrDie "Cfg.CreateAxis($(AX),2)"',
                      '@start', 'ecmcConfig "Cfg.CreateAxis(5,2)"'):
@@ -66,7 +66,9 @@ class NativeCommandsTests(unittest.TestCase):
                             '${IF_FALSE}ecmcConfigOrDie "Cfg.CreateAxis(0,2)"',
                             'ecmcEndIf()'])
         self.assertEqual(convert_fragment(source), ['Cfg.CreateAxis(0,2)'])
-        for bad in ('ecmcEndIf()', 'ecmcIf("1")', 'ecmcExit : error'):
+        with self.assertRaisesRegex(ValueError, 'unterminated ecmcIf'):
+            convert_fragment('ecmcIf("1")')
+        for bad in ('ecmcEndIf()', 'ecmcExit : error'):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 convert_fragment(bad)
 

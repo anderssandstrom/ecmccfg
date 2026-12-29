@@ -1,0 +1,23 @@
+# Control-system-independent configuration — handover
+
+Branch: control-system-independent. Base: v11.2.5_RC2. Do not merge into release branches without approval.
+
+## Agreed architecture
+Generic configuration interpreter usable by native ECMC, OPC UA installations and EPICS (core configuration without automatic record loading). Keep traditional IOC startup supported. Separate configuration, RT execution and communication. Reuse existing YAML/hardware profiles; no new required schema keys. Shared Jinja must work with ECB: no elif or unverified advanced syntax. Preserve default EPICS output.
+
+## Current state
+- Shared slit transport extracted; optional OPC UA adapter and mapping tests added. Mapping/rig compatibility still needs verification.
+- Native axis template selection and Python/ECB parity tests added; default legacy output comparison enabled on branch.
+- scripts/jinja2/native_commands.py handles strict Cfg fragments, simple macros/defaults, local env set/unset and restricted arithmetic.
+- Latest implementation commit: 4ce69b8fa0e586f64f852a0c1c0ba6a428063f02. CI not yet verified.
+- Converter is not a complete IOC interpreter and cannot yet configure full SIMSLIT.
+
+## Next
+1. Check CI, verify actual CLI template selection and ECB parity (including default byte-for-byte output).
+2. Inspect ECB existing macro/expression capabilities before duplicating functionality; reuse where practical.
+3. Support nested macros, conditions, script execution and hardware profile integration with fail-closed behavior; compare semantics against existing IOC.
+4. Separate EPICS record generation from common configuration; generic interpreter must also work for EPICS core without records.
+5. Run native SIMSLIT with shared functional tests, then HWSLIT and EPICS regression. Keep publication-specific tests separate.
+6. No RT overhead, no unnecessary dependencies or parallel configuration engines.
+
+Update this file after meaningful changes, including actual CI status and next tasks. Keep it short.

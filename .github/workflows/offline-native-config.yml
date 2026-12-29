@@ -9,3 +9,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_offline_hardware.py -v
+      - run: python3 -m pip install PyYAML
+      - run: python3 -m unittest discover -s tests -p test_native_catalog_parity.py -v

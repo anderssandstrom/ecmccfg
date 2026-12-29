@@ -1,3 +1,6 @@
+## Offline startup composition — 2026-12-29
+Existing IOC shell workflow remains fully supported, including Python/Jinja and ECB. Native-specific configuration optimization is allowed without changing legacy behavior. generate_bus.py now accepts ordered --axis-fragment files and uses the existing strict converter after bus configuration. CLI regression tests cover order and failure without partial output. Commits d6fa02f and 4c28582; CI not yet verified. Next: use actual ECB-rendered axis, qualify command execution in native ECMC, then SIMSLIT. No ECMC core or RT changes.
+
 ## Bus generation increment
 Previous offline resolver CI 52525683775, Jinja 52525683656 and hardware-free 52525683668 all passed. Added engineering-only generate_bus.py for master 0, contiguous physical positions, ordered hardware commands and final EcApplyConfig. No axis or runtime execution yet; new CI pending. Next: ECB axis integration and native runtime qualification.
 

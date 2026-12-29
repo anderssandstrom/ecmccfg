@@ -6,10 +6,11 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = {
+    "EL7041": "hardware/Beckhoff_7XXX/EL/ecmcEL7041.cmd",
     "EK1100": "hardware/Beckhoff_couplers/ecmcEK1100.cmd",
     "EL2008": "hardware/Beckhoff_2XXX/EL/ecmcEL2008.cmd",
 }
-SHARED = {"ecmcEX2008.cmd": "hardware/Beckhoff_2XXX/ecmcEX2008.cmd"}
+SHARED = {"ecmcEX70XX.cmd": "hardware/Beckhoff_7XXX/ecmcEX70XX.cmd", "ecmcEX2008.cmd": "hardware/Beckhoff_2XXX/ecmcEX2008.cmd"}
 MACRO = re.compile(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}")
 
 def resolve_hardware(profile, position, *, verify=True, root=ROOT):
@@ -40,10 +41,14 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT):
                 if match:
                     commands.append(expand(match[1]))
                     continue
-                match = re.fullmatch(r'\$\{SCRIPTEXEC\} \$\{ecmccfg_DIR\}([\w.-]+\.cmd)', line)
+                match = re.fullmatch(r'\$\{SCRIPTEXEC\} \$\{ecmccfg_DIR\}([\w.-]+\.cmd)(?: "(RESET=true)")?', line)
                 if match:
                     name = match[1]
+                    if match[2] and name != "slaveVerify.cmd":
+                        raise ValueError("Unsupported include options")
                     if name == "slaveVerify.cmd":
+                        if match[2]:
+                            raise ValueError("Reset requires explicit engineering policy")
                         # Only the default verification path is supported.
                         # Read the canonical command, not a duplicated mapping.
                         source = (root / "scripts/slaveVerify.cmd").read_text()

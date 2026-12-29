@@ -60,9 +60,19 @@ def expand(line, macros):
         if default is not None:
             return default
         raise ValueError('unresolved macro: ' + name)
-    result = MACRO.sub(replace, line)
+    # Resolve innermost substitutions first, with bounded recursion.
+    result = line
+    for _ in range(32):
+        expanded = MACRO.sub(replace, result)
+        if expanded == result:
+            break
+        result = expanded
+        if len(result) > 65536:
+            raise ValueError('macro expansion too large')
+    else:
+        raise ValueError('macro expansion depth exceeded')
     if '${' in result or '$(' in result:
-        raise ValueError('unsupported or nested macro: ' + result)
+        raise ValueError('unsupported or recursive macro: ' + result)
     if '\n' in result or '\r' in result:
         raise ValueError('multiline expansion is not supported')
     return result

@@ -11,6 +11,7 @@ Generic configuration interpreter usable by native ECMC, OPC UA installations an
 - scripts/jinja2/native_commands.py handles strict Cfg fragments, simple macros/defaults, local env set/unset and restricted arithmetic.
 - Arithmetic commit 4ce69b8fa0e586f64f852a0c1c0ba6a428063f02: Jinja workflow passed; hardware-free workflow cancelled. Explicit interpreter/ECB parity CI step added; pending verification.
 - Inspected pinned ECB source (79a9ef6): yj_render.cc preprocesses Jinja syntax and renders via Inja; ecb.cc provides YAML build/read/update, not IOC command execution. Reuse ECB for rendering; keep post-render interpreter separate. ECB default/defined transformations operate on flattened YAML, so template-local flags require parity tests.
+- Nested macro names now resolve with bounded expansion; recursive macros rejected. Arithmetic-style nested expressions such as axis auto-increment remain unsupported. Tests pending CI.
 - Converter is not a complete IOC interpreter and cannot yet configure full SIMSLIT.
 
 ## Next

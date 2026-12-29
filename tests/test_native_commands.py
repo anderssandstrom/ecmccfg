@@ -28,6 +28,17 @@ class NativeCommandsTests(unittest.TestCase):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, 'line 1:'):
                 convert_fragment(line, {'AX': 5})
 
+    def test_nested_macro_names(self):
+        source = 'ecmcConfigOrDie "Cfg.SetAxisVel(5,${VEL_${AX}})"'
+        self.assertEqual(convert_fragment(source, {'AX': 5, 'VEL_5': 2}),
+                         ['Cfg.SetAxisVel(5,2)'])
+
+    def test_recursive_macro_rejected(self):
+        source = 'ecmcConfigOrDie "Cfg.CreateAxis(${AX},2)"'
+        for macros in ({'AX': '${AX}'}, {'AX': '${B}', 'B': '${AX}'}):
+            with self.subTest(macros=macros), self.assertRaises(ValueError):
+                convert_fragment(source, macros)
+
     def test_local_variables(self):
         source = '\n'.join([
             'epicsEnvSet(AX,5)',

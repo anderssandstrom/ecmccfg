@@ -70,3 +70,13 @@ class NativeCatalogParity(unittest.TestCase):
                         entry["alias"] = aliases[0]
                         flattened.append(entry)
                 self.assertEqual(flattened, old["entries"])
+
+    def test_motion_conversion(self):
+        from generate_hardware_yaml import convert
+        generated = convert("EL7041")
+        checked_in = ROOT / "hardware/native/beckhoff/EL7041.yaml"
+        self.assertEqual(generated, yaml.safe_load(checked_in.read_text()))
+        self.assertTrue(generated["requiresSdoSettings"])
+        self.assertEqual([g["id"] for g in generated["syncManagers"]], [2, 3])
+        with self.assertRaises(ValueError):
+            resolve_hardware("EL7041", 0)

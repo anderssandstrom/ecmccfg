@@ -32,3 +32,5 @@ User explicitly requires no new Python in production. Preserve existing Python Y
 - CI 52501382054 Jinja passed; hardware-free 52501382108 failed solely on stale prototype assertion expecting unsupported ecmcIf. Native and EPICS template parity tests passed in that run. Corrected test to require unterminated conditional diagnostic; no production Python changes. Re-run pending.
 
 - Actual template inspection found EPICS-only hardware panel links still emitted in native axis rendering. Guarded axisHWLinks and encoder panel-name script only in native mode; retained actual EtherCAT/PLC links. Added parity assertions. CI pending. No production Python changes.
+
+- CI 52504776061: native physical CSV/CSP parity assertions caught remaining drive panel-name script. Guarded only drive metadata commands in native mode, retaining drive links. Jinja tests passed. Re-run pending.

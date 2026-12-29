@@ -51,6 +51,8 @@ class NativeCatalogParity(unittest.TestCase):
                 self.assertIn("vendor: 0x", serialized)
                 self.assertIn("product: 0x", serialized)
                 generated = yaml.safe_load(serialized)
+                checked_in = ROOT / "hardware/native/beckhoff" / (name + ".yaml")
+                self.assertEqual(generated, yaml.safe_load(checked_in.read_text()))
                 self.assertEqual(generated["version"], 1)
                 self.assertEqual(generated["type"], name)
                 self.assertEqual(generated["vendor"], old["vendor"])

@@ -106,6 +106,8 @@ class YamlParityTests(unittest.TestCase):
                     self.assertIn('Cfg.CreateAxis(', output)
                     self.assertNotIn('dbLoadRecords("ecmcAxis.db",', output)
                     self.assertNotIn('dbLoadRecords(ecmcMotorRecord.template,', output)
+                    self.assertNotIn('ecmcAxisLinks.db', output)
+                    self.assertNotIn('addEcSlaveAxisName.cmd', output)
                 self.assertEqual(commands(outputs[0][2]), commands(outputs[1][2]))
 
     def test_asyn_publication_groups(self):

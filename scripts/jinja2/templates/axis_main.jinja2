@@ -50,7 +50,9 @@
 {%- if axis.features is defined %}
     ecmcConfigOrDie "Cfg.SetAxisBlockCom(${ECMC_AXIS_NO}, {{ axis.features.blockCom|default(0)|int }})"
 {%- endif %}
+{%- if not native_backend|default(false) %}
 {% include 'axisHWLinks.jinja2' %}
+{%- endif %}
 {% include 'axisCleanup.jinja2' %}
 {%- if (meta is defined) and (meta.ecb == true) and (plc is defined) %}
     {%- if axis is defined %}

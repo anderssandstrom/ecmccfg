@@ -28,8 +28,10 @@ epicsEnvSet(ECMC_ENC_CFG_ID,${ECMC_CONFIG_RETURN_VAL})
     ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
     ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ encoder.position }},ax${ECMC_AXIS_NO}.enc.actpos,0)"
     ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.position }}","ax${ECMC_AXIS_NO}.enc.actpos")"
+    {%- if not native_backend|default(false) %}
     ${ECMC_LINK_FALSE}ecmcFileExist("${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd",1)
     ${ECMC_LINK_FALSE}${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ encoder.position }},ROLE=Enc,AX_NAME={{ epicsName }}"
+    {%- endif %}
     ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
     epicsEnvUnset(ECMC_LINK_INTERNAL)
 {%- endif  %}

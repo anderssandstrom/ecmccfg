@@ -16,6 +16,7 @@ encoder:
   control: encoderControl01
   status: encoderStatus01
   bits: 16
+  denominator: 12800 # Default feedback scaling; override for other resolutions.
 limits:
   forward: {entry: driveStatus01, bit: 12}
   backward: {entry: driveStatus01, bit: 11}

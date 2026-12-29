@@ -40,3 +40,19 @@ class OfflineHardwareTests(unittest.TestCase):
             module.resolve_bus([])
         with self.assertRaises(ValueError):
             module.resolve_bus(["EK1100", "unsupported"])
+
+    def test_startup_composition(self):
+        import subprocess
+        import sys
+        import tempfile
+        script = Path(__file__).resolve().parents[1] / "tools/native-config/generate_bus.py"
+        with tempfile.TemporaryDirectory() as directory:
+            fragment = Path(directory) / "axis.cmd"
+            fragment.write_text('ecmcConfigOrDie "Cfg.CreateAxis(1,1,0)"\n')
+            args = [sys.executable, str(script), "EK1100", "EL2008", "--axis-fragment", str(fragment)]
+            result = subprocess.run(args, capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout.splitlines(), module.resolve_bus(["EK1100", "EL2008"]) + ["Cfg.CreateAxis(1,1,0)"])
+            fragment.write_text('ecmcConfigOrDie "Cfg.CreateAxis(${MISSING},1,0)"\n')
+            result = subprocess.run(args, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")

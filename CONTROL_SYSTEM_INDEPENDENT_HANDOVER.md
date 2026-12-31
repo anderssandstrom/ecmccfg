@@ -1,3 +1,10 @@
+## Current checkpoint — 2026-12-31
+
+- ECMC two-parent RC2 merge ab50c7d: EPICS, native, OPC UA and hardware-free regression CI all passed. Both repositories are zero commits behind their respective RC2 branches.
+- ECMC follow-up through fe02639: resolve explicit drive/encoder/sensor PDO overrides before validating defaults, remove unused encoder control/status requirements, add positive and negative regression coverage. Follow-up CI 52981823992 / 52981824054 not yet qualified.
+- Native production configuration must use a generic C++ interpreter and typed parsing of the existing ecmccfg axis YAML schema, not IOCSH emulation or mandatory ECB/Jinja rendering. Existing ECB and Python/Jinja EPICS paths remain supported; reuse canonical hardware profile resolution and compare against legacy rendering as a test oracle.
+- Next: consolidate hardware profile expansion, generalize beyond EL7041, support additional encoders and internal links, qualify physical startup and compare RT performance. Physical execution remains guarded. No hardware qualification claimed.
+
 # Architecture decision — 2026-12-30 (takes precedence over earlier decisions)
 
 User requires unchanged existing ecmccfg axis YAML to work exactly as with EPICS, including defaults, hardware profile resolution, multiple encoders, homing, PLC/internal links and legacy syntax. Native system/topology YAML may differ; do not extend an independent axis dialect as the production path. Reuse existing ECB and canonical hardware profile processing; preserve Python/Jinja and IOCSH behavior. No new Python production dependency or RT overhead. Existing typed native axis parser is experimental until equivalence is demonstrated. Next: inventory existing ECB/native rendering and profile expansion, select unchanged physical and virtual axis fixtures, compare ordered core commands with EPICS, and qualify execution via generic C++ interpreter. Avoid adding individual schema keys before this review. Last verified green ecmc checkpoint e7b3d33; later homing and sensor commits through d783b04 not yet qualified. Physical startup remains guarded.

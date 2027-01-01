@@ -1,0 +1,57 @@
+version: 1
+type: EL1008
+vendor: 0x2
+product: 0x3f03052
+offlineOnly: true
+syncManagers:
+  - id: 0
+    direction: input
+    entries:
+      - name: binaryInput01
+        pdo: 0x1a00
+        index: 0x6000
+        subindex: 0x1
+        type: B1
+        aliases: [BI01]
+      - name: binaryInput02
+        pdo: 0x1a01
+        index: 0x6010
+        subindex: 0x1
+        type: B1
+        aliases: [BI02]
+      - name: binaryInput03
+        pdo: 0x1a02
+        index: 0x6020
+        subindex: 0x1
+        type: B1
+        aliases: [BI03]
+      - name: binaryInput04
+        pdo: 0x1a03
+        index: 0x6030
+        subindex: 0x1
+        type: B1
+        aliases: [BI04]
+      - name: binaryInput05
+        pdo: 0x1a04
+        index: 0x6040
+        subindex: 0x1
+        type: B1
+        aliases: [BI05]
+      - name: binaryInput06
+        pdo: 0x1a05
+        index: 0x6050
+        subindex: 0x1
+        type: B1
+        aliases: [BI06]
+      - name: binaryInput07
+        pdo: 0x1a06
+        index: 0x6060
+        subindex: 0x1
+        type: B1
+        aliases: [BI07]
+      - name: binaryInput08
+        pdo: 0x1a07
+        index: 0x6070
+        subindex: 0x1
+        type: B1
+        aliases: [BI08]

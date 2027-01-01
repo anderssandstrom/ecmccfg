@@ -1,0 +1,54 @@
+version: 1
+type: EL1252
+vendor: 0x2
+product: 0x4e43052
+offlineOnly: true
+syncManagers:
+  - id: 0
+    direction: input
+    entries:
+      - name: binaryInput01
+        pdo: 0x1a00
+        index: 0x6000
+        subindex: 0x1
+        type: B1
+        aliases: [BI01]
+      - name: binaryInput02
+        pdo: 0x1a01
+        index: 0x6010
+        subindex: 0x1
+        type: B1
+        aliases: [BI02]
+  - id: 1
+    direction: input
+    entries:
+      - name: status01
+        pdo: 0x1a13
+        index: 0x1d09
+        subindex: 0xae
+        type: U8
+      - name: status02
+        pdo: 0x1a13
+        index: 0x1d09
+        subindex: 0xaf
+        type: U8
+      - name: timestampLatchPositive01
+        pdo: 0x1a13
+        index: 0x1d09
+        subindex: 0xb0
+        type: U64
+      - name: timestampLatchNegative01
+        pdo: 0x1a13
+        index: 0x1d09
+        subindex: 0xb8
+        type: U64
+      - name: timestampLatchPositive02
+        pdo: 0x1a13
+        index: 0x1d09
+        subindex: 0xc0
+        type: U64
+      - name: timestampLatchNegative02
+        pdo: 0x1a13
+        index: 0x1d09
+        subindex: 0xc8
+        type: U64

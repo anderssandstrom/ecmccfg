@@ -11,3 +11,10 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_offline_hardware.py -v
       - run: python3 -m pip install PyYAML
       - run: python3 -m unittest discover -s tests -p test_native_catalog_parity.py -v
+      - name: Audit all hardware scripts
+        run: python3 tools/native-config/audit_hardware.py --report native-audit/report.json --output native-audit/catalog
+      - name: Upload conversion audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-hardware-conversion-audit
+          path: native-audit/

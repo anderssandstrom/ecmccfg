@@ -1,0 +1,66 @@
+version: 1
+type: EL3255
+vendor: 0x2
+product: 0xcb73052
+offlineOnly: true
+startup:
+  resetRequired: true
+syncManagers:
+  - id: 3
+    direction: input
+    entries:
+      - name: status01
+        pdo: 0x1a00
+        index: 0x6000
+        subindex: 0x1
+        type: U16
+      - name: analogInput01
+        pdo: 0x1a00
+        index: 0x6000
+        subindex: 0x11
+        type: S16
+        aliases: [AI01]
+      - name: status02
+        pdo: 0x1a02
+        index: 0x6010
+        subindex: 0x1
+        type: U16
+      - name: analogInput02
+        pdo: 0x1a02
+        index: 0x6010
+        subindex: 0x11
+        type: S16
+        aliases: [AI02]
+      - name: status03
+        pdo: 0x1a04
+        index: 0x6020
+        subindex: 0x1
+        type: U16
+      - name: analogInput03
+        pdo: 0x1a04
+        index: 0x6020
+        subindex: 0x11
+        type: S16
+        aliases: [AI03]
+      - name: status04
+        pdo: 0x1a06
+        index: 0x6030
+        subindex: 0x1
+        type: U16
+      - name: analogInput04
+        pdo: 0x1a06
+        index: 0x6030
+        subindex: 0x11
+        type: S16
+        aliases: [AI04]
+      - name: status05
+        pdo: 0x1a08
+        index: 0x6040
+        subindex: 0x1
+        type: U16
+      - name: analogInput05
+        pdo: 0x1a08
+        index: 0x6040
+        subindex: 0x11
+        type: S16
+        aliases: [AI05]

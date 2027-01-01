@@ -1,0 +1,33 @@
+version: 1
+type: EL3202
+vendor: 0x2
+product: 0xc823052
+offlineOnly: true
+startup:
+  resetRequired: true
+syncManagers:
+  - id: 3
+    direction: input
+    entries:
+      - name: status01
+        pdo: 0x1a00
+        index: 0x6000
+        subindex: 0x1
+        type: U16
+      - name: analogInput01
+        pdo: 0x1a00
+        index: 0x6000
+        subindex: 0x11
+        type: S16
+        aliases: [AI01]
+      - name: status02
+        pdo: 0x1a01
+        index: 0x6010
+        subindex: 0x1
+        type: U16
+      - name: analogInput02
+        pdo: 0x1a01
+        index: 0x6010
+        subindex: 0x11
+        type: S16
+        aliases: [AI02]

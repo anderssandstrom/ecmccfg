@@ -1,0 +1,33 @@
+version: 1
+type: EL2004
+vendor: 0x2
+product: 0x7d43052
+offlineOnly: true
+syncManagers:
+  - id: 0
+    direction: output
+    entries:
+      - name: binaryOutput01
+        pdo: 0x1600
+        index: 0x7000
+        subindex: 0x1
+        type: B1
+        aliases: [BO01]
+      - name: binaryOutput02
+        pdo: 0x1601
+        index: 0x7010
+        subindex: 0x1
+        type: B1
+        aliases: [BO02]
+      - name: binaryOutput03
+        pdo: 0x1602
+        index: 0x7020
+        subindex: 0x1
+        type: B1
+        aliases: [BO03]
+      - name: binaryOutput04
+        pdo: 0x1603
+        index: 0x7030
+        subindex: 0x1
+        type: B1
+        aliases: [BO04]

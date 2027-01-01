@@ -6,6 +6,17 @@ import re
 import yaml
 from resolve_hardware import ROOT, CONVERSION_PROFILES, resolve_hardware
 
+# Core datatype names, including the additional types supported for offline planning.
+PDO_TYPES = {"B1", "B2", "B3", "B4", "U8", "S8", "U16", "S16",
+             "U32", "S32", "U64", "S64", "F32", "F64",
+             "S8_TO_U8", "S16_TO_U16", "S32_TO_U32", "S64_TO_U64"}
+
+def bounded(value, maximum):
+    number = int(value, 0)
+    if not 0 <= number <= maximum:
+        raise ValueError("Field outside range: " + value)
+    return number
+
 class HexInt(int):
     """Integer rendered as a YAML hexadecimal scalar."""
 
@@ -23,15 +34,34 @@ def convert(profile, root=ROOT):
     startup = {}
     groups = {}
     entries = {}
+    names = set()
+    identified = False
+
+    def identity(vendor, product):
+        vendor, product = HexInt(bounded(vendor, 0xffffffff)), HexInt(bounded(product, 0xffffffff))
+        if "vendor" in result and (result["vendor"], result["product"]) != (vendor, product):
+            raise ValueError("Conflicting hardware identity")
+        result.update(vendor=vendor, product=product)
+
+    def reserve_name(name):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", name) or name in names:
+            raise ValueError("Invalid or duplicate PDO name: " + name)
+        names.add(name)
+
     for command in commands:
         match = re.fullmatch(r"Cfg\.(\w+)\((.*)\)", command)
         if not match:
             raise ValueError(command)
         op, args = match[1], match[2].split(",")
         if op in ("EcSlaveVerify", "EcAddSlave"):
-            result.update(vendor=HexInt(args[2], 0), product=HexInt(args[3], 0))
+            if len(args) != 4 or args[:2] != ["0", "0"]:
+                raise ValueError("Unsupported hardware identity command: " + command)
+            identity(args[2], args[3])
+            identified = True
         elif op == "EcSetSlavePortWiringCheckEnable":
-            result["portWiringCheck"] = bool(int(args[1], 0))
+            if len(args) != 2 or args[0] != "0" or args[1] not in ("0", "1"):
+                raise ValueError("Unsupported port wiring check: " + command)
+            result["portWiringCheck"] = args[1] == "1"
         elif op in ("EcAddEntryDT", "EcAddEntryComplete"):
             _, vendor, product, direction, sm, pdo, index, subindex, dtype, name, *options = args
             if op == "EcAddEntryComplete":
@@ -45,19 +75,25 @@ def convert(profile, root=ROOT):
                     dtype = "U" + dtype
             if options not in ([], ["0"], ["1"]):
                 raise ValueError("Unsupported entry options: " + command)
-            result.update(vendor=HexInt(vendor, 0), product=HexInt(product, 0))
-            key = int(sm, 0), {"1": "output", "2": "input"}[direction]
+            if args[0] != "0" or dtype not in PDO_TYPES or direction not in ("1", "2"):
+                raise ValueError("Unsupported PDO mapping: " + command)
+            identity(vendor, product)
+            key = bounded(sm, 15), {"1": "output", "2": "input"}[direction]
+            if any(other[0] == key[0] and other != key for other in groups):
+                raise ValueError("Conflicting sync manager direction")
             group = groups.setdefault(key, {"id": key[0], "direction": key[1], "entries": []})
-            entry = dict(name=name, pdo=HexInt(pdo, 0), index=HexInt(index, 0),
-                         subindex=HexInt(subindex, 0), type=dtype)
+            entry = dict(name=name, pdo=HexInt(bounded(pdo, 65535)), index=HexInt(bounded(index, 65535)),
+                         subindex=HexInt(bounded(subindex, 255)), type=dtype)
             if options == ["0"]:
                 entry["updateInRealtime"] = False
-            if name in entries:
-                raise ValueError("Duplicate entry: " + name)
+            reserve_name(name)
             entries[name] = entry
             group["entries"].append(entry)
         elif op == "EcAddEntryAlias":
-            _, name, alias = args
+            position, name, alias = args
+            if position != "0" or name not in entries:
+                raise ValueError("Invalid PDO alias target: " + command)
+            reserve_name(alias)
             entries[name].setdefault("aliases", []).append(alias)
         elif op == "EcSetSlaveNeedSDOSettings" and args == ["0", "1", "1"]:
             result["requiresSdoSettings"] = True
@@ -85,8 +121,12 @@ def convert(profile, root=ROOT):
             startup["watchdog"] = {"divider": int(args[1], 0), "intervals": int(args[2], 0)}
         else:
             raise ValueError("Unsupported command: " + command)
-    if "vendor" not in result or "product" not in result:
-        raise ValueError("Missing hardware identity")
+    if not identified:
+        raise ValueError("Missing explicit hardware identity (standalone script required)")
+    # New conversions are catalog/planning artifacts until physically qualified.
+    # Preserve the four existing profiles and their established safety policy.
+    if profile not in CONVERSION_PROFILES:
+        result["offlineOnly"] = True
     # Explicit engineering validation policy, separate from the legacy command extraction.
     policy_file = root / "hardware/native/policies" / (profile + ".yaml")
     if policy_file.is_file():

@@ -28,7 +28,7 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
         return matches[0].relative_to(root)
     if profile in profiles:
         source_path = profiles[profile]
-    elif conversion and re.fullmatch(r"[A-Za-z0-9_-]+", profile):
+    elif conversion and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]*", profile):
         source_path = find_script("ecmc" + profile + ".cmd")
     else:
         raise ValueError("Unsupported profile")
@@ -60,6 +60,17 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
                     env[match[1]] = expand(match[2])
                     continue
                 if conversion:
+                    # A narrowly supported integer channel format used by shared PDO scripts.
+                    formatted = re.fullmatch(r'ecmcEpicsEnvSetCalc\("([A-Za-z_][A-Za-z_0-9]*)",\s*([^,]+),\s*"%02x"\)', line)
+                    if formatted:
+                        value = expand(formatted[2]).strip()
+                        if not re.fullmatch(r'(?:[0-9]+|0[xX][0-9a-fA-F]+)', value):
+                            raise ValueError("Unsupported channel format expression")
+                        number_value = int(value, 16 if value.lower().startswith("0x") else 10)
+                        if not 0 <= number_value <= 255:
+                            raise ValueError("Channel outside byte range")
+                        env[formatted[1]] = f"{number_value:02x}"
+                        continue
                     # Only these two sample-period expressions are currently representable.
                     # Unknown calculations must fail instead of guessing device timings.
                     calc = re.fullmatch(r'ecmcEpicsEnvSetCalc\("([A-Za-z_][A-Za-z_0-9]*)",([^"]+)\)', line)
@@ -84,15 +95,34 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
                 if match:
                     commands.append(expand(match[1]))
                     continue
-                match = re.fullmatch(r'\$\{SCRIPTEXEC\} \$\{ecmccfg_DIR\}([\w.-]+\.cmd)(?: "(RESET=true)")?', line)
+                if conversion:
+                    check = re.fullmatch(r'ecmcFileExist\(\$\{ecmccfg_DIR\}([\w.-]+\.cmd),\s*1\)', line)
+                    if check:
+                        if check[1] == "slaveVerify.cmd":
+                            if not (root / "scripts/slaveVerify.cmd").is_file():
+                                raise ValueError("Missing slaveVerify.cmd")
+                        else:
+                            find_script(check[1])
+                        continue
+                include_pattern = (r'\$\{SCRIPTEXEC\}\s+\$\{ecmccfg_DIR\}([\w.-]+\.cmd)(?:\s+"([^"]*)")?'
+                                   if conversion else
+                                   r'\$\{SCRIPTEXEC\} \$\{ecmccfg_DIR\}([\w.-]+\.cmd)(?: "(RESET=true)")?')
+                match = re.fullmatch(include_pattern, line)
                 if match:
                     name = match[1]
-                    if match[2] and name != "slaveVerify.cmd":
-                        raise ValueError("Unsupported include options")
+                    options = {}
+                    if match[2]:
+                        for argument in expand(match[2]).split(","):
+                            option = re.fullmatch(r"([A-Za-z_][A-Za-z_0-9]*)=([A-Za-z0-9_.+-]+)", argument.strip())
+                            if not option or option[1] in options:
+                                raise ValueError("Unsupported or duplicate include option")
+                            options[option[1]] = option[2]
+                    if options and not conversion:
+                        raise ValueError("Reset requires explicit engineering policy")
                     if name == "slaveVerify.cmd":
-                        if match[2]:
-                            if conversion_metadata is None:
-                                raise ValueError("Reset requires explicit engineering policy")
+                        if set(options) - {"RESET"} or options.get("RESET", "false") not in ("true", "false", "0", "1"):
+                            raise ValueError("Unsupported slaveVerify options")
+                        if options.get("RESET") in ("true", "1"):
                             conversion_metadata["legacyResetRequested"] = True
                         # Only the default verification path is supported.
                         # Read the canonical command, not a duplicated mapping.
@@ -102,10 +132,19 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
                             raise ValueError("Unsupported slaveVerify definition")
                         if verify:
                             commands.append(expand(matches[0]))
-                    elif name in SHARED:
-                        read(SHARED[name], depth + 1)
-                    elif conversion:
-                        read(find_script(name), depth + 1)
+                    elif name in SHARED or conversion:
+                        # SCRIPTEXEC arguments apply only to this include. Keep ordinary
+                        # epicsEnvSet side effects but restore overridden argument macros.
+                        saved = {key: env.get(key) for key in options}
+                        env.update(options)
+                        try:
+                            read(SHARED[name] if name in SHARED else find_script(name), depth + 1)
+                        finally:
+                            for key, value in saved.items():
+                                if value is None:
+                                    env.pop(key, None)
+                                else:
+                                    env[key] = value
                     else:
                         raise ValueError("Unsupported include")
                     continue

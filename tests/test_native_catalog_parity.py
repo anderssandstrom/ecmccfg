@@ -167,3 +167,63 @@ class NativeCatalogParity(unittest.TestCase):
             entry, bit = legacy["input"]["limit"][key].split(".")[-2:]
             self.assertEqual(profile["limits"][key], dict(entry=entry, bit=int(bit)))
             self.assertEqual(entries[entry], ("input", "U16"))
+
+    def test_expanded_checked_in_catalogs(self):
+        from generate_hardware_yaml import convert
+        names = ("EL1008", "EL1252", "EL2004", "EL3202", "EL3255",
+                 "EL4132", "EL5042", "EL5102")
+        for name in names:
+            with self.subTest(profile=name):
+                generated = convert(name)
+                checked_in = ROOT / "hardware/native/beckhoff" / (name + ".yaml")
+                self.assertEqual(generated, yaml.safe_load(checked_in.read_text()))
+                self.assertTrue(generated["offlineOnly"])
+                with self.assertRaises(ValueError):
+                    resolve_hardware(name, 0)
+    
+    def test_parameterized_includes_and_audit(self):
+        from audit_hardware import audit
+        from generate_hardware_yaml import convert
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            hardware = root / "hardware"
+            hardware.mkdir()
+            (hardware / "ecmcDevice.cmd").write_text(
+                'ecmcConfigOrDie "Cfg.EcSlaveVerify(0,0,2,3)"\n'
+                '${SCRIPTEXEC} ${ecmccfg_DIR}ecmcChannel.cmd "CH_ID=01,ADDRESS=0x6000"\n'
+                '${SCRIPTEXEC} ${ecmccfg_DIR}ecmcChannel.cmd "CH_ID=02,ADDRESS=0x6010"\n'
+                'ecmcConfigOrDie "Cfg.EcAddEntryDT(0,2,3,2,3,0x1a00,0x6020,1,U8,value${CH_ID=03})"\n')
+            (hardware / "ecmcChannel.cmd").write_text(
+                'ecmcEpicsEnvSetCalc("CHANNEL",${CH_ID},"%02x")\n'
+                'ecmcConfigOrDie "Cfg.EcAddEntryDT(0,2,3,2,3,0x1a00,${ADDRESS},1,U8,value${CHANNEL})"\n')
+            (hardware / "ecmcBroken.cmd").write_text('unsupported statement\n')
+            (hardware / "nested").mkdir()
+            (hardware / "ecmcDuplicate.cmd").write_text("")
+            (hardware / "nested/ecmcDuplicate.cmd").write_text("")
+            description = convert("Device", root=root)
+            self.assertTrue(description["offlineOnly"])
+            entries = description["syncManagers"][0]["entries"]
+            self.assertEqual([entry["name"] for entry in entries], ["value01", "value02", "value03"])
+            self.assertEqual([entry["index"] for entry in entries], [0x6000, 0x6010, 0x6020])
+            self.assertEqual([entry["type"] for entry in entries], ["U8"] * 3)
+            report = audit(root=root, output=root / "generated")
+            self.assertEqual((report["total"], report["converted"], report["unsupported"]), (5, 1, 4))
+            self.assertEqual(yaml.safe_load((root / "generated/Device.yaml").read_text()), description)
+            self.assertEqual(len([r for r in report["profiles"] if "Ambiguous" in r.get("reason", "")]), 2)
+
+    def test_reject_invalid_pdo_and_inconsistent_identity(self):
+        from generate_hardware_yaml import convert
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "hardware").mkdir()
+            script = root / "hardware/ecmcDevice.cmd"
+            for bad in (
+                'Cfg.EcAddEntryDT(0,2,3,2,3,0x1a00,0x6000,1,U24,value)',
+                'Cfg.EcAddEntryDT(0,2,4,2,3,0x1a00,0x6000,1,U8,value)',
+                'Cfg.EcAddEntryDT(1,2,3,2,3,0x1a00,0x6000,1,U8,value)',
+            ):
+                with self.subTest(command=bad):
+                    script.write_text('ecmcConfigOrDie "Cfg.EcSlaveVerify(0,0,2,3)"\n'
+                                      f'ecmcConfigOrDie "{bad}"\n')
+                    with self.assertRaises(ValueError):
+                        convert("Device", root=root)

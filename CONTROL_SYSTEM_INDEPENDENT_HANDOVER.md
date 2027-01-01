@@ -1,3 +1,7 @@
+## CSP integration qualification checkpoint — 2027-01-01
+
+All three ecmccfg workflows passed at d3140f2: Jinja 53149007910, hardware-free 53149007982 and offline native configuration 53149007958. ECMC faaf3a5 now pins that revision and checks the published EL7211-9014 CSP example and actual PDO catalog in native and OPC UA integration CI. New ECMC CI pending. Physical execution remains guarded. Next compare mandatory startup settings against the canonical EL7211-9014 hardware scripts before implementing their native planning and qualification.
+
 ## EL7211-9014 CSP example — 2027-01-01
 
 ECMC 7494643 passed full builds 53145975014 and hardware-free 53145975021 with synthetic CSP signals. ecmccfg da08362 passed all workflows. New catalog and example CI pending. Local comparison verified vendor, product and all nine active PDOs against ecmcEL7211-9014_CSP_ALL.cmd.

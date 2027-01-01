@@ -9,19 +9,40 @@ PROFILES = {
     "EK1100": "hardware/Beckhoff_couplers/ecmcEK1100.cmd",
     "EL2008": "hardware/Beckhoff_2XXX/EL/ecmcEL2008.cmd",
 }
-CONVERSION_PROFILES = {**PROFILES, "EL7041": "hardware/Beckhoff_7XXX/EL/ecmcEL7041.cmd"}
+CONVERSION_PROFILES = {**PROFILES, "EL7041": "hardware/Beckhoff_7XXX/EL/ecmcEL7041.cmd",
+                       "EL7211-9014_CSP_ALL": "hardware/Beckhoff_7XXX/EL/ecmcEL7211-9014_CSP_ALL.cmd"}
 SHARED = {"ecmcEX70XX.cmd": "hardware/Beckhoff_7XXX/ecmcEX70XX.cmd", "ecmcEX2008.cmd": "hardware/Beckhoff_2XXX/ecmcEX2008.cmd"}
 MACRO = re.compile(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}")
+DEFAULT_MACRO = re.compile(r"\$\{([A-Za-z_][A-Za-z_0-9]*)(?:=([^{}$]*))?\}")
 
 def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_metadata=None):
     profiles = PROFILES if conversion_metadata is None else CONVERSION_PROFILES
-    if profile not in profiles or type(position) is not int or not 0 <= position <= 65535:
-        raise ValueError("Unsupported profile or slave position")
+    conversion = conversion_metadata is not None
+    if type(position) is not int or not 0 <= position <= 65535:
+        raise ValueError("Unsupported slave position")
+    def find_script(name):
+        # Engineering only: resolve an exact basename, never guess an ambiguous include.
+        matches = sorted((root / "hardware").rglob(name))
+        if len(matches) != 1:
+            raise ValueError("Missing or ambiguous hardware script: " + name)
+        return matches[0].relative_to(root)
+    if profile in profiles:
+        source_path = profiles[profile]
+    elif conversion and re.fullmatch(r"[A-Za-z0-9_-]+", profile):
+        source_path = find_script("ecmc" + profile + ".cmd")
+    else:
+        raise ValueError("Unsupported profile")
     env = {"ECMC_EC_SLAVE_NUM": str(position)}
     commands = []
 
     def expand(line):
-        result = MACRO.sub(lambda m: env[m[1]], line)
+        def lookup(match):
+            if match[1] in env:
+                return env[match[1]]
+            if conversion and match[2] is not None:
+                return match[2]
+            raise KeyError(match[1])
+        result = DEFAULT_MACRO.sub(lookup, line) if conversion else MACRO.sub(lambda m: env[m[1]], line)
         if "$" in result:
             raise ValueError("Unresolved macro")
         return result
@@ -38,6 +59,27 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
                 if match:
                     env[match[1]] = expand(match[2])
                     continue
+                if conversion:
+                    # Only these two sample-period expressions are currently representable.
+                    # Unknown calculations must fail instead of guessing device timings.
+                    calc = re.fullmatch(r'ecmcEpicsEnvSetCalc\("([A-Za-z_][A-Za-z_0-9]*)",([^"]+)\)', line)
+                    if calc:
+                        expression = calc[2].replace(" ", "")
+                        if expression == "1000/${ECMC_EC_SAMPLE_RATE=1000}*1E6":
+                            env[calc[1]] = "cycleNs"
+                        elif expand(expression) == "cycleNs/2":
+                            env[calc[1]] = "halfCycleNs"
+                        else:
+                            raise ValueError("Unsupported sample timing expression")
+                        continue
+                    unset = re.fullmatch(r"epicsEnvUnset\(([A-Za-z_][A-Za-z_0-9]*)\)", line)
+                    if unset:
+                        env.pop(unset[1], None)
+                        continue
+                    setting = re.fullmatch(r'epicsEnvSet\(ECMC_EC_STARTUP_DELAY,([^,]+)\)', line)
+                    if setting:
+                        conversion_metadata["delaySeconds"] = int(expand(setting[1]), 0)
+                        continue
                 match = re.fullmatch(r'ecmcConfigOrDie "(Cfg\.[^"]+)"', line)
                 if match:
                     commands.append(expand(match[1]))
@@ -62,6 +104,8 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
                             commands.append(expand(matches[0]))
                     elif name in SHARED:
                         read(SHARED[name], depth + 1)
+                    elif conversion:
+                        read(find_script(name), depth + 1)
                     else:
                         raise ValueError("Unsupported include")
                     continue
@@ -69,7 +113,7 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
             except (ValueError, KeyError) as exc:
                 raise ValueError(f"{relative}:{number}: {exc}") from exc
 
-    read(profiles[profile])
+    read(source_path)
     return commands
 
 def resolve_bus(slaves, *, verify=True, root=ROOT):

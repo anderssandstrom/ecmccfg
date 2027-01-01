@@ -1,3 +1,7 @@
+## Generic hardware conversion and policy — 2027-01-01
+
+User requires hardware-specific data in YAML generated from existing ecmccfg snippets, not device-name branches in C++. eae8828 passed all three workflows (53150743061, 53150743154, 53150743133). Converter can discover unlisted hardware scripts by exact basename for engineering conversion, recursively resolve supported includes, and extract typed startup SDO, DC, watchdog and delay data. Unsupported commands/calculations fail conversion. EL7041 motor validation is declared in hardware/native/policies/EL7041.yaml and emitted into the generated catalog; rules preserve previous C++ minimum and current comparison. CSP conversion has full catalog parity test. New CI pending. No legacy IOCSH or production Python changes. Next remove device-specific C++ planner branches using this policy and continue broad conversion/qualification.
+
 ## EL7211-9014 canonical startup data — 2027-01-01
 
 The CSP catalog now describes reset, seven immediate SDO writes, DC assign activate 0x700, watchdog 2498/2000, four queued SDOs (including cycle time and CSP mode), and a ten-second startup delay. Example explicitly opts into reset and specifies 1 kHz. Engineering-only parity test compares the active legacy commands. No motor completion or physical qualification claimed. New CI pending; do not pin until native parser supports the startup metadata and ecmccfg CI passes. Previous d3140f2 remains qualified.

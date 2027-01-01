@@ -2,6 +2,7 @@
 import re
 import sys
 import unittest
+import tempfile
 from pathlib import Path
 import yaml
 
@@ -102,6 +103,8 @@ class NativeCatalogParity(unittest.TestCase):
         source = (ROOT / "hardware/Beckhoff_7XXX/EL/ecmcEL7211-9014_CSP_ALL.cmd").read_text()
         watchdog = (ROOT / "hardware/Beckhoff_7XXX/ecmcWatchDog.cmd").read_text()
         profile = yaml.safe_load((ROOT / "hardware/native/beckhoff/EL7211-9014_CSP_ALL.yaml").read_text())
+        from generate_hardware_yaml import convert
+        self.assertEqual(convert("EL7211-9014_CSP_ALL"), profile)
         startup = profile["startup"]
         self.assertIn('slaveVerify.cmd "RESET=true"', source)
         self.assertTrue(startup["resetRequired"])
@@ -127,6 +130,21 @@ class NativeCatalogParity(unittest.TestCase):
         self.assertEqual(startup["watchdog"], {"divider": 2498, "intervals": 2000})
         self.assertIn("ECMC_EC_STARTUP_DELAY_EL72XX=10", source)
         self.assertEqual(startup["delaySeconds"], 10)
+
+    def test_generic_source_discovery(self):
+        from generate_hardware_yaml import convert
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "hardware").mkdir()
+            script = root / "hardware/ecmcNewDevice.cmd"
+            script.write_text('ecmcConfigOrDie "Cfg.EcSlaveVerify(0,0,2,3)"\n'
+                              'ecmcConfigOrDie "Cfg.EcAddEntryDT(0,2,3,2,3,0x1a00,0x6000,1,U16,input)"\n')
+            profile = convert("NewDevice", root=root)
+            self.assertEqual(profile["type"], "NewDevice")
+            self.assertEqual(profile["syncManagers"][0]["entries"][0]["name"], "input")
+            script.write_text(script.read_text() + 'ecmcConfigOrDie "Cfg.UnsupportedHardwareCommand(0)"\n')
+            with self.assertRaisesRegex(ValueError, "Unsupported command"):
+                convert("NewDevice", root=root)
 
     def test_axis_profile(self):
         profile = yaml.safe_load((ROOT / "hardware/native/axes/EL7041-stepper.yaml").read_text())

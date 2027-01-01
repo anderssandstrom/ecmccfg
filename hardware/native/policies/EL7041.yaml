@@ -1,0 +1,9 @@
+# Engineering validation rules previously hardcoded in the native planner.
+# The generator adds allowReset only when the canonical hardware script requests reset.
+motorSettings:
+  requiredSdo:
+    - {index: 0x8010, subindex: 1, type: U16, min: 1}
+    - {index: 0x8010, subindex: 2, type: U16, maxFrom: {index: 0x8010, subindex: 1}}
+    - {index: 0x8010, subindex: 3, type: U16, min: 1}
+    - {index: 0x8010, subindex: 4, type: U16, min: 1}
+    - {index: 0x8010, subindex: 6, type: U16, min: 1}

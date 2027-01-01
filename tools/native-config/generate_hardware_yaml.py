@@ -20,6 +20,7 @@ def convert(profile, root=ROOT):
     metadata = {}
     commands = resolve_hardware(profile, 0, root=root, conversion_metadata=metadata)
     result = {"syncManagers": []}
+    startup = {}
     groups = {}
     entries = {}
     for command in commands:
@@ -34,14 +35,14 @@ def convert(profile, root=ROOT):
         elif op in ("EcAddEntryDT", "EcAddEntryComplete"):
             _, vendor, product, direction, sm, pdo, index, subindex, dtype, name, *options = args
             if op == "EcAddEntryComplete":
-                if dtype != "16":
+                if dtype not in ("16", "32", "64"):
                     raise ValueError("Unsupported legacy bit width: " + command)
                 if options:
-                    if name != "1" or len(options) != 1:
+                    if name not in ("0", "1") or len(options) != 1:
                         raise ValueError("Unsupported legacy signed entry: " + command)
-                    dtype, name, options = "S16", options[0], []
+                    dtype, name, options = ("S" if name == "1" else "U") + dtype, options[0], []
                 else:
-                    dtype = "U16"
+                    dtype = "U" + dtype
             if options not in ([], ["0"], ["1"]):
                 raise ValueError("Unsupported entry options: " + command)
             result.update(vendor=HexInt(vendor, 0), product=HexInt(product, 0))
@@ -60,12 +61,47 @@ def convert(profile, root=ROOT):
             entries[name].setdefault("aliases", []).append(alias)
         elif op == "EcSetSlaveNeedSDOSettings" and args == ["0", "1", "1"]:
             result["requiresSdoSettings"] = True
+        elif op in ("EcWriteSdo", "EcAddSdo") and len(args) == 5 and args[0] == "0":
+            _, index, subindex, value, width = args
+            if width not in ("1", "2", "4"):
+                raise ValueError("Unsupported SDO width: " + command)
+            width = int(width)
+            value = value if value == "cycleNs" else int(value, 0)
+            if value == "cycleNs":
+                if op != "EcAddSdo" or width != 4:
+                    raise ValueError("Unsupported symbolic SDO: " + command)
+            elif not 0 <= value < 1 << (8 * width):
+                raise ValueError("SDO outside datatype: " + command)
+            key = "immediateSdo" if op == "EcWriteSdo" else "queuedSdo"
+            startup.setdefault(key, []).append(dict(index=HexInt(index, 0), subindex=HexInt(subindex, 0),
+                                                    type="U" + str(8 * width), value=value))
+        elif op == "EcSlaveConfigDC" and len(args) == 6 and args[0] == "0":
+            if args[2:] != ["cycleNs", "halfCycleNs", "0", "0"] or "dc" in startup:
+                raise ValueError("Unsupported DC timing: " + command)
+            startup["dc"] = {"assignActivate": HexInt(args[1], 0)}
+        elif op == "EcSlaveConfigWatchDog" and len(args) == 3 and args[0] == "0":
+            if "watchdog" in startup:
+                raise ValueError("Duplicate watchdog: " + command)
+            startup["watchdog"] = {"divider": int(args[1], 0), "intervals": int(args[2], 0)}
         else:
             raise ValueError("Unsupported command: " + command)
     if "vendor" not in result or "product" not in result:
         raise ValueError("Missing hardware identity")
-    if metadata.get("legacyResetRequested") and not result.get("requiresSdoSettings"):
-        raise ValueError("Legacy reset requires mandatory SDO protection")
+    # Explicit engineering validation policy, separate from the legacy command extraction.
+    policy_file = root / "hardware/native/policies" / (profile + ".yaml")
+    if policy_file.is_file():
+        policy = yaml.safe_load(policy_file.read_text())
+        if set(policy) != {"motorSettings"} or not result.get("requiresSdoSettings"):
+            raise ValueError("Unsupported hardware policy: " + profile)
+        result["motorSettings"] = policy["motorSettings"]
+        if metadata.get("legacyResetRequested"):
+            result["motorSettings"]["allowReset"] = True
+    elif metadata.get("legacyResetRequested"):
+        startup["resetRequired"] = True
+    if "delaySeconds" in metadata:
+        startup["delaySeconds"] = metadata["delaySeconds"]
+    if startup:
+        result["startup"] = startup
     result["syncManagers"] = list(groups.values())
     return {"version": 1, "type": profile, **result}
 

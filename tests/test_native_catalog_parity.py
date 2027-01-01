@@ -309,3 +309,78 @@ class NativeCatalogParity(unittest.TestCase):
         }
         for reason, category in examples.items():
             self.assertEqual(rejection_category(reason), category)
+
+    def test_el7062_default_and_parameterized_startup(self):
+        from generate_hardware_yaml import convert
+        for profile, mode, guard in (("EL7062", 9, [1, 2]), ("EL7062_CSP", 8, [1])):
+            with self.subTest(profile=profile):
+                generated = convert(profile)
+                checked_in = ROOT / "hardware/native/beckhoff" / (profile + ".yaml")
+                self.assertEqual(generated, yaml.safe_load(checked_in.read_text()))
+                self.assertTrue(generated["offlineOnly"])
+                channels = generated.get("requiredSdoChannels", [1] if generated.get("requiresSdoSettings") else [])
+                self.assertEqual(channels, guard)
+                self.assertEqual([len(g["entries"]) for g in generated["syncManagers"]], [6, 16])
+                startup = generated["startup"]
+                self.assertTrue(startup["resetRequired"])
+                self.assertEqual([item["value"] for item in startup["immediateSdo"]], [mode, mode])
+                self.assertEqual([item["value"] for item in startup["queuedSdo"]],
+                                 [mode, mode, "cycleNs", "cycleNs", 0])
+                self.assertEqual(startup["dc"], {
+                    "assignActivate": 0x700, "sync0CycleNs": 62500, "sync0ShiftNs": 0,
+                    "sync1CycleNs": {"base": "cycleNs", "offsetNs": -62500}, "sync1ShiftNs": 0,
+                })
+                self.assertEqual(startup["timing"]["input"], {
+                    "source": "cycleOnly",
+                    "override": {"cycleOffset": -1, "eventOffsetNs": -45000, "uncertaintyNs": 31250},
+                })
+                self.assertEqual(startup["watchdog"], {"divider": 2498, "intervals": 2000})
+                self.assertEqual(startup["u32SumChecks"][0]["maxEach"], 5000)
+                self.assertEqual(startup["u32SumChecks"][0]["maxSum"], 6000)
+                # Resolve alternative default parameters through the same shared
+                # script, not a separately coded EL7062 rule.
+                variant = convert(profile, parameters={"FAN": "1", "SYNC_0_SHIFT": "-100"})
+                other = variant["startup"]
+                self.assertEqual(other["queuedSdo"][-1],
+                                 {"index": 0xf800, "subindex": 0x18, "type": "U8", "value": 1})
+                self.assertEqual(other["u32SumChecks"][0]["maxEach"], 6000)
+                self.assertEqual(other["u32SumChecks"][0]["maxSum"], 10000)
+                self.assertEqual(other["dc"]["sync0ShiftNs"], -100)
+                self.assertEqual(other["timing"]["input"]["override"]["eventOffsetNs"], -45100)
+                with self.assertRaisesRegex(ValueError, "Canonical configuration rejected"):
+                    convert(profile, parameters={"FAN": "2"})
+                with self.assertRaises(ValueError):
+                    resolve_hardware(profile, 0)
+    
+    def test_restricted_conversion_expressions(self):
+        from resolve_hardware import integer_expression, boolean_expression
+        self.assertEqual(integer_expression("cycleNs - 62500"), "cycleNs-62500")
+        self.assertEqual(integer_expression("cycleNs/2"), "halfCycleNs")
+        self.assertEqual(integer_expression("-45000+(-100)"), "-45100")
+        self.assertTrue(boolean_expression("1=1"))
+        self.assertFalse(boolean_expression("('0'!='0' and '0'!='1')"))
+        for bad in ("cycleNs+halfCycleNs", "2*cycleNs", "variable+1", "1.5", "1/0",
+                    "__import__('os')", "2147483648"):
+            with self.subTest(expression=bad), self.assertRaises(ValueError):
+                integer_expression(bad)
+        with self.assertRaises(ValueError):
+            boolean_expression("f() == 1")
+
+    def test_reject_invalid_timing_conversion(self):
+        from generate_hardware_yaml import convert
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "hardware").mkdir()
+            script = root / "hardware/ecmcTiming.cmd"
+            for bad in (
+                "Cfg.EcSlaveConfigDC(0,0x700,-1,0,0,0)",
+                "Cfg.EcSetSlaveTimingSource(0,2,1)",
+                "Cfg.EcSetSlaveTimingOverride(0,2,-1,-45000,-1)",
+                "Cfg.EcSetSlaveTimingUpdateDivisor(0,2,0)",
+                "Cfg.EcAddStartupSdoU32SumCheck(0,0x8011,0x34,0x8011,0x34,5000,6000)",
+                "Cfg.EcAddStartupSdoU32SumCheck(0,0x8011,0x34,0x8111,0x34,6000,5000)",
+            ):
+                script.write_text('ecmcConfigOrDie "Cfg.EcSlaveVerify(0,0,2,3)"\n' +
+                                  f'ecmcConfigOrDie "{bad}"\n')
+                with self.subTest(command=bad), self.assertRaises(ValueError):
+                    convert("Timing", root=root)

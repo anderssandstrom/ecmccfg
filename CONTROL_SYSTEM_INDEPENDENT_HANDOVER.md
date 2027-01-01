@@ -1,3 +1,13 @@
+## Canonical DC/timing conversion and EL7062 catalogs — 2027-01-02
+
+Previous ecmccfg 055032c all workflows passed (offline 53213613098, hardware-free 53213613093, Jinja 53213613115). Audit 168/876 scripts (not terminals). ECMC 7f24c3a introduces declarative DC, endpoint timing and U32 sum checks; full builds 53214283438 and hardware-free 53214283445 still running at last check.
+
+Engineering converter now uses balanced lazy nested macro defaults, scoped include arguments including shared scripts/ helpers, generic quoted/comma epicsEnvSet including expanded variable names, restricted integer/affine timing arithmetic and literal comparisons/ternary prefixes (no eval, shell execution or production Python). Resolve canonical script failures explicitly, never skip unknown active statements. Extract explicit DC times, timing source/override/divisor and startup U32 sum checks. Optional --define NAME=VALUE engineering parameters generate offline-only variants into a separate output directory; native runtime parameterization not yet implemented.
+
+Added default EL7062 and EL7062_CSP catalogs from canonical PDO, SDO, DC, timing and current-limit scripts. Each has 22 PDO entries and default FAN=0. CSV declares two mandatory SDO channels, CSP currently declares only channel 1 in the canonical script despite two PDO channels; preserved rather than silently changing EPICS behavior. Both offlineOnly, reset consent required. CI tests compare parsed checked-in catalogs with converter output and check FAN=1 limits, invalid FAN, SYNC0 shift and rejection of unsupported expressions/timing. New CI pending; actual converter not locally run. No physical startup or startup ordering qualification, no motor-policy or channel-to-axis completion yet.
+
+Next verify both CIs, pin companion catalog in ECMC and run end-to-end offline bus plans for actual EL7062 CSV/CSP; resolve canonical CSP channel-2 guard discrepancy deliberately, generate reusable channel-specific motor profiles/policies and finish generic axis binding, then physical qualification. Continue audit-based generic conversion improvements.
+
 ## Channel-aware catalog conversion and audit diagnostics — 2027-01-02
 
 Previous ecmccfg c5d05cc all workflows passed (offline 53211986024, Jinja 53211985896, hardware-free 53211985943). Offline audit converted 154/876 hardware .cmd files including helper/component scripts. ECMC b471499 introduces requiredSdoChannels and motorSettingsByChannel, motorProfiles per channel; full 53212814276 and hardware-free 53212814282 still running at last check.

@@ -1,3 +1,9 @@
+## Encoder homing follow-up
+
+- ECMC 85a2ee2 adds additional encoder homing planning and shared YAML parsing. CI is unverified.
+- Continue with unchanged multi_encoder example parity, hardware profile defaults and runtime regression. Physical execution remains guarded.
+- The previous checkpoint below records the CI status before this follow-up.
+
 ## Multiple encoder checkpoint — 2027-01-01
 
 - ECMC c224c55 adds scoped macro handling, encoder selection and reference options, count validation, and wide PDO catalog types. CI is unverified.

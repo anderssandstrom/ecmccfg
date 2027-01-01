@@ -1,3 +1,9 @@
+## Named additional encoders — 2027-01-01
+
+ECMC 01f118a native --plan-axis-parameters accepts device and optional one-based channel on embedded or external additional encoder entries. The C++ loader uses the shared encoder profile and preserves explicit YAML fields. Supply denominator when absent from the profile. Position must belong to the selected terminal. This is offline planning only. No IOCSH or RT changes.
+
+85a2ee2 hardware-free CI passed. Native and OPC UA failed compiling duplicate test declarations in 53123218234. Fixed those declarations and YAML indentation here. Standalone C++ EL5042 channel 2 mapping and invalid channel 3 passed locally. New full CI pending. Next verify native catalog tests, legacy fixtures and runtime behavior. Physical startup remains guarded.
+
 ## Encoder homing follow-up
 
 - ECMC 85a2ee2 adds additional encoder homing planning and shared YAML parsing. CI is unverified.

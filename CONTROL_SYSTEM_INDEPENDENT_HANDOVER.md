@@ -1,3 +1,9 @@
+## Multiple encoder checkpoint — 2027-01-01
+
+- ECMC c224c55 adds scoped macro handling, encoder selection and reference options, count validation, and wide PDO catalog types. CI is unverified.
+- Previous ECMC bfca53f passed hardware-free CI 53121424383. Full build 53121424355 passed EPICS but native/OPC UA failed native_hardware_catalog on unsupported PDO types.
+- Next verify the new build and compare unchanged multi_encoder examples with legacy rendering. Additional homing, profile defaults and runtime tests remain open. No hardware qualification claimed. Existing Python/Jinja and ECB paths remain supported.
+
 ## Current checkpoint — 2026-12-31
 
 - ECMC two-parent RC2 merge ab50c7d: EPICS, native, OPC UA and hardware-free regression CI all passed. Both repositories are zero commits behind their respective RC2 branches.

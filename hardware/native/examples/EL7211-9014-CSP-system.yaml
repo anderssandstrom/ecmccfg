@@ -3,8 +3,9 @@ version: 1
 ethercat:
   masters:
     - id: 0
+      sampleRateHz: 1000
       slaves:
-        - {name: servo, type: EL7211-9014_CSP_ALL}
+        - {name: servo, type: EL7211-9014_CSP_ALL, reset: true}
 axes:
   - device: servo
     axis: {id: 1, type: joint, mode: CSP}

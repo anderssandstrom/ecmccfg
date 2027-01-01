@@ -98,6 +98,36 @@ class NativeCatalogParity(unittest.TestCase):
         self.assertEqual(len(expected), 5)
         self.assertEqual(profile["sdo"], expected)
 
+    def test_csp_startup_profile(self):
+        source = (ROOT / "hardware/Beckhoff_7XXX/EL/ecmcEL7211-9014_CSP_ALL.cmd").read_text()
+        watchdog = (ROOT / "hardware/Beckhoff_7XXX/ecmcWatchDog.cmd").read_text()
+        profile = yaml.safe_load((ROOT / "hardware/native/beckhoff/EL7211-9014_CSP_ALL.yaml").read_text())
+        startup = profile["startup"]
+        self.assertIn('slaveVerify.cmd "RESET=true"', source)
+        self.assertTrue(startup["resetRequired"])
+        for command, key in (("Write", "immediateSdo"), ("Add", "queuedSdo")):
+            entries = []
+            pattern = (r'ecmcConfigOrDie "Cfg\.Ec' + command +
+                       r'Sdo\(\$\{ECMC_EC_SLAVE_NUM\},(0x[0-9a-fA-F]+),(0x[0-9a-fA-F]+),'
+                       r'(\d+|\$\{ECMC_TEMP_PERIOD_NANO_SECS\}),([124])\)"')
+            for line in source.splitlines():
+                if not line.startswith("ecmcConfigOrDie"):
+                    continue
+                match = re.fullmatch(pattern, line)
+                if match:
+                    value = "cycleNs" if match[3].startswith("$") else int(match[3])
+                    entries.append(dict(index=int(match[1], 16), subindex=int(match[2], 16),
+                                        type="U" + str(int(match[4]) * 8), value=value))
+            self.assertEqual(len(entries), 7 if command == "Write" else 4)
+            self.assertEqual(startup[key], entries)
+        self.assertIn("0x700,${ECMC_TEMP_PERIOD_NANO_SECS},${ECMC_TEMP_PERIOD_NANO_SECS_HALF},0,0", source)
+        self.assertEqual(startup["dc"], {"assignActivate": 0x700})
+        self.assertIn("WATCHDOG_DIVIDER=2498", watchdog)
+        self.assertIn("WATCHDOG_INTERVALS=2000", watchdog)
+        self.assertEqual(startup["watchdog"], {"divider": 2498, "intervals": 2000})
+        self.assertIn("ECMC_EC_STARTUP_DELAY_EL72XX=10", source)
+        self.assertEqual(startup["delaySeconds"], 10)
+
     def test_axis_profile(self):
         profile = yaml.safe_load((ROOT / "hardware/native/axes/EL7041-stepper.yaml").read_text())
         legacy = yaml.safe_load((ROOT / "examples/test/ecmccomp/cfg/axis_el7041_no_plc.yaml").read_text())

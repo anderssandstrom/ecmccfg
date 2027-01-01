@@ -1,3 +1,7 @@
+## EL7211-9014 canonical startup data — 2027-01-01
+
+The CSP catalog now describes reset, seven immediate SDO writes, DC assign activate 0x700, watchdog 2498/2000, four queued SDOs (including cycle time and CSP mode), and a ten-second startup delay. Example explicitly opts into reset and specifies 1 kHz. Engineering-only parity test compares the active legacy commands. No motor completion or physical qualification claimed. New CI pending; do not pin until native parser supports the startup metadata and ecmccfg CI passes. Previous d3140f2 remains qualified.
+
 ## CSP integration qualification checkpoint — 2027-01-01
 
 All three ecmccfg workflows passed at d3140f2: Jinja 53149007910, hardware-free 53149007982 and offline native configuration 53149007958. ECMC faaf3a5 now pins that revision and checks the published EL7211-9014 CSP example and actual PDO catalog in native and OPC UA integration CI. New ECMC CI pending. Physical execution remains guarded. Next compare mandatory startup settings against the canonical EL7211-9014 hardware scripts before implementing their native planning and qualification.

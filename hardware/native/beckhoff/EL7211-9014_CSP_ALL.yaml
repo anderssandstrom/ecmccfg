@@ -1,10 +1,28 @@
-# PDO-only mapping from ecmcEL7211-9014_CSP_ALL.cmd for offline planning.
-# Reset, startup SDOs, DC, watchdog and startup delay are not implemented.
+# Mapping and startup settings from ecmcEL7211-9014_CSP_ALL.cmd.
+# Offline only; motor settings and physical execution remain unqualified.
 version: 1
 type: EL7211-9014_CSP_ALL
 vendor: 0x2
 product: 0x1c2b3052
 requiresSdoSettings: true
+startup:
+  resetRequired: true
+  immediateSdo:
+    - {index: 0x8008, subindex: 1, type: U8, value: 1}
+    - {index: 0x8008, subindex: 2, type: U8, value: 1}
+    - {index: 0x8008, subindex: 3, type: U8, value: 1}
+    - {index: 0x8010, subindex: 0x39, type: U8, value: 2}
+    - {index: 0x8010, subindex: 0x3a, type: U8, value: 4}
+    - {index: 0x8010, subindex: 0x14, type: U32, value: 50}
+    - {index: 0x8010, subindex: 0x15, type: U32, value: 50}
+  dc: {assignActivate: 0x700}
+  watchdog: {divider: 2498, intervals: 2000}
+  queuedSdo:
+    - {index: 0x8011, subindex: 0x11, type: U32, value: 1000}
+    - {index: 0x1c32, subindex: 2, type: U32, value: cycleNs}
+    - {index: 0x1c33, subindex: 2, type: U32, value: cycleNs}
+    - {index: 0x7010, subindex: 3, type: U8, value: 8}
+  delaySeconds: 10
 syncManagers:
   - id: 2
     direction: output

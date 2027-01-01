@@ -210,6 +210,9 @@ class NativeCatalogParity(unittest.TestCase):
             self.assertEqual((report["total"], report["converted"], report["unsupported"]), (5, 1, 4))
             self.assertEqual(yaml.safe_load((root / "generated/Device.yaml").read_text()), description)
             self.assertEqual(len([r for r in report["profiles"] if "Ambiguous" in r.get("reason", "")]), 2)
+            self.assertEqual(sum(report["rejectionCategories"].values()), 4)
+            self.assertEqual(report["rejectionCategories"]["Ambiguous hardware script basename"], 2)
+            self.assertEqual(report["byDirectory"]["(root)"]["converted"], 1)
 
     def test_reject_invalid_pdo_and_inconsistent_identity(self):
         from generate_hardware_yaml import convert
@@ -227,3 +230,82 @@ class NativeCatalogParity(unittest.TestCase):
                                       f'ecmcConfigOrDie "{bad}"\n')
                     with self.assertRaises(ValueError):
                         convert("Device", root=root)
+
+    def test_channel_guards_and_legacy_pdo_overloads(self):
+        from generate_hardware_yaml import convert
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            hardware = root / "hardware"
+            hardware.mkdir()
+            script = hardware / "ecmcDualDrive.cmd"
+            commands = [
+                "Cfg.EcSlaveVerify(0,0,0x2,0x3)",
+                "Cfg.EcAddEntryComplete(0,0x2,0x3,2,3,0x1a00,0x6000,1,1,bit)",
+                "Cfg.EcAddEntryComplete(0,0x2,0x3,2,3,0x1a00,0x6000,2,2,bits)",
+                "Cfg.EcAddEntryComplete(0,0x2,0x3,2,3,0x1a00,0x6000,3,3,1,status)",
+                "Cfg.EcAddEntryComplete(0,0x2,0x3,2,3,0x1a00,0x6000,4,4,counter,0)",
+                "Cfg.EcAddEntryComplete(0,0x2,0x3,2,3,0x1a00,0x6000,5,8,1,signedByte)",
+                "Cfg.EcAddEntryComplete(0,0x2,0x3,2,3,0x1a00,0x6000,6,8,unsignedByte,1)",
+                "Cfg.EcSetSlaveNeedSDOSettings(0,02,1)",
+                "Cfg.EcSetSlaveNeedSDOSettings(0,1,1)",
+            ]
+            script.write_text("".join(f'ecmcConfigOrDie "{cmd}"\n' for cmd in commands))
+            policies = hardware / "native/policies"
+            policies.mkdir(parents=True)
+            policy = {"motorSettingsByChannel": {
+                1: {"requiredSdo": [{"index": 0x9000, "subindex": 1, "type": "U16"}]},
+                2: {"requiredSdo": [{"index": 0x9100, "subindex": 1, "type": "U16"}]},
+            }}
+            (policies / "DualDrive.yaml").write_text(yaml.safe_dump(policy))
+            generated = convert("DualDrive", root=root)
+            self.assertEqual(generated["requiredSdoChannels"], [1, 2])
+            self.assertNotIn("requiresSdoSettings", generated)
+            self.assertEqual(generated["motorSettingsByChannel"], policy["motorSettingsByChannel"])
+            self.assertTrue(generated["offlineOnly"])
+            entries = generated["syncManagers"][0]["entries"]
+            self.assertEqual([entry["type"] for entry in entries],
+                             ["B1", "B2", "B3", "B4", "S8", "U8"])
+            self.assertFalse(entries[3]["updateInRealtime"])
+            self.assertNotIn("updateInRealtime", entries[5])
+            for bad in ("Cfg.EcSetSlaveNeedSDOSettings(0,0,1)",
+                        "Cfg.EcSetSlaveNeedSDOSettings(0,257,1)",
+                        "Cfg.EcSetSlaveNeedSDOSettings(0,1,0)"):
+                script.write_text("".join(f'ecmcConfigOrDie "{cmd}"\n' for cmd in commands + [bad]))
+                with self.assertRaises(ValueError):
+                    convert("DualDrive", root=root)
+            script.write_text("".join(f'ecmcConfigOrDie "{cmd}"\n' for cmd in commands))
+            policy["motorSettingsByChannel"][3] = policy["motorSettingsByChannel"][2]
+            (policies / "DualDrive.yaml").write_text(yaml.safe_dump(policy))
+            with self.assertRaisesRegex(ValueError, "lacks SDO guard"):
+                convert("DualDrive", root=root)
+
+    def test_startup_numeric_validation(self):
+        from generate_hardware_yaml import convert
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "hardware").mkdir()
+            script = root / "hardware/ecmcDevice.cmd"
+            # The existing C++ catalog rejects these, so the audit must not
+            # count them as successful conversions.
+            for fragment in (
+                ["Cfg.EcAddSdo(0,0x1011,1,1,4)"],
+                ["Cfg.EcAddSdo(0,0x8000,256,1,1)"],
+                ["Cfg.EcAddSdo(0,0x8000,1,1,1)", "Cfg.EcAddSdo(0,0x8000,1,2,1)"],
+                ["Cfg.EcSlaveConfigWatchDog(0,2498,0)"],
+            ):
+                script.write_text('ecmcConfigOrDie "Cfg.EcSlaveVerify(0,0,2,3)"\n' +
+                                  "".join(f'ecmcConfigOrDie "{cmd}"\n' for cmd in fragment))
+                with self.assertRaises(ValueError):
+                    convert("Device", root=root)
+
+    def test_audit_categories(self):
+        from audit_hardware import rejection_category
+        examples = {
+            "hardware/device.cmd:4: hardware/shared.cmd:7: 'MISSING'": "Unresolved macro",
+            "hardware/device.cmd:2: Unsupported statement: ecmcIf": "Unsupported statement: ecmcIf",
+            "Unsupported command: Cfg.EcSomething(0,1)": "Unsupported command: EcSomething",
+            "Invalid or duplicate startup SDO address: Cfg.EcAddSdo(0,1,1,1,1)":
+                "Invalid or duplicate startup SDO address",
+        }
+        for reason, category in examples.items():
+            self.assertEqual(rejection_category(reason), category)

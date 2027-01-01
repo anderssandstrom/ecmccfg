@@ -148,7 +148,9 @@ def resolve_hardware(profile, position, *, verify=True, root=ROOT, conversion_me
                     else:
                         raise ValueError("Unsupported include")
                     continue
-                raise ValueError("Unsupported statement")
+                # Keep the unsupported operation visible in the engineering audit.
+                operation = re.match(r"[A-Za-z_][A-Za-z_0-9]*", line)
+                raise ValueError("Unsupported statement: " + (operation[0] if operation else "macro/shell expression"))
             except (ValueError, KeyError) as exc:
                 raise ValueError(f"{relative}:{number}: {exc}") from exc
 

@@ -36,6 +36,8 @@ def convert(profile, root=ROOT):
     entries = {}
     names = set()
     identified = False
+    required_channels = set()
+    sdo_addresses = {"immediateSdo": set(), "queuedSdo": set()}
 
     def identity(vendor, product):
         vendor, product = HexInt(bounded(vendor, 0xffffffff)), HexInt(bounded(product, 0xffffffff))
@@ -65,14 +67,16 @@ def convert(profile, root=ROOT):
         elif op in ("EcAddEntryDT", "EcAddEntryComplete"):
             _, vendor, product, direction, sm, pdo, index, subindex, dtype, name, *options = args
             if op == "EcAddEntryComplete":
-                if dtype not in ("16", "32", "64"):
+                # Mirrors the core's three overloads: width/name, width/sign/name,
+                # and width/name/updateInRealtime. Bitfields ignore signedness.
+                if dtype not in ("1", "2", "3", "4", "8", "16", "32", "64"):
                     raise ValueError("Unsupported legacy bit width: " + command)
-                if options:
-                    if name not in ("0", "1") or len(options) != 1:
+                signed = False
+                if options and name in ("0", "1"):
+                    if len(options) != 1:
                         raise ValueError("Unsupported legacy signed entry: " + command)
-                    dtype, name, options = ("S" if name == "1" else "U") + dtype, options[0], []
-                else:
-                    dtype = "U" + dtype
+                    signed, name, options = name == "1", options[0], []
+                dtype = ("B" if int(dtype) <= 4 else "S" if signed else "U") + dtype
             if options not in ([], ["0"], ["1"]):
                 raise ValueError("Unsupported entry options: " + command)
             if args[0] != "0" or dtype not in PDO_TYPES or direction not in ("1", "2"):
@@ -95,8 +99,16 @@ def convert(profile, root=ROOT):
                 raise ValueError("Invalid PDO alias target: " + command)
             reserve_name(alias)
             entries[name].setdefault("aliases", []).append(alias)
-        elif op == "EcSetSlaveNeedSDOSettings" and args == ["0", "1", "1"]:
-            result["requiresSdoSettings"] = True
+        elif op == "EcSetSlaveNeedSDOSettings":
+            if len(args) != 3 or args[0] != "0" or args[2] != "1":
+                raise ValueError("Unsupported SDO channel requirement: " + command)
+            # One-based channel range from the shared ECMC core.
+            if not re.fullmatch(r"[0-9]+", args[1]):
+                raise ValueError("Invalid SDO requirement channel: " + command)
+            channel = int(args[1], 10)
+            if not 1 <= channel <= 256:
+                raise ValueError("Invalid SDO requirement channel: " + command)
+            required_channels.add(channel)
         elif op in ("EcWriteSdo", "EcAddSdo") and len(args) == 5 and args[0] == "0":
             _, index, subindex, value, width = args
             if width not in ("1", "2", "4"):
@@ -109,16 +121,26 @@ def convert(profile, root=ROOT):
             elif not 0 <= value < 1 << (8 * width):
                 raise ValueError("SDO outside datatype: " + command)
             key = "immediateSdo" if op == "EcWriteSdo" else "queuedSdo"
-            startup.setdefault(key, []).append(dict(index=HexInt(index, 0), subindex=HexInt(subindex, 0),
+            address = bounded(index, 65535), bounded(subindex, 255)
+            if not address[0] or address[0] == 0x1011 or address in sdo_addresses[key]:
+                raise ValueError("Invalid or duplicate startup SDO address: " + command)
+            sdo_addresses[key].add(address)
+            startup.setdefault(key, []).append(dict(index=HexInt(address[0]), subindex=HexInt(address[1]),
                                                     type="U" + str(8 * width), value=value))
         elif op == "EcSlaveConfigDC" and len(args) == 6 and args[0] == "0":
             if args[2:] != ["cycleNs", "halfCycleNs", "0", "0"] or "dc" in startup:
                 raise ValueError("Unsupported DC timing: " + command)
-            startup["dc"] = {"assignActivate": HexInt(args[1], 0)}
+            activate = bounded(args[1], 65535)
+            if not activate:
+                raise ValueError("Invalid DC activation: " + command)
+            startup["dc"] = {"assignActivate": HexInt(activate)}
         elif op == "EcSlaveConfigWatchDog" and len(args) == 3 and args[0] == "0":
             if "watchdog" in startup:
                 raise ValueError("Duplicate watchdog: " + command)
-            startup["watchdog"] = {"divider": int(args[1], 0), "intervals": int(args[2], 0)}
+            divider, intervals = bounded(args[1], 65535), bounded(args[2], 65535)
+            if not intervals:
+                raise ValueError("Invalid watchdog intervals: " + command)
+            startup["watchdog"] = {"divider": divider, "intervals": intervals}
         else:
             raise ValueError("Unsupported command: " + command)
     if not identified:
@@ -127,19 +149,38 @@ def convert(profile, root=ROOT):
     # Preserve the four existing profiles and their established safety policy.
     if profile not in CONVERSION_PROFILES:
         result["offlineOnly"] = True
-    # Explicit engineering validation policy, separate from the legacy command extraction.
+    # Preserve the old catalog syntax for a single required channel 1.
+    if required_channels == {1}:
+        result["requiresSdoSettings"] = True
+    elif required_channels:
+        result["requiredSdoChannels"] = sorted(required_channels)
+    # Explicit engineering validation policy, separate from legacy command extraction.
     policy_file = root / "hardware/native/policies" / (profile + ".yaml")
+    reset_requested = metadata.get("legacyResetRequested", False)
     if policy_file.is_file():
         policy = yaml.safe_load(policy_file.read_text())
-        if set(policy) != {"motorSettings"} or not result.get("requiresSdoSettings"):
+        if not isinstance(policy, dict):
             raise ValueError("Unsupported hardware policy: " + profile)
-        result["motorSettings"] = policy["motorSettings"]
-        if metadata.get("legacyResetRequested"):
-            result["motorSettings"]["allowReset"] = True
-    elif metadata.get("legacyResetRequested"):
+        if set(policy) == {"motorSettings"} and required_channels == {1}:
+            result["motorSettings"] = policy["motorSettings"]
+            if reset_requested:
+                result["motorSettings"]["allowReset"] = True
+                reset_requested = False
+        elif set(policy) == {"motorSettingsByChannel"}:
+            policies = policy["motorSettingsByChannel"]
+            if (not isinstance(policies, dict) or not policies or
+                    any(type(channel) is not int or channel not in required_channels for channel in policies)):
+                raise ValueError("Motor policy channel lacks SDO guard: " + profile)
+            result["motorSettingsByChannel"] = policies
+        else:
+            raise ValueError("Unsupported hardware policy: " + profile)
+    if reset_requested:
         startup["resetRequired"] = True
     if "delaySeconds" in metadata:
-        startup["delaySeconds"] = metadata["delaySeconds"]
+        delay = metadata["delaySeconds"]
+        if not 0 <= delay <= 3600:
+            raise ValueError("Startup delay outside catalog range")
+        startup["delaySeconds"] = delay
     if startup:
         result["startup"] = startup
     result["syncManagers"] = list(groups.values())

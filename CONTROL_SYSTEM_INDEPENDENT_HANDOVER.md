@@ -1,3 +1,11 @@
+## Channel-aware catalog conversion and audit diagnostics — 2027-01-02
+
+Previous ecmccfg c5d05cc all workflows passed (offline 53211986024, Jinja 53211985896, hardware-free 53211985943). Offline audit converted 154/876 hardware .cmd files including helper/component scripts. ECMC b471499 introduces requiredSdoChannels and motorSettingsByChannel, motorProfiles per channel; full 53212814276 and hardware-free 53212814282 still running at last check.
+
+Converter now emits sorted one-based channel requirements (1..256), retains requiresSdoSettings for channel 1, supports channel-indexed explicit policy data, and handles all three EcAddEntryComplete overloads for core-supported 1–4/8/16/32/64-bit types, including RT flags. Reject unsupported SDO guard disable, invalid or repeated startup SDO addresses per phase, hidden resets, out-of-range startup/DC/watchdog fields. Audit logs aggregate rejection categories and per-directory counts in addition to full artifact, to make generic conversion gaps visible without local execution. Added synthetic regression coverage; existing checked-in catalog parity remains required. New CI pending; no new native startup dependency or IOCSH change. EL7062 still unsupported pending general DC timing, startup timing overrides and current-limit validation.
+
+Next review audit categories in CI logs, implement generic DC timing and typed startup checks in ECMC after green CI, extend converter and publish EL7062 variants. Keep physical execution guarded; no terminal-specific C++ branches.
+
 ## Catalog-wide engineering conversion audit — 2027-01-01
 
 Previous ecmccfg 02be12c passed all three workflows; user confirmed ECMC 6351c2d CI passed (additional native PDO types and offlineOnly guard). This increment reconstructs the pending converter work from the canonical committed source, using only the GitHub connector. Conversion supports scoped include arguments, checked file includes, default reset options and integer channel formatting. Validate explicit identity, consistent slave identity, PDO datatype/name/address range and aliases; reject unsupported statements rather than guess.

@@ -1,3 +1,9 @@
+## EL7211-9014 CSP example — 2027-01-01
+
+ECMC 7494643 passed full builds 53145975014 and hardware-free 53145975021 with synthetic CSP signals. ecmccfg da08362 passed all workflows. New catalog and example CI pending. Local comparison verified vendor, product and all nine active PDOs against ecmcEL7211-9014_CSP_ALL.cmd.
+
+Offline example hardware/native/examples/EL7211-9014-CSP-system.yaml uses explicit limit links. Verify wiring before commissioning. Physical execution remains guarded. Next pin this revision in ECMC CI, test the real example, then qualify reset policy, SDOs, distributed clocks, watchdog and startup delay.
+
 ## CSP drive validation — 2027-01-01
 
 84cff4f passed full builds 53139191957 (EPICS, native 15/15, OPC UA) and hardware-free 53139191780. All three ecmccfg workflows passed at 6635bcc.

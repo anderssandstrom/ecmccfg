@@ -1,3 +1,16 @@
+# Control-system-independent ecmccfg — current handover
+
+Updated 2027-01-02. Branch `control-system-independent` in both repositories. Maintain this file and the corresponding ECMC handover/architecture overview.
+
+- Latest verified catalog/converter code revision: `394c21dfbc0b2f80d18d9ad7f516763bdc972c99`. All three workflows passed: [offline catalog/conversion](https://github.com/anderssandstrom/ecmccfg/actions/runs/53215250491), [Jinja](https://github.com/anderssandstrom/ecmccfg/actions/runs/53215250529), [hardware-free](https://github.com/anderssandstrom/ecmccfg/actions/runs/53215250473).
+- Companion ECMC commit [fb6c419](https://github.com/anderssandstrom/ecmc/commit/fb6c419c46ff77f6c8ebb3e66e65b99447e4acfe) pins that verified catalog revision and runs the actual catalogs through native and OPC UA full-build CI. It checks generated EL7062 and EL7062_CSP, both cycle rates, guard/reset behavior, the eight newly converted I/O/encoder terminals, and existing servo example. New CI pending. Prior ECMC `7f24c3a` full builds passed; hardware-free 107/108 passed with standalone PLC library compilation timeout.
+- Conversion derives declarative YAML from canonical ecmccfg scripts. Do not edit generated mappings manually or introduce terminal-specific C++. Audit counts scripts (including helpers), not distinct hardware devices. Engineering conversion may use Python; native production startup must not. Preserve original IOCSH, Python/Jinja, ECB and EPICS behavior. Shared hardware resolver headers are identical.
+- The two EL7062 modes have 22 PDO entries each. CSV requires SDO settings for channels 1 and 2, CSP declares channel 1 only in the canonical script; investigate the discrepancy rather than silently change it. Both variants are offline-only; physical startup/order not yet qualified. FAN defaults to 0; variant parameters remain engineering-time only.
+- Next: derive generic multi-channel motor configuration/policies, broaden conversion of the entire existing hardware database, preserve unresolved constructs in audit, integrate native axis/channel configuration with ECMC, qualify hardware and RT timing before removing guards.
+- Direct GitHub connector only, no local execution or Work Mode; avoid CI polling. This handover-only revision leaves catalog code unchanged, so the ECMC pin intentionally remains at the verified code revision.
+
+## Development history
+
 ## Canonical DC/timing conversion and EL7062 catalogs — 2027-01-02
 
 Previous ecmccfg 055032c all workflows passed (offline 53213613098, hardware-free 53213613093, Jinja 53213613115). Audit 168/876 scripts (not terminals). ECMC 7f24c3a introduces declarative DC, endpoint timing and U32 sum checks; full builds 53214283438 and hardware-free 53214283445 still running at last check.
